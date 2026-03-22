@@ -97,3 +97,58 @@ Esta entrega corresponde a **35% da nota do projeto**. Segue uma lista de crité
 - Implementação da REST API com os *endpoints* adequados e boas práticas (status codes, verbos HTTP corretos).
 - Uso correto de anotações JPA, herança e relações de cardinalidade.
 - Inclusão de testes unitários e de integração que validem a lógica de negócio e os cenários de exceção.
+
+---
+
+# Como Correr o Projeto
+
+## Pré-requisitos
+
+- [Docker](https://www.docker.com/) e Docker Compose instalados
+
+## Arrancar a aplicação
+
+```bash
+docker-compose up -d
+```
+
+Isto arranca dois containers:
+
+| Container   | Porta  | Descrição                  |
+|-------------|--------|----------------------------|
+| `pgserver`  | `5432` | Base de dados PostgreSQL   |
+| `java_app`  | `8080` | Aplicação Spring Boot      |
+
+## Aceder à API
+
+- **Swagger UI**: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+- **Postman**: apontar para `http://localhost:8080/api/{recurso}` (ex: `/api/users`, `/api restaurants`, etc)
+
+## Aceder à Base de Dados
+
+```bash
+docker exec -it pgserver psql -U user -d postgres
+```
+
+### Comandos úteis dentro do `psql`
+
+| Comando                    | Descrição                                           |
+|----------------------------|-----------------------------------------------------|
+| `\dt`                      | Lista todas as tabelas                              |
+| `\d nome_tabela`           | Mostra estrutura de uma tabela (ex: `\d app_users`) |
+| `SELECT * FROM app_users;` | Consulta todos os registos de uma tabela            |
+| `\q`                       | Sair do psql                                        |
+
+## Parar a aplicação
+
+```bash
+docker-compose down
+```
+
+> **Nota:** `docker-compose down` remove os containers e os dados. Para manter os dados entre reinícios, usar `docker-compose stop` em vez de `down`.
+
+## Reconstruir após alterações no código
+
+```bash
+docker-compose up -d --build
+```
