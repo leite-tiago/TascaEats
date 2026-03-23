@@ -1,4 +1,4 @@
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'fontFamily': 'arial', 'lineColor': '#555', 'primaryColor': '#e8f4fd', 'primaryBorderColor': '#3498db', 'primaryTextColor': '#2c3e50'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'fontFamily': 'arial', 'lineColor': '#555', 'primaryColor': '#e8f4fd', 'primaryBorderColor': '#3498db', 'primaryTextColor': '#2c3e50'}, 'themeCSS': '.classGroup rect { stroke-width: 5px !important; stroke: black !important; } .cluster rect { stroke-width: 5px !important; stroke: black !important; } .cluster-label foreignObject { overflow: visible !important; } .cluster-label .nodeLabel p { font-size: 80px !important; font-weight: bold !important; color: black !important; transform: translateY(-60px); background-color: white !important; padding: 0 15px !important; border-radius: 10px; border: 3px solid black; display: inline-block; white-space: nowrap; }'}}%%
 classDiagram
     direction TB
 
@@ -7,7 +7,7 @@ classDiagram
     %% ═══════════════════════════════════════
 
     namespace domain {
-        class AppUser {
+        class AppUser {                     
             <<Entity>>
             -Long id
             -Long version
@@ -434,7 +434,16 @@ classDiagram
         class AuthController {
             <<RestController>>
             -AuthService authService
-            +login(LoginRequest) LoginResponse
+            +login(LoginRequest, HttpSession) LoginResponse
+            +logout(HttpSession)
+            +getCurrentUser(HttpSession) UserResponse
+        }
+
+        class HttpSession {
+            <<interface>>
+            +setAttribute(String, Object)
+            +getAttribute(String) Object
+            +invalidate()
         }
 
         class UserController {
@@ -507,6 +516,7 @@ classDiagram
 
     %% Dependências web → service
     AuthController --> AuthService
+    AuthController ..> HttpSession : usa
     UserController --> UserService
     RestaurantController --> RestaurantService
     ProductController --> ProductService
@@ -799,6 +809,7 @@ classDiagram
     style DeliveryController fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
     style RestExceptionHandler fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
     style ApiErrorResponse fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
+    style HttpSession fill:#e5e7eb,stroke:#6b7280,color:#1f2937
 
     %% WEB.DTO — Rosa
     style LoginRequest fill:#fce7f3,stroke:#ec4899,color:#831843
