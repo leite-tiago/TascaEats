@@ -3,6 +3,7 @@ package pt.ul.fc.css.tascaeats.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import pt.ul.fc.css.tascaeats.domain.Restaurant;
@@ -16,6 +17,9 @@ import pt.ul.fc.css.tascaeats.domain.Restaurant;
 @Repository
 public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
 
-    /** Pesquisa restaurantes por nome e cidade (case-insensitive, correspondência parcial). */
-    List<Restaurant> findByNameContainingIgnoreCaseAndCityContainingIgnoreCase(String name, String city);
+    /** Pesquisa restaurantes por nome e/ou cidade (case-insensitive, correspondência parcial). */
+    @Query("SELECT r FROM Restaurant r "
+         + "WHERE LOWER(r.name) LIKE LOWER(CONCAT('%', :name, '%')) "
+         + "AND LOWER(r.city) LIKE LOWER(CONCAT('%', :city, '%'))")
+    List<Restaurant> search(String name, String city);
 }

@@ -3,6 +3,7 @@ package pt.ul.fc.css.tascaeats.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import pt.ul.fc.css.tascaeats.domain.Order;
@@ -26,9 +27,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     /** Lista os pedidos com um determinado estado. */
     List<Order> findByStatus(OrderStatus status);
 
-    /** Lista os pedidos de um restaurante com um determinado estado. */
-    List<Order> findByRestaurantIdAndStatus(Long restaurantId, OrderStatus status);
+    /** Lista os pedidos de um restaurante filtrados por estado. */
+    @Query("SELECT o FROM Order o WHERE o.restaurant.id = :restaurantId AND o.status = :status")
+    List<Order> findByRestaurantAndStatus(Long restaurantId, OrderStatus status);
 
-    /** Lista os pedidos de um cliente com um determinado estado. */
-    List<Order> findByCustomerIdAndStatus(Long customerId, OrderStatus status);
+    /** Lista os pedidos de um cliente filtrados por estado. */
+    @Query("SELECT o FROM Order o WHERE o.customer.id = :customerId AND o.status = :status")
+    List<Order> findByCustomerAndStatus(Long customerId, OrderStatus status);
 }

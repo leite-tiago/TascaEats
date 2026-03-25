@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import pt.ul.fc.css.tascaeats.domain.Delivery;
@@ -26,9 +27,11 @@ public interface DeliveryRepository extends JpaRepository<Delivery, Long> {
     /** Procura a entrega associada a um pedido. */
     Optional<Delivery> findByOrderId(Long orderId);
 
-    /** Lista as entregas de um entregador que ainda não foram concluídas (sem deliveryTime). */
-    List<Delivery> findByCourierIdAndDeliveryTimeIsNull(Long courierId);
+    /** Lista as entregas ativas de um entregador (ainda sem hora de entrega). */
+    @Query("SELECT d FROM Delivery d WHERE d.courier.id = :courierId AND d.deliveryTime IS NULL")
+    List<Delivery> findActiveByCourier(Long courierId);
 
-    /** Verifica se o entregador tem alguma entrega com estado diferente do indicado. */
-    boolean existsByCourierIdAndStatusNot(Long courierId, DeliveryStatus status);
+    /** Verifica se o entregador tem alguma entrega ativa (estado diferente de DELIVERED). */
+    @Query("SELECT COUNT(d) > 0 FROM Delivery d WHERE d.courier.id = :courierId AND d.status <> :status")
+    boolean hasActiveDelivery(Long courierId, DeliveryStatus status);
 }

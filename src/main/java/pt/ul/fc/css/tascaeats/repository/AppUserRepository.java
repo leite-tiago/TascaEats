@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import pt.ul.fc.css.tascaeats.domain.AppUser;
@@ -19,10 +20,12 @@ import pt.ul.fc.css.tascaeats.domain.UserRole;
 public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     /** Verifica se já existe um utilizador com o e-mail indicado (case-insensitive). */
-    boolean existsByEmailIgnoreCase(String email);
+    @Query("SELECT COUNT(u) > 0 FROM AppUser u WHERE LOWER(u.email) = LOWER(:email)")
+    boolean emailExists(String email);
 
     /** Procura um utilizador pelo e-mail (case-insensitive). */
-    Optional<AppUser> findByEmailIgnoreCase(String email);
+    @Query("SELECT u FROM AppUser u WHERE LOWER(u.email) = LOWER(:email)")
+    Optional<AppUser> findByEmail(String email);
 
     /** Lista utilizadores por papel (CUSTOMER, RESTAURANT_ADMIN, COURIER). */
     List<AppUser> findByRole(UserRole role);

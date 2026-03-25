@@ -260,21 +260,21 @@ classDiagram
     namespace repository {
         class AppUserRepository {
             <<interface>>
-            +existsByEmailIgnoreCase(String) boolean
-            +findByEmailIgnoreCase(String) Optional~AppUser~
+            +emailExists(String) boolean
+            +findByEmail(String) Optional~AppUser~
             +findByRole(UserRole) List~AppUser~
         }
 
         class RestaurantRepository {
             <<interface>>
-            +findByNameContainingIgnoreCaseAndCityContainingIgnoreCase(String, String) List~Restaurant~
+            +search(String, String) List~Restaurant~
         }
 
         class ProductRepository {
             <<interface>>
-            +findByRestaurantIdAndDeletedFalse(Long) List~Product~
-            +findByIdAndDeletedFalse(Long) Optional~Product~
-            +findByRestaurantIdAndDeletedFalseAndAvailableTrue(Long) List~Product~
+            +findVisibleByRestaurant(Long) List~Product~
+            +findActiveById(Long) Optional~Product~
+            +findAvailableByRestaurant(Long) List~Product~
         }
 
         class OrderRepository {
@@ -282,8 +282,8 @@ classDiagram
             +findByCustomerId(Long) List~Order~
             +findByRestaurantId(Long) List~Order~
             +findByStatus(OrderStatus) List~Order~
-            +findByRestaurantIdAndStatus(Long, OrderStatus) List~Order~
-            +findByCustomerIdAndStatus(Long, OrderStatus) List~Order~
+            +findByRestaurantAndStatus(Long, OrderStatus) List~Order~
+            +findByCustomerAndStatus(Long, OrderStatus) List~Order~
         }
 
         class PaymentRepository {
@@ -295,8 +295,8 @@ classDiagram
             <<interface>>
             +findByCourierId(Long) List~Delivery~
             +findByOrderId(Long) Optional~Delivery~
-            +findByCourierIdAndDeliveryTimeIsNull(Long) List~Delivery~
-            +existsByCourierIdAndStatusNot(Long, DeliveryStatus) boolean
+            +findActiveByCourier(Long) List~Delivery~
+            +hasActiveDelivery(Long, DeliveryStatus) boolean
         }
 
         class JpaRepository {
