@@ -1,0 +1,28 @@
+package pt.ul.fc.css.tascaeats.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import pt.ul.fc.css.tascaeats.domain.Product;
+
+/**
+ * Repositório para a entidade {@link Product}.
+ *
+ * Suporta operações CRUD e consultas de produtos por restaurante,
+ * respeitando o mecanismo de soft-delete e disponibilidade.
+ */
+@Repository
+public interface ProductRepository extends JpaRepository<Product, Long> {
+
+    /** Lista os produtos visíveis (não apagados) de um restaurante. */
+    List<Product> findByRestaurantIdAndDeletedFalse(Long restaurantId);
+
+    /** Procura um produto pelo id, apenas se não estiver soft-deleted. */
+    Optional<Product> findByIdAndDeletedFalse(Long id);
+
+    /** Lista os produtos disponíveis e não apagados de um restaurante. */
+    List<Product> findByRestaurantIdAndDeletedFalseAndAvailableTrue(Long restaurantId);
+}
