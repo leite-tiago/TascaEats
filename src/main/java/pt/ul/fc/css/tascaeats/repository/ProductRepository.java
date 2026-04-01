@@ -31,3 +31,5 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
          + "AND p.deleted = false AND p.available = true")
     List<Product> findAvailableByRestaurant(Long restaurantId);
 }
+
+
