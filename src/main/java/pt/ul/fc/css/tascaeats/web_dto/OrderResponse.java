@@ -1,0 +1,18 @@
+package pt.ul.fc.css.tascaeats.web_dto;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import pt.ul.fc.css.tascaeats.domain.OrderStatus;
+
+public record OrderResponse(
+    Long id,
+    LocalDateTime createdAt,
+    BigDecimal totalPrice,
+    String deliveryAddress,
+    OrderStatus status,
+    Long customerId,
+    Long restaurantId,
+    List<OrderItemResponse> items
+) {}
