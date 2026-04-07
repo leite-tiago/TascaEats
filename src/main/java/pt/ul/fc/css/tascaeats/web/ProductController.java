@@ -49,4 +49,4 @@ public class ProductController {
     public void delete(@PathVariable Long id) {
         productService.softDelete(id);
     }
-
+}
