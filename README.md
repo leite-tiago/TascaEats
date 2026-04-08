@@ -1,9 +1,33 @@
-# Sobre o projeto modelo
+# TascaEats — Delivery de Comida 🍽️
 
-O projeto modelo apresenta uma estrutura de pacotes indicativa. Apesar de não ser obrigatória, é recomendada para simplificar o desenvolvimento desta fase e das posteriores. A equipa tem liberdade de alterar qualquer ficheiro do projeto durante o seu desenvolvimento.
+**Construção de Sistemas de Software — Fase 1**
+Faculdade de Ciências da Universidade de Lisboa · Engenharia Informática · 2025/2026
 
+---
 
-# Contextualização
+## Equipa
+
+| Nome             | Nº Aluno |
+|------------------|----------|
+| Tiago Leite      | 61863    |
+| Rodrigo Frutuoso | 61865    |
+| Simão Alexandre  | 61874    |
+
+---
+
+## Vídeos Demonstrativos
+
+<!-- TODO: Adicionar links dos vídeos antes da entrega -->
+
+| Vídeo                                  | Link           |
+|----------------------------------------|----------------|
+| Demonstração completa dos Casos de Uso | [ver vídeo](#) |
+
+> Os vídeos demonstram o envio de pedidos REST via Swagger e as respetivas respostas / alterações na base de dados.
+
+---
+
+## Contextualização
 
 A consultoria espanhola **Compadres Sempre Saciados (CSS)** identificou uma oportunidade no mercado de entregas ao domicílio em Portugal e decidiu criar o **TascaEats**, um sistema de delivery de comida. O objetivo é desenvolver uma plataforma robusta que conecte clientes, restaurantes e entregadores.
 
@@ -13,100 +37,141 @@ Para a gestão de restaurantes, o sistema permite a um administrador criar e ger
 
 No processo de compra, o cliente seleciona produtos e cria um pedido (associado a data/hora, valor total, endereço de entrega e estado atual). É obrigatório que cada pedido tenha um pagamento associado (Multibanco, MBWay, Dinheiro, etc.). Por fim, a plataforma gere a logística: aloca entregadores disponíveis a pedidos prontos e mantém o registo das entregas (entregador, pedido e horários de retirada e entrega).
 
-Nesta **Fase 1**, o foco será o desenvolvimento do backend como um sistema monolítico, expondo a lógica de negócio exclusivamente através de uma API REST.
-
-# Casos de Uso
-
-- A. **Login com autenticação:** Vamos fazer *mock*. Qualquer palavra-passe será aceite contanto que o utilizador seja válido.
-- B. **Registo de utilizadores:** Criação de perfis de Clientes, Administradores e Entregadores.
-- C. **Gerir utilizadores:** Verificar, remover e atualizar utilizadores.
-- D. **Buscar restaurantes:** Pesquisa por nome ou cidade.
-- E. **Gestão de restaurantes:** Criação de restaurantes e gestão do seu estado (aberto/fechado).
-- F. **Gestão de cardápio:** Adicionar, remover e atualizar produtos no cardápio de um restaurante.
-- G. **Buscar produtos:** Listar os produtos de um restaurante.
-- H. **Criação de pedido:** Efetuar um pedido no sistema.
-- I. **Processar pagamento:** Registo e processamento do pagamento associado a um pedido.
-- J. **Atualizar pedido:** Atualização do estado do pedido (ex: Criado, Pago, Em preparo, etc.).
-- K. **Alocação logística:** Atribuição de um entregador a um pedido.
-- L. **Cancelar pedido:** Cancelamento de um pedido existente (mediante regras de negócio).
-
-# Requisitos Não Funcionais
-
-O projeto tem ainda os seguintes requisitos:
-
-- O projeto deve ser desenvolvido por grupos de **no máximo três alunos**.
-- A autenticação poderá ser feita via *mock* (futura integração com sistema real).
-- Toda a informação deverá ser armazenada numa **base de dados relacional**.
-- A plataforma deverá ser implementada em **Spring Boot**, usando Java. A camada de dados será implementada utilizando **JPA/Spring Data**.
-- A aplicação deverá lidar com **pedidos concorrentes**, sem criar inconsistências.
-- A camada de negócios deverá usar um **Domain Model rico** e fazer o uso correto de anotações JPA (incluindo herança e composição onde aplicável) para facilitar o mapeamento.
-- A implementação deve utilizar os conceitos vistos em aula (ex., camadas, DTOs, controllers, testes, etc.) e seguir as boas práticas de desenvolvimento de software.
-- A interface será através de *endpoints REST*. Deve ser possível aceder diretamente a esses *endpoints* através do **Swagger** (`https://swagger.io/`). Não haverá desenvolvimento de interface gráfica (HTML/GUI) nesta fase.
-- O repositório deve aceitar apenas código com o nível de qualidade aceite pela equipa (ex.: *pre-commit*, testes unitários/integração com 80% de cobertura mínima recomendada).
-- O projeto correrá **sempre num ambiente Docker**.
-
-# Tarefas da Fase 1
-
-A equipa deverá:
-- Fazer fork do repositório original (`https://git.alunos.di.fc.ul.pt/css000/tascaeats`), para a conta de um dos elementos do grupo.
-- Dar acesso a todos membros do grupo, como *Maintainer*.
-- Dar acesso à conta css000, como *Reporter*.
-- Implementar os *endpoints REST* necessários (com acesso através do Swagger) para os casos de uso exigidos.
-- **Gravar um pequeno vídeo** demonstrando os casos de uso a funcionar. A demonstração deve ser feita consumindo a API REST via Swagger (mostrando o envio do JSON de requisição e a resposta/alteração na base de dados).
-- Alterar o ficheiro `README.md` para identificar a equipa e **incluir os links para o(s) vídeo(s) demonstrativo(s)** (Google Drive, YouTube ou no próprio repositório).
-
-### Validação e Regras de Negócio
-Devem garantir que as regras de negócio da aplicação estão implementadas e demonstradas nos vídeos. Exemplos:
-- Um pedido não pode ser cancelado se já estiver em preparo.
-- Um produto associado a um pedido antigo não pode ser completamente removido do cardápio (soft-delete).
-- Não é possível fazer pedido a restaurantes fechados.
-- Não devem permitir adicionar um produto ao pedido se estiver esgotado.
-- Não devem associar uma entrega a um entregador que não está disponível.
-
-Para validar o funcionamento e a modelação, a base de dados gerada deve ser capaz de responder a questões de negócio como:
-1. Quais os restaurantes que possuem o maior volume de vendas em euros?
-2. Qual é a morada do restaurante com mais vendas? E do cliente com mais pedidos?
-3. Em média, quantos pedidos um cliente realiza por mês?
-4. Quais os produtos mais vendidos da plataforma?
-5. Qual é o método de pagamento mais utilizado pelos clientes?
-6. Quais os clientes que se registaram mas ainda não realizaram nenhuma compra?
-
-# Como Entregar
-
-Para entregar o trabalho, basta criar uma tag chamada *fase1* e enviá-la para o repositório. O repositório deverá conter o código-fonte do projeto, o ficheiro `docker-compose.yml` necessário para correr a aplicação e a base de dados, e o ficheiro `README.md` devidamente atualizado com os links dos vídeos.
-
-    git tag fase1
-    git push origin fase1
-
-Deve-se confirmar que o vosso projeto está acessível à conta CSS000 na tag fase1. Caso contrário, terão 0 nesta entrega. É importante garantir que o ambiente de execução possa ser reproduzido pela equipa docente sem erros de compilação. O projeto **obrigatoriamente** deverá correr num ambiente Docker. Falhas em **EXECUTAR** o projeto, num ambiente Docker, pela equipa docente, resultarão em **grave penalização nesta entrega**. Casos de uso não apresentados ou com falhas de execução serão considerados como não implementados.
-
-*Nota sobre IA e Plágio: É permitido o uso de IA (ChatGPT, Copilot, DeepSeek, etc.), mas todos os membros devem ser capazes de compreender e explicar o projeto na sua totalidade. Código não explicável será considerado plágio.*
-
-# Critérios de Avaliação
-
-Esta entrega corresponde a **35% da nota do projeto**. Segue uma lista de critérios que serão avaliados:
-
-## Processo de Desenvolvimento e Demonstração
-- Granularidade e frequência dos *commits*. Todos os membros do grupo devem contribuir de forma equitativa. *Disparidades significativas serão penalizadas*.
-- Qualidade das mensagens de *commit*.
-- Clareza na demonstração em vídeo, funcionamento real da API REST apresentada e capacidade de explicação do trabalho desenvolvido pelo grupo.
-- Quantidade e qualidade das regras de negócio implementadas e demonstradas nos vídeos.
-
-## Requisitos e Implementação
-- Em que medida os requisitos funcionais e não funcionais são abrangidos pela modelação do *Domain Model*.
-- Implementação da REST API com os *endpoints* adequados e boas práticas (status codes, verbos HTTP corretos).
-- Uso correto de anotações JPA, herança e relações de cardinalidade.
-- Inclusão de testes unitários e de integração que validem a lógica de negócio e os cenários de exceção.
+Nesta **Fase 1**, o foco é o desenvolvimento do backend como um sistema monolítico, expondo a lógica de negócio exclusivamente através de uma **API REST**.
 
 ---
 
-# Como Correr o Projeto
+## Casos de Uso Implementados
 
-## Pré-requisitos
+| #     | Caso de Uso                                 | Endpoint(s) REST |
+|-------|---------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| **A** | Login com autenticação (mock)               | `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`                                   |
+| **B** | Registo de utilizadores                     | `POST /api/users`                                                                                     |
+| **C** | Gerir utilizadores (ver, atualizar, remover)| `GET /api/users`, `GET /api/users/{id}`, `PUT /api/users/{id}`, `DELETE /api/users/{id}`              |
+| **D** | Buscar restaurantes (por nome/cidade)       | `GET /api/restaurants/search?name=…&city=…`                                                           |
+| **E** | Gestão de restaurantes e estado             | `POST /api/restaurants`, `PATCH /api/restaurants/{id}/status`                                         |
+| **F** | Gestão de cardápio                          | `POST /api/products/restaurant/{restaurantId}`, `PUT /api/products/{id}`, `DELETE /api/products/{id}` |
+| **G** | Buscar produtos de um restaurante           | `GET /api/products/restaurant/{restaurantId}`                                                         |
+| **H** | Criação de pedido                           | `POST /api/orders`                                                                                    |
+| **I** | Processar pagamento                         | `POST /api/payments/order/{orderId}`, `GET /api/payments/order/{orderId}`                             |
+| **J** | Atualizar estado do pedido                  | `PATCH /api/orders/{id}/status`                                                                       |
+| **K** | Alocação logística (entregador → pedido)    | `POST /api/deliveries/order/{orderId}/assign`                                                         |
+| **L** | Cancelar pedido                             | `PATCH /api/orders/{id}/cancel`                                                                       |
+
+---
+
+## Regras de Negócio
+
+As seguintes regras de negócio estão implementadas e validadas:
+
+1. **Cancelamento restritivo** — Um pedido não pode ser cancelado se já estiver em preparo ou posterior (`PREPARING`, `READY`, `IN_DELIVERY`, `DELIVERED`). Só pode ser cancelado nos estados `CREATED` ou `PAID`.
+2. **Soft-delete de produtos** — Um produto associado a pedidos antigos não pode ser completamente removido do cardápio; é aplicado soft-delete para manter o histórico.
+3. **Restaurante fechado** — Não é possível fazer pedido a restaurantes com estado `CLOSED`.
+4. **Produto indisponível** — Não é possível adicionar produtos indisponíveis ou eliminados ao pedido.
+5. **Entregador indisponível** — Não é possível associar uma entrega a um entregador que não está disponível.
+6. **Entregador com entrega ativa** — Um entregador não pode ter mais do que uma entrega ativa em simultâneo.
+7. **Pagamento antes de preparação** — Um pedido não avança para a cozinha (`PREPARING`) sem estar pago.
+8. **Pagamento único** — Um pedido só pode ter um pagamento associado.
+9. **Valor correto** — O valor do pagamento deve corresponder exatamente ao total do pedido.
+10. **Pedido só pode ser pago no estado `CREATED`.**
+11. **E-mail único** — Não pode existir mais do que um utilizador com o mesmo e-mail.
+12. **Permissões por role** — Apenas `CUSTOMER` pode criar pedidos, apenas `RESTAURANT_ADMIN` pode criar restaurantes, apenas `COURIER` pode ser atribuído a entregas.
+13. **Utilizadores inativos** — Utilizadores desativados não podem fazer login nem criar pedidos.
+14. **Pedido com itens** — Um pedido deve conter pelo menos um item com quantidade positiva.
+15. **Produtos do mesmo restaurante** — Todos os produtos de um pedido devem pertencer ao restaurante selecionado.
+
+---
+
+## Testes
+
+O projeto inclui testes de integração (`@SpringBootTest`) que validam a lógica de negócio e os cenários de exceção de cada serviço, utilizando uma base de dados H2 em memória:
+
+| Classe de Teste            | Serviço Testado      | Casos de Uso Cobertos                                    |
+|----------------------------|----------------------|----------------------------------------------------------|
+| `AuthServiceTest`          | `AuthService`        | A — Login mock                                           |
+| `UserServiceTest`          | `UserService`        | B, C — Registo e gestão de utilizadores                  |
+| `RestaurantServiceTest`    | `RestaurantService`  | D, E — Busca e gestão de restaurantes                    |
+| `ProductServiceTest`       | `ProductService`     | F, G — Gestão de cardápio e busca de produtos            |
+| `OrderServiceTest`         | `OrderService`       | H, J, L — Criação, atualização e cancelamento de pedidos |
+| `PaymentServiceTest`       | `PaymentService`     | I — Processamento de pagamentos                          |
+| `DeliveryServiceTest`      | `DeliveryService`    | K — Atribuição de entregador                             |
+
+### Exemplos de cenários validados
+
+- Login com utilizador válido / inexistente / inativo
+- Registo com e-mail duplicado
+- Criação de pedido a restaurante fechado → `BusinessException`
+- Adição de produto indisponível ao pedido → `BusinessException`
+- Cancelamento de pedido em preparo → `BusinessException`
+- Pagamento com valor incorreto → `BusinessException`
+- Atribuição de entregador indisponível → `BusinessException`
+- Entregador com entrega ativa → `BusinessException`
+
+---
+
+## Arquitetura do Projeto
+
+```
+src/main/java/pt/ul/fc/css/tascaeats/
+├── config/          # Configurações (DataLoader, OpenAPI/Swagger)
+├── domain/          # Entidades JPA (AppUser, Restaurant, Product, Order, OrderItem, Payment, Delivery)
+├── repository/      # Repositórios Spring Data JPA
+├── service/         # Camada de serviço com lógica de negócio
+├── services/        # Exceções: BusinessException, NotFoundException
+├── web/             # Controllers REST
+└── web_dto/         # DTOs de request e response
+```
+
+### Entidades de Domínio
+
+| Entidade     | Descrição                                             |
+|--------------|-------------------------------------------------------|
+| `AppUser`    | Utilizador da plataforma (Cliente, Admin, Entregador) |
+| `Restaurant` | Restaurante gerido por um administrador               |
+| `Product`    | Produto no cardápio de um restaurante                 |
+| `Order`      | Pedido de um cliente a um restaurante                 |
+| `OrderItem`  | Linha de item de um pedido (produto + quantidade)     |
+| `Payment`    | Pagamento associado a um pedido                       |
+| `Delivery`   | Entrega associada a um pedido e entregador            |
+
+### Enumerados
+
+| Enum               | Valores                                                                          |
+|--------------------|----------------------------------------------------------------------------------|
+| `UserRole`         | `CUSTOMER`, `RESTAURANT_ADMIN`, `COURIER`                                        |
+| `OrderStatus`      | `CREATED`, `PAID`, `PREPARING`, `READY`, `IN_DELIVERY`, `DELIVERED`, `CANCELLED` |
+| `RestaurantStatus` | `OPEN`, `CLOSED`                                                                 |
+| `DeliveryStatus`   | `ASSIGNED`, `PICKED_UP`, `DELIVERED`                                             |
+| `PaymentType`      | `MULTIBANCO`, `MBWAY`, `DINHEIRO`                                                |
+
+### Diagrama de Classes
+
+O diagrama de classes do domínio está disponível na pasta [`docs/`](docs/):
+- [`diagrama_classes.png`](docs/diagrama_classes.png) — Diagrama visual
+- [`diagrama_classes.mmd`](docs/diagrama_classes.mmd) — Fonte Mermaid
+
+---
+
+## Questões de Negócio (Validação do Modelo de Dados)
+
+O modelo de base de dados gerado permite responder às seguintes questões:
+
+1. **Restaurantes com maior volume de vendas em euros** — `JOIN` entre `orders` e `restaurants`, agrupando por restaurante.
+2. **Morada do restaurante com mais vendas / cliente com mais pedidos** — `GROUP BY` + `ORDER BY` + `LIMIT`.
+3. **Média de pedidos por mês por cliente** — Extração de mês de `orders.created_at` + `GROUP BY`.
+4. **Produtos mais vendidos** — `JOIN` entre `order_items` e `products`, somando quantidades.
+5. **Método de pagamento mais utilizado** — `GROUP BY payments.type` + `COUNT`.
+6. **Clientes registados sem compras** — `LEFT JOIN` entre `app_users` e `orders` com `WHERE orders.id IS NULL`.
+
+---
+
+## Como Correr o Projeto
+
+### Pré-requisitos
 
 - [Docker](https://www.docker.com/) e Docker Compose instalados
 
-## Arrancar a aplicação
+### Arrancar a aplicação
 
 ```bash
 docker-compose up -d
@@ -119,18 +184,28 @@ Isto arranca dois containers:
 | `pgserver`  | `5432` | Base de dados PostgreSQL   |
 | `java_app`  | `8080` | Aplicação Spring Boot      |
 
-## Aceder à API
+### Aceder à API
 
 - **Swagger UI**: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
-- **Postman**: apontar para `http://localhost:8080/api/{recurso}` (ex: `/api/users`, `/api restaurants`, etc)
+- **API base**: `http://localhost:8080/api/`
 
-## Aceder à Base de Dados
+| Recurso      | Base URL           |
+|--------------|--------------------|
+| Autenticação | `/api/auth`        |
+| Utilizadores | `/api/users`       |
+| Restaurantes | `/api/restaurants` |
+| Produtos     | `/api/products`    |
+| Pedidos      | `/api/orders`      |
+| Pagamentos   | `/api/payments`    |
+| Entregas     | `/api/deliveries`  |
+
+### Aceder à Base de Dados
 
 ```bash
 docker exec -it pgserver psql -U user -d postgres
 ```
 
-### Comandos úteis dentro do `psql`
+#### Comandos úteis dentro do `psql`
 
 | Comando                    | Descrição                                           |
 |----------------------------|-----------------------------------------------------|
@@ -139,7 +214,7 @@ docker exec -it pgserver psql -U user -d postgres
 | `SELECT * FROM app_users;` | Consulta todos os registos de uma tabela            |
 | `\q`                       | Sair do psql                                        |
 
-## Parar a aplicação
+### Parar a aplicação
 
 ```bash
 docker-compose down
@@ -147,7 +222,7 @@ docker-compose down
 
 > **Nota:** `docker-compose down` remove os containers e os dados. Para manter os dados entre reinícios, usar `docker-compose stop` em vez de `down`.
 
-## Reconstruir após alterações no código
+### Reconstruir após alterações no código
 
 ```bash
 docker-compose up -d --build
