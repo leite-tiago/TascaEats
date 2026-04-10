@@ -31,7 +31,7 @@ A consultoria espanhola **Compadres Sempre Saciados (CSS)** identificou uma opor
 
 Um utilizador pode interagir com o sistema com diferentes perfis: como **Cliente**, como **Administrador do Restaurante** ou como **Entregador**. Todos partilham dados base de autenticação e identificação, mas têm permissões e papéis distintos. Para já, um cliente terá só uma morada (no futuro poderá ter várias). O sistema deve permitir o registo, a atualização e a remoção de utilizadores, bem como a autenticação.
 
-Para a gestão de restaurantes, o sistema permite a um administrador criar e gerir estabelecimentos (nome, NIF e morada). O restaurante possui um cardápio composto por vários produtos (nome, descrição, preço e estado de disponibilidade) e pode abrir e fechar para receber pedidos. 
+Para a gestão de restaurantes, o sistema permite a um administrador criar e gerir estabelecimentos (nome, NIF e morada). O restaurante possui um cardápio composto por vários produtos (nome, descrição, preço e estado de disponibilidade) e pode abrir e fechar para receber pedidos.
 
 No processo de compra, o cliente seleciona produtos e cria um pedido (associado a data/hora, valor total, endereço de entrega e estado atual). É obrigatório que cada pedido tenha um pagamento associado (Multibanco, MBWay, Dinheiro, etc.). Por fim, a plataforma gere a logística: aloca entregadores disponíveis a pedidos prontos e mantém o registo das entregas (entregador, pedido e horários de retirada e entrega).
 
@@ -185,7 +185,6 @@ Isto arranca dois containers:
 ### Aceder à API
 
 - **Swagger UI**: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
-- **API base**: `http://localhost:8080/api/`
 
 | Recurso      | Base URL           |
 |--------------|--------------------|

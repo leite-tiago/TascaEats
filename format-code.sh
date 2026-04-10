@@ -1,12 +1,15 @@
 set -e
 
+GOOGLE_JAVA_FORMAT_VERSION="1.29.0"
+GOOGLE_JAVA_FORMAT_JAR="google-java-format-${GOOGLE_JAVA_FORMAT_VERSION}-all-deps.jar"
+
 # Ensure the .cache directory exists and download google-java-format if needed.
 mkdir -p .cache
 cd .cache
-if [ ! -f google-java-format-1.25.2-all-deps.jar ]; then
+if [ ! -f "$GOOGLE_JAVA_FORMAT_JAR" ]; then
     echo "Downloading google-java-format..."
-    curl -LJO "https://github.com/google/google-java-format/releases/download/v1.25.2/google-java-format-1.25.2-all-deps.jar"
-    chmod 755 google-java-format-1.25.2-all-deps.jar
+  curl -LJO "https://github.com/google/google-java-format/releases/download/v${GOOGLE_JAVA_FORMAT_VERSION}/${GOOGLE_JAVA_FORMAT_JAR}"
+  chmod 755 "$GOOGLE_JAVA_FORMAT_JAR"
 fi
 cd ..
 
@@ -18,4 +21,4 @@ if [ -z "$changed_java_files" ]; then
 fi
 
 echo "Formatting Java files: $changed_java_files"
-java -jar .cache/google-java-format-1.25.2-all-deps.jar --replace $changed_java_files
+java -jar ".cache/${GOOGLE_JAVA_FORMAT_JAR}" --replace $changed_java_files
