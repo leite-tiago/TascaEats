@@ -13,8 +13,7 @@ classDiagram
             -Long version
             -String name
             -String email
-            -String address
-            -String city
+            -List~Address~ addresses
             -UserRole role
             -boolean active
             -boolean courierAvailable
@@ -25,10 +24,8 @@ classDiagram
             +setName(String)
             +getEmail() String
             +setEmail(String)
-            +getAddress() String
-            +setAddress(String)
-            +getCity() String
-            +setCity(String)
+            +getAddresses() List~Address~
+            +setAddresses(List~Address~)
             +getRole() UserRole
             +setRole(UserRole)
             +isActive() boolean
@@ -36,6 +33,28 @@ classDiagram
             +isCourierAvailable() boolean
             +setCourierAvailable(boolean)
         }
+
+        class Address {
+            <<Entity>>
+            -Long id
+            -Long version
+            -String street
+            -String city
+            -String zipCode
+            -AppUser user
+        }
+
+        class Review {
+            <<Entity>>
+            -Long id
+            -Long version
+            -int rating
+            -String comment
+            -LocalDateTime reviewDate
+            -AppUser client
+            -Restaurant restaurant
+        }
+
 
         class UserRole {
             <<enum>>
@@ -52,9 +71,10 @@ classDiagram
             -String nif
             -String address
             -String city
+            -String cuisineType
             -RestaurantStatus status
             -AppUser admin
-            -List~Product~ products
+            -List~Menu~ menus
             +getId() Long
             +setId(Long)
             +getVersion() Long
@@ -66,11 +86,13 @@ classDiagram
             +setAddress(String)
             +getCity() String
             +setCity(String)
+            +getCuisineType() String
+            +setCuisineType(String)
             +getStatus() RestaurantStatus
             +setStatus(RestaurantStatus)
             +getAdmin() AppUser
             +setAdmin(AppUser)
-            +getProducts() List~Product~
+            +getMenus() List~Menu~
             +isOpen() boolean
         }
 
@@ -80,16 +102,26 @@ classDiagram
             CLOSED
         }
 
+        class Menu {
+            <<Entity>>
+            -Long id
+            -Long version
+            -String name
+            -List~Restaurant~ restaurants
+            -List~Product~ products
+        }
+
         class Product {
             <<Entity>>
             -Long id
             -Long version
             -String name
             -String description
+            -String category
             -BigDecimal price
             -boolean available
             -boolean deleted
-            -Restaurant restaurant
+            -Menu menu
             +getId() Long
             +setId(Long)
             +getVersion() Long
@@ -97,14 +129,16 @@ classDiagram
             +setName(String)
             +getDescription() String
             +setDescription(String)
+            +getCategory() String
+            +setCategory(String)
             +getPrice() BigDecimal
             +setPrice(BigDecimal)
             +isAvailable() boolean
             +setAvailable(boolean)
             +isDeleted() boolean
             +setDeleted(boolean)
-            +getRestaurant() Restaurant
-            +setRestaurant(Restaurant)
+            +getMenu() Menu
+            +setMenu(Menu)
         }
 
         class Order {
@@ -113,10 +147,9 @@ classDiagram
             -Long version
             -LocalDateTime createdAt
             -BigDecimal totalPrice
-            -String deliveryAddress
+            -Address deliveryAddress
             -OrderStatus status
             -AppUser customer
-            -Restaurant restaurant
             -List~OrderItem~ items
             -Payment payment
             +getId() Long
@@ -127,14 +160,12 @@ classDiagram
             +setCreatedAt(LocalDateTime)
             +getTotalPrice() BigDecimal
             +setTotalPrice(BigDecimal)
-            +getDeliveryAddress() String
-            +setDeliveryAddress(String)
+            +getDeliveryAddress() Address
+            +setDeliveryAddress(Address)
             +getStatus() OrderStatus
             +setStatus(OrderStatus)
             +getCustomer() AppUser
             +setCustomer(AppUser)
-            +getRestaurant() Restaurant
-            +setRestaurant(Restaurant)
             +getItems() List~OrderItem~
             +setItems(List~OrderItem~)
             +getPayment() Payment
@@ -147,6 +178,7 @@ classDiagram
             <<Entity>>
             -Long id
             -Product product
+            -Restaurant restaurant
             -int quantity
             -BigDecimal unitPrice
             -Order order
@@ -154,6 +186,8 @@ classDiagram
             +setId(Long)
             +getProduct() Product
             +setProduct(Product)
+            +getRestaurant() Restaurant
+            +setRestaurant(Restaurant)
             +getQuantity() int
             +setQuantity(int)
             +getUnitPrice() BigDecimal
@@ -175,11 +209,10 @@ classDiagram
         }
 
         class Payment {
-            <<Entity>>
+            <<Entity | Abstract>>
             -Long id
             -Long version
             -BigDecimal amount
-            -PaymentType type
             -LocalDateTime paidAt
             -Order order
             +getId() Long
@@ -187,12 +220,25 @@ classDiagram
             +getVersion() Long
             +getAmount() BigDecimal
             +setAmount(BigDecimal)
-            +getType() PaymentType
-            +setType(PaymentType)
             +getPaidAt() LocalDateTime
             +setPaidAt(LocalDateTime)
             +getOrder() Order
             +setOrder(Order)
+        }
+
+        class MbWayPayment {
+            <<Entity>>
+            -String phoneNumber
+        }
+
+        class MultibancoPayment {
+            <<Entity>>
+            -String cardBrand
+        }
+
+        class CashPayment {
+            <<Entity>>
+            -BigDecimal changeAmount
         }
 
         class PaymentType {
@@ -236,19 +282,26 @@ classDiagram
 
     %% Relações domain
     AppUser --> UserRole : role
+    AppUser "1" --> "*" Address : addresses
+    Review "*" --> "1" AppUser : client
+    Review "*" --> "1" Restaurant : restaurant
     Restaurant --> RestaurantStatus : status
     Restaurant "1" --> "1" AppUser : admin
-    Restaurant "1" --> "*" Product : products
-    Product "*" --> "1" Restaurant : restaurant
+    Restaurant "*" --> "*" Menu : menus
+    Menu "1" --> "*" Product : products
+    Product "*" --> "1" Menu : menu
     Order --> OrderStatus : status
     Order "*" --> "1" AppUser : customer
-    Order "*" --> "1" Restaurant : restaurant
+    Order "*" --> "1" Address : deliveryAddress
     Order "1" --> "*" OrderItem : items
     Order "1" --> "0..1" Payment : payment
     OrderItem "*" --> "1" Product : product
+    OrderItem "*" --> "1" Restaurant : restaurant
     OrderItem "*" --> "1" Order : order
-    Payment --> PaymentType : type
     Payment "1" --> "1" Order : order
+    MbWayPayment --|> Payment
+    MultibancoPayment --|> Payment
+    CashPayment --|> Payment
     Delivery "*" --> "1" AppUser : courier
     Delivery "1" --> "1" Order : order
     Delivery --> DeliveryStatus : status
@@ -263,11 +316,15 @@ classDiagram
             +emailExists(String) boolean
             +findByEmail(String) Optional~AppUser~
             +findByRole(UserRole) List~AppUser~
+            +findTopCustomerByDate(LocalDateTime, LocalDateTime) Optional~AppUser~
+            +searchByFilters(String, UserRole, Integer, Integer) List~AppUser~
         }
 
         class RestaurantRepository {
             <<interface>>
             +search(String, String) List~Restaurant~
+            +searchByFilters(String, Integer, Integer, String, String, RestaurantStatus, BigDecimal) List~Restaurant~
+            +findMostPopularByFranchise(Long) Optional~Restaurant~
         }
 
         class ProductRepository {
@@ -275,6 +332,13 @@ classDiagram
             +findVisibleByRestaurant(Long) List~Product~
             +findActiveById(Long) Optional~Product~
             +findAvailableByRestaurant(Long) List~Product~
+            +searchByFilters(String, BigDecimal, String, Boolean, Boolean) List~Product~
+            +findMostPopularByRestaurant(Long) Optional~Product~
+        }
+
+        class MenuRepository {
+            <<interface>>
+            +searchByFilters(String, Integer, BigDecimal) List~Menu~
         }
 
         class OrderRepository {
@@ -289,6 +353,7 @@ classDiagram
         class PaymentRepository {
             <<interface>>
             +findByOrderId(Long) Optional~Payment~
+            +getAverageCashChange() BigDecimal
         }
 
         class DeliveryRepository {
@@ -297,6 +362,13 @@ classDiagram
             +findByOrderId(Long) Optional~Delivery~
             +findActiveByCourier(Long) List~Delivery~
             +hasActiveDelivery(Long, DeliveryStatus) boolean
+            +findCourierWithMostDeliveriesForRestaurant(Long) Optional~AppUser~
+        }
+
+        class ReviewRepository {
+            <<interface>>
+            +findByRestaurantId(Long) List~Review~
+            +findByClientId(Long) List~Review~
         }
 
         class JpaRepository {
@@ -311,6 +383,8 @@ classDiagram
     OrderRepository --|> JpaRepository
     PaymentRepository --|> JpaRepository
     DeliveryRepository --|> JpaRepository
+    ReviewRepository --|> JpaRepository
+    MenuRepository --|> JpaRepository
 
     %% ═══════════════════════════════════════
     %% PACKAGE: service
@@ -396,6 +470,22 @@ classDiagram
             #validateCourierHasNoActiveDelivery(Long)
         }
 
+        class ReviewService {
+            <<Service>>
+            -ReviewRepository reviewRepository
+            +createReview(CreateReviewRequest) ReviewResponse
+            +getReviewsByRestaurant(Long) List~ReviewResponse~
+        }
+
+        class MenuService {
+            <<Service>>
+            -MenuRepository menuRepository
+            +createMenu(CreateMenuRequest) MenuResponse
+            +addRestaurantToMenu(Long, Long) MenuResponse
+            +getMenuById(Long) MenuResponse
+            #loadMenu(Long) Menu
+        }
+
         class BusinessException {
             <<RuntimeException>>
             +BusinessException(String)
@@ -415,6 +505,8 @@ classDiagram
     OrderService --> OrderRepository
     PaymentService --> PaymentRepository
     DeliveryService --> DeliveryRepository
+    ReviewService --> ReviewRepository
+    MenuService --> MenuRepository
 
     %% Dependências service → service
     RestaurantService --> UserService
@@ -501,6 +593,20 @@ classDiagram
             +updateDeliveryTime(Long, UpdateDeliveryTimeRequest) DeliveryResponse
         }
 
+        class ReviewController {
+            <<RestController>>
+            -ReviewService reviewService
+            +createReview(CreateReviewRequest) ReviewResponse
+            +getRestaurantReviews(Long) List~ReviewResponse~
+        }
+
+        class MenuController {
+            <<RestController>>
+            -MenuService menuService
+            +createMenu(CreateMenuRequest) MenuResponse
+            +getMenuById(Long) MenuResponse
+        }
+
         class RestExceptionHandler {
             <<ControllerAdvice>>
             +handleBusinessException(BusinessException) ApiErrorResponse
@@ -523,8 +629,27 @@ classDiagram
     OrderController --> OrderService
     PaymentController --> PaymentService
     DeliveryController --> DeliveryService
+    ReviewController --> ReviewService
+    MenuController --> MenuService
     RestExceptionHandler --> BusinessException
     RestExceptionHandler --> NotFoundException
+
+    %% ═══════════════════════════════════════
+    %% PACKAGE: web_mvc (Thymeleaf UI)
+    %% ═══════════════════════════════════════
+
+    namespace web_mvc {
+        class FrontendController {
+            <<Controller>>
+            +homePage(Model) String
+            +loginPage(Model) String
+            +restaurantsPage(Model) String
+            +createOrderPage(Long, Model) String
+        }
+    }
+
+    FrontendController ..> RestaurantService : usa
+    FrontendController ..> ProductService : usa
 
     %% ═══════════════════════════════════════
     %% PACKAGE: web.dto
@@ -708,6 +833,40 @@ classDiagram
             +LocalDateTime pickupTime
             +LocalDateTime deliveryTime
         }
+
+        class CreateReviewRequest {
+            <<record>>
+            +Long clientId
+            +Long restaurantId
+            +int rating
+            +String comment
+        }
+
+        class ReviewResponse {
+            <<record>>
+            +Long id
+            +int rating
+            +String comment
+            +LocalDateTime reviewDate
+        }
+
+        class CreateMenuRequest {
+            <<record>>
+            +String name
+        }
+
+        class UpdateMenuRequest {
+            <<record>>
+            +Long id
+            +String name
+        }
+
+        class MenuResponse {
+            <<record>>
+            +Long id
+            +String name
+            +List~ProductResponse~ products
+        }
     }
 
     %% Composição DTOs
@@ -749,6 +908,71 @@ classDiagram
     DeliveryController ..> UpdateDeliveryStatusRequest
     DeliveryController ..> UpdateDeliveryTimeRequest
     DeliveryController ..> DeliveryResponse
+
+    %% ═══════════════════════════════════════
+    %% PACKAGE: grpc (JavaFX Endpoints)
+    %% ═══════════════════════════════════════
+
+    namespace grpc {
+        class AuthServiceGrpcImpl {
+            <<GrpcService>>
+            +login(LoginRequest) LoginResponse
+        }
+
+        class UserServiceGrpcImpl {
+            <<GrpcService>>
+            +createClient(CreateUserRequest) UserResponse
+            +createAdmin(CreateUserRequest) UserResponse
+            +updateUser(UpdateUserRequest) UserResponse
+            +deleteUser(Long)
+        }
+
+        class RestaurantServiceGrpcImpl {
+            <<GrpcService>>
+            +create(CreateRestaurantRequest) RestaurantResponse
+            +updateStatus(UpdateRestaurantStatusRequest) RestaurantResponse
+        }
+
+        class MenuServiceGrpcImpl {
+            <<GrpcService>>
+            +create(CreateMenuRequest) MenuResponse
+            +update(UpdateMenuRequest) MenuResponse
+        }
+
+        class ProductServiceGrpcImpl {
+            <<GrpcService>>
+            +create(CreateProductRequest) ProductResponse
+            +update(UpdateProductRequest) ProductResponse
+            +delete(Long)
+        }
+
+        class OrderServiceGrpcImpl {
+            <<GrpcService>>
+            +createOrder(CreateOrderRequest) OrderResponse
+            +updateStatus(UpdateStatusRequest) OrderResponse
+            +cancelOrder(Long)
+        }
+
+        class PaymentServiceGrpcImpl {
+            <<GrpcService>>
+            +processPayment(CreatePaymentRequest) PaymentResponse
+        }
+
+        class DeliveryServiceGrpcImpl {
+            <<GrpcService>>
+            +assignCourier(AssignCourierRequest) DeliveryResponse
+            +updateStatus(UpdateDeliveryStatusRequest) DeliveryResponse
+        }
+    }
+
+    AuthServiceGrpcImpl --> AuthService
+    UserServiceGrpcImpl --> UserService
+    RestaurantServiceGrpcImpl --> RestaurantService
+    MenuServiceGrpcImpl --> MenuService
+    ProductServiceGrpcImpl --> ProductService
+    OrderServiceGrpcImpl --> OrderService
+    PaymentServiceGrpcImpl --> PaymentService
+    DeliveryServiceGrpcImpl --> DeliveryService
 
     %% ═══════════════════════════════════════
     %% PACKAGE: config
@@ -837,3 +1061,16 @@ classDiagram
 
     %% CONFIG — Verde
     style OpenApiConfig fill:#d4edda,stroke:#28a745,color:#000
+
+    %% GRPC — Amarelo
+    style AuthServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style UserServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style RestaurantServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style MenuServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style ProductServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style OrderServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style PaymentServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style DeliveryServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+
+    %% WEB_MVC — Cor-de-rosa pálido
+    style FrontendController fill:#fdf4ff,stroke:#d946ef,color:#4a044e
