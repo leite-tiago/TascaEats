@@ -3,12 +3,14 @@ package pt.ul.fc.css.tascaeats.web_dto;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-import pt.ul.fc.css.tascaeats.domain.PaymentType;
-
 public record PaymentResponse(
     Long id,
     BigDecimal amount,
-    PaymentType type,
+    String paymentType, // Substitui o Enum por String (ex: "MULTIBANCO", "MBWAY", "CASH")
     LocalDateTime paidAt,
-    Long orderId
+    Long orderId,
+    // Campos específicos (podem ser nulos dependendo do tipo)
+    String cardFlag,
+    String phoneNumber,
+    BigDecimal changeAmount
 ) {}

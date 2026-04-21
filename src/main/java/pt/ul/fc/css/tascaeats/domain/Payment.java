@@ -5,12 +5,12 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -24,7 +24,8 @@ import jakarta.persistence.Version;
  */
 @Entity
 @Table(name = "payments")
-public class Payment {
+@Inheritance(strategy = InheritanceType.JOINED)
+public abstract class Payment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,10 +36,6 @@ public class Payment {
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private PaymentType type;
 
     @Column(nullable = false)
     private LocalDateTime paidAt;
@@ -52,9 +49,8 @@ public class Payment {
         // Construtor sem argumentos exigido pelo JPA
     }
 
-    public Payment(BigDecimal amount, PaymentType type, Order order) {
+    public Payment(BigDecimal amount, Order order) {
         this.amount = amount;
-        this.type = type;
         this.order = order;
         this.paidAt = LocalDateTime.now();
     }
@@ -75,14 +71,6 @@ public class Payment {
 
     public void setAmount(BigDecimal amount) {
         this.amount = amount;
-    }
-
-    public PaymentType getType() {
-        return type;
-    }
-
-    public void setType(PaymentType type) {
-        this.type = type;
     }
 
     public LocalDateTime getPaidAt() {
