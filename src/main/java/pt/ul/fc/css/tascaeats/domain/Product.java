@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -44,6 +46,14 @@ public class Product {
 
     @Column(nullable = false)
     private boolean available = true;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ProductCategory category = ProductCategory.OTHER;
+
+    /** Filtro por popularidade: número de vezes pedido. */
+    @Column(nullable = false)
+    private int popularity = 0;
 
     /** Soft-delete: produto não visível no cardápio mas mantido para histórico de pedidos. */
     @Column(nullable = false)
@@ -122,5 +132,23 @@ public class Product {
 
     public void setRestaurant(Restaurant restaurant) {
         this.restaurant = restaurant;
+    }
+
+    public ProductCategory getCategory() {
+        return category;
+    }
+
+    public void setCategory(ProductCategory category) {
+        this.category = category;
+    }
+
+    public int getPopularity() {
+        return popularity;
+    }
+
+    // ── Métodos de negócio ─────────────────────────────────
+
+    public void incrementPopularity() {
+        this.popularity++;
     }
 }
