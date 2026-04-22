@@ -1,5 +1,9 @@
 package pt.ul.fc.css.tascaeats.domain;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -7,6 +11,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -51,6 +56,10 @@ public class AppUser {
     /** Apenas relevante para utilizadores com role COURIER. */
     @Column(nullable = false)
     private boolean courierAvailable = false;
+
+    /** Moradas múltiplas do utilizador. */
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Address> addresses = new ArrayList<>();
 
     protected AppUser() {
         // Construtor sem argumentos exigido pelo JPA
@@ -130,5 +139,19 @@ public class AppUser {
 
     public void setCourierAvailable(boolean courierAvailable) {
         this.courierAvailable = courierAvailable;
+    }
+
+    public List<Address> getAddresses() {
+        return addresses;
+    }
+
+    public void addAddress(Address address) {
+        this.addresses.add(address);
+        address.setUser(this);
+    }
+
+    public void removeAddress(Address address) {
+        this.addresses.remove(address);
+        address.setUser(null);
     }
 }
