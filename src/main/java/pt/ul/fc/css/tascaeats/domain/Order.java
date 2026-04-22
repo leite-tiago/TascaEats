@@ -50,8 +50,10 @@ public class Order {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal totalPrice;
 
-    @Column(nullable = false)
-    private String deliveryAddress;
+    /** Endereço de entrega selecionado. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "delivery_address_id", nullable = false)
+    private Address deliveryAddress;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -61,11 +63,6 @@ public class Order {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private AppUser customer;
-
-    /** Restaurante ao qual o pedido foi feito. */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "restaurant_id", nullable = false)
-    private Restaurant restaurant;
 
     /** Itens do pedido. */
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -79,9 +76,8 @@ public class Order {
         // Construtor sem argumentos exigido pelo JPA
     }
 
-    public Order(AppUser customer, Restaurant restaurant, String deliveryAddress) {
+    public Order(AppUser customer, Address deliveryAddress) {
         this.customer = customer;
-        this.restaurant = restaurant;
         this.deliveryAddress = deliveryAddress;
         this.createdAt = LocalDateTime.now();
         this.status = OrderStatus.CREATED;
@@ -147,11 +143,11 @@ public class Order {
         this.totalPrice = totalPrice;
     }
 
-    public String getDeliveryAddress() {
+    public Address getDeliveryAddress() {
         return deliveryAddress;
     }
 
-    public void setDeliveryAddress(String deliveryAddress) {
+    public void setDeliveryAddress(Address deliveryAddress) {
         this.deliveryAddress = deliveryAddress;
     }
 
@@ -169,14 +165,6 @@ public class Order {
 
     public void setCustomer(AppUser customer) {
         this.customer = customer;
-    }
-
-    public Restaurant getRestaurant() {
-        return restaurant;
-    }
-
-    public void setRestaurant(Restaurant restaurant) {
-        this.restaurant = restaurant;
     }
 
     public List<OrderItem> getItems() {
