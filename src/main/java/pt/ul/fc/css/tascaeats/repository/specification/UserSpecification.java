@@ -32,7 +32,6 @@ public class UserSpecification {
     }
 
     // Filtrar clientes pelo número mínimo de pedidos realizados
-    // (só faz sentido para utilizadores com role CUSTOMER)
     public static Specification<AppUser> hasMinOrders(Integer minOrders) {
         return (root, query, criteriaBuilder) -> {
             if (minOrders == null) {
