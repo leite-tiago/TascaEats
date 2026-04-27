@@ -94,7 +94,8 @@ public class RestaurantService {
     }
 
     private RestaurantResponse toResponse(Restaurant r) {
+        Long menuId = (r.getCurrentMenu() != null) ? r.getCurrentMenu().getId() : null;
         return new RestaurantResponse(r.getId(), r.getName(), r.getNif(), r.getAddress(),
-                r.getCity(), r.getStatus(), r.getAdmin().getId());
+                r.getCity(), r.getStatus(), r.getAdmin().getId(), menuId);
     }
 }

@@ -46,11 +46,9 @@ public class Menu {
     private List<Product> products = new ArrayList<>();
 
     /** 
-     * Restaurantes que adotam este menu. É mais prático gerir 
-     * bidirecionalmente a partir do restaurante (owner), mas 
-     * deixamos mapeado bidirecional.
+     * Restaurantes que adotam atualmente este menu.
      */
-    @ManyToMany(mappedBy = "menus")
+    @OneToMany(mappedBy = "currentMenu")
     private List<Restaurant> restaurants = new ArrayList<>();
 
     protected Menu() {

@@ -74,7 +74,7 @@ classDiagram
             -String cuisineType
             -RestaurantStatus status
             -AppUser admin
-            -List~Menu~ menus
+            -Menu currentMenu
             +getId() Long
             +setId(Long)
             +getVersion() Long
@@ -92,7 +92,7 @@ classDiagram
             +setStatus(RestaurantStatus)
             +getAdmin() AppUser
             +setAdmin(AppUser)
-            +getMenus() List~Menu~
+            +getCurrentMenu() Menu
             +isOpen() boolean
         }
 
@@ -287,7 +287,7 @@ classDiagram
     Review "*" --> "1" Restaurant : restaurant
     Restaurant --> RestaurantStatus : status
     Restaurant "1" --> "1" AppUser : admin
-    Restaurant "*" --> "*" Menu : menus
+    Restaurant "*" --> "1" Menu : currentMenu
     Menu "1" --> "*" Product : products
     Product "*" --> "1" Menu : menu
     Order --> OrderStatus : status
@@ -721,6 +721,7 @@ classDiagram
             +String city
             +RestaurantStatus status
             +Long adminId
+            +Long currentMenuId
         }
 
         class UpdateRestaurantStatusRequest {

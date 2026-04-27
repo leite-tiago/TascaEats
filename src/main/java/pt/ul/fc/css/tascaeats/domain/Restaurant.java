@@ -67,14 +67,10 @@ public class Restaurant {
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Product> products = new ArrayList<>();
 
-    /** Menus partilhados adotados pelo restaurante. */
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinTable(
-        name = "restaurant_menus",
-        joinColumns = @JoinColumn(name = "restaurant_id"),
-        inverseJoinColumns = @JoinColumn(name = "menu_id")
-    )
-    private List<Menu> menus = new ArrayList<>();
+    /** Menu atualmente adotado pelo restaurante. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "menu_id")
+    private Menu currentMenu;
 
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Review> reviews = new ArrayList<>();
@@ -162,12 +158,12 @@ public class Restaurant {
         this.cuisineType = cuisineType;
     }
 
-    public List<Menu> getMenus() {
-        return menus;
+    public Menu getCurrentMenu() {
+        return currentMenu;
     }
 
-    public void setMenus(List<Menu> menus) {
-        this.menus = menus;
+    public void setCurrentMenu(Menu currentMenu) {
+        this.currentMenu = currentMenu;
     }
 
     public List<Review> getReviews() {
