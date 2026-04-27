@@ -10,7 +10,7 @@ public record OrderResponse(
     Long id,
     LocalDateTime createdAt,
     BigDecimal totalPrice,
-    String deliveryAddress,
+    AddressDto deliveryAddress,
     OrderStatus status,
     Long customerId,
     Long restaurantId,

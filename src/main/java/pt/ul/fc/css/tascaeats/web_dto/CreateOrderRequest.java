@@ -5,6 +5,6 @@ import java.util.List;
 public record CreateOrderRequest(
     Long customerId,
     Long restaurantId,
-    String deliveryAddress,
+    Long deliveryAddressId,
     List<OrderItemRequest> items
 ) {}
