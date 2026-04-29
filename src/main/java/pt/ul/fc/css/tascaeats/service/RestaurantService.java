@@ -1,10 +1,8 @@
 package pt.ul.fc.css.tascaeats.service;
 
 import java.util.List;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import pt.ul.fc.css.tascaeats.domain.AppUser;
 import pt.ul.fc.css.tascaeats.domain.Restaurant;
 import pt.ul.fc.css.tascaeats.domain.RestaurantStatus;
@@ -18,84 +16,109 @@ import pt.ul.fc.css.tascaeats.web_dto.RestaurantResponse;
 /**
  * Serviço para gestão de restaurantes.
  *
- * Casos de uso:
- * - D: Buscar por restaurantes (por nome ou cidade).
- * - E: Criação de restaurantes e gestão do seu estado (aberto/fechado).
+ * <p>Casos de uso: - D: Buscar por restaurantes (por nome ou cidade). - E: Criação de restaurantes
+ * e gestão do seu estado (aberto/fechado).
  */
 @Service
 @Transactional
 public class RestaurantService {
 
-    private final RestaurantRepository restaurantRepository;
-    private final UserService userService;
+  private final RestaurantRepository restaurantRepository;
+  private final UserService userService;
 
-    public RestaurantService(RestaurantRepository restaurantRepository, UserService userService) {
-        this.restaurantRepository = restaurantRepository;
-        this.userService = userService;
+  public RestaurantService(RestaurantRepository restaurantRepository, UserService userService) {
+    this.restaurantRepository = restaurantRepository;
+    this.userService = userService;
+  }
+
+  /**
+   * Cria um novo restaurante associado a um administrador.
+   *
+   * @param req dados do novo restaurante
+   * @return resposta com os dados criados
+   * @throws BusinessException se o utilizador não for RESTAURANT_ADMIN
+   */
+  public RestaurantResponse create(CreateRestaurantRequest req) {
+    AppUser admin = userService.loadUser(req.adminId());
+
+    if (admin.getRole() != UserRole.RESTAURANT_ADMIN) {
+      throw new BusinessException(
+          "O utilizador com id " + req.adminId() + " não é um administrador de restaurante.");
     }
 
-    /**
-     * Cria um novo restaurante associado a um administrador.
-     *
-     * @param req dados do novo restaurante
-     * @return resposta com os dados criados
-     * @throws BusinessException se o utilizador não for RESTAURANT_ADMIN
-     */
-    public RestaurantResponse create(CreateRestaurantRequest req) {
-        AppUser admin = userService.loadUser(req.adminId());
+    Restaurant restaurant = new Restaurant(req.name(), req.nif(), req.address(), req.city(), admin);
 
-        if (admin.getRole() != UserRole.RESTAURANT_ADMIN) {
-            throw new BusinessException(
-                    "O utilizador com id " + req.adminId() + " não é um administrador de restaurante.");
-        }
+    restaurant = restaurantRepository.save(restaurant);
+    return toResponse(restaurant);
+  }
 
-        Restaurant restaurant = new Restaurant(req.name(), req.nif(), req.address(), req.city(), admin);
+  /**
+   * Atualiza o estado do restaurante (aberto/fechado).
+   *
+   * @param id ID do restaurante
+   * @param status novo estado
+   * @return resposta atualizada
+   */
+  public RestaurantResponse updateStatus(Long id, RestaurantStatus status) {
+    Restaurant restaurant = loadRestaurant(id);
+    restaurant.setStatus(status);
+    restaurant = restaurantRepository.save(restaurant);
+    return toResponse(restaurant);
+  }
 
-        restaurant = restaurantRepository.save(restaurant);
-        return toResponse(restaurant);
-    }
+  /** Pesquisa restaurantes com múltiplos filtros avançados. */
+  @Transactional(readOnly = true)
+  public List<RestaurantResponse> search(
+      String name,
+      String address,
+      String cuisineType,
+      Boolean open,
+      Integer minReviews,
+      Integer minOrders,
+      java.math.BigDecimal maxAvgPrice) {
+    org.springframework.data.jpa.domain.Specification<Restaurant> spec =
+        org.springframework.data.jpa.domain.Specification.where(
+                pt.ul.fc.css.tascaeats.repository.specification.RestaurantSpecification
+                    .nameContains(name))
+            .and(
+                pt.ul.fc.css.tascaeats.repository.specification.RestaurantSpecification
+                    .addressContains(address))
+            .and(
+                pt.ul.fc.css.tascaeats.repository.specification.RestaurantSpecification
+                    .hasCuisineType(cuisineType))
+            .and(
+                pt.ul.fc.css.tascaeats.repository.specification.RestaurantSpecification.isOpen(
+                    open))
+            .and(
+                pt.ul.fc.css.tascaeats.repository.specification.RestaurantSpecification
+                    .hasMinReviews(minReviews))
+            .and(
+                pt.ul.fc.css.tascaeats.repository.specification.RestaurantSpecification
+                    .hasMinOrders(minOrders))
+            .and(
+                pt.ul.fc.css.tascaeats.repository.specification.RestaurantSpecification
+                    .hasMaxAveragePrice(maxAvgPrice));
 
-    /**
-     * Atualiza o estado do restaurante (aberto/fechado).
-     *
-     * @param id     ID do restaurante
-     * @param status novo estado
-     * @return resposta atualizada
-     */
-    public RestaurantResponse updateStatus(Long id, RestaurantStatus status) {
-        Restaurant restaurant = loadRestaurant(id);
-        restaurant.setStatus(status);
-        restaurant = restaurantRepository.save(restaurant);
-        return toResponse(restaurant);
-    }
+    return restaurantRepository.findAll(spec).stream().map(this::toResponse).toList();
+  }
 
-    /**
-     * Pesquisa restaurantes por nome e/ou cidade.
-     * Se algum parâmetro for null ou vazio, não filtra por esse campo.
-     *
-     * @param name nome (parcial)
-     * @param city cidade (parcial)
-     * @return lista de restaurantes encontrados
-     */
-    @Transactional(readOnly = true)
-    public List<RestaurantResponse> search(String name, String city) {
-        String nameQuery = (name != null) ? name : "";
-        String cityQuery = (city != null) ? city : "";
+  /** Carrega um restaurante pelo ID ou lança NotFoundException. */
+  protected Restaurant loadRestaurant(Long id) {
+    return restaurantRepository
+        .findById(id)
+        .orElseThrow(() -> new NotFoundException("Restaurante não encontrado com id: " + id));
+  }
 
-        return restaurantRepository.search(nameQuery, cityQuery).stream().map(this::toResponse).toList();
-    }
-
-    /**
-     * Carrega um restaurante pelo ID ou lança NotFoundException.
-     */
-    protected Restaurant loadRestaurant(Long id) {
-        return restaurantRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Restaurante não encontrado com id: " + id));
-    }
-
-    private RestaurantResponse toResponse(Restaurant r) {
-        Long menuId = (r.getCurrentMenu() != null) ? r.getCurrentMenu().getId() : null;
-        return new RestaurantResponse(r.getId(), r.getName(), r.getNif(), r.getAddress(),
-                r.getCity(), r.getStatus(), r.getAdmin().getId(), menuId);
-    }
+  private RestaurantResponse toResponse(Restaurant r) {
+    Long menuId = (r.getCurrentMenu() != null) ? r.getCurrentMenu().getId() : null;
+    return new RestaurantResponse(
+        r.getId(),
+        r.getName(),
+        r.getNif(),
+        r.getAddress(),
+        r.getCity(),
+        r.getStatus(),
+        r.getAdmin().getId(),
+        menuId);
+  }
 }

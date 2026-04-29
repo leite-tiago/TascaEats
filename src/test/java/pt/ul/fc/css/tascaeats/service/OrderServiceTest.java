@@ -3,23 +3,23 @@ package pt.ul.fc.css.tascaeats.service;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.math.BigDecimal;
-import pt.ul.fc.css.tascaeats.domain.Order;
-import pt.ul.fc.css.tascaeats.repository.OrderRepository;
 import java.util.List;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
-
+import pt.ul.fc.css.tascaeats.domain.Address;
 import pt.ul.fc.css.tascaeats.domain.AppUser;
+import pt.ul.fc.css.tascaeats.domain.Order;
 import pt.ul.fc.css.tascaeats.domain.OrderStatus;
 import pt.ul.fc.css.tascaeats.domain.Product;
 import pt.ul.fc.css.tascaeats.domain.Restaurant;
 import pt.ul.fc.css.tascaeats.domain.RestaurantStatus;
 import pt.ul.fc.css.tascaeats.domain.UserRole;
+import pt.ul.fc.css.tascaeats.repository.AddressRepository;
 import pt.ul.fc.css.tascaeats.repository.AppUserRepository;
+import pt.ul.fc.css.tascaeats.repository.OrderRepository;
 import pt.ul.fc.css.tascaeats.repository.ProductRepository;
 import pt.ul.fc.css.tascaeats.repository.RestaurantRepository;
 import pt.ul.fc.css.tascaeats.services.BusinessException;
@@ -32,229 +32,264 @@ import pt.ul.fc.css.tascaeats.web_dto.OrderResponse;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class OrderServiceTest {
 
-    @Autowired
-    private OrderService orderService;
+  @Autowired private OrderService orderService;
 
-    @Autowired
-    private AppUserRepository appUserRepository;
+  @Autowired private AppUserRepository appUserRepository;
 
-    @Autowired
-    private RestaurantRepository restaurantRepository;
+  @Autowired private RestaurantRepository restaurantRepository;
 
-    @Autowired
-    private ProductRepository productRepository;
+  @Autowired private ProductRepository productRepository;
 
-    @Autowired
-    private OrderRepository orderRepository;
+  @Autowired private OrderRepository orderRepository;
 
-    private AppUser customer;
-    private AppUser courier;
-    private Restaurant restaurant;
-    private Product product1;
-    private Product product2;
+  @Autowired private AddressRepository addressRepository;
 
-    @BeforeEach
-    void setUp() {
-        AppUser admin = appUserRepository.save( new AppUser("Admin", "admin@test.com", "Rua A", "Lisboa", UserRole.RESTAURANT_ADMIN));
-        customer = appUserRepository.save( new AppUser("Cliente", "cli@test.com", "Rua B", "Porto", UserRole.CUSTOMER));
-        courier = appUserRepository.save( new AppUser("Courier", "courier@test.com", "Rua C", "Faro", UserRole.COURIER));
+  private AppUser customer;
+  private AppUser courier;
+  private Restaurant restaurant;
+  private Product product1;
+  private Product product2;
+  private Address deliveryAddress;
 
-        restaurant = new Restaurant("Tasca", "123", "Rua D", "Lisboa", admin);
-        restaurant.setStatus(RestaurantStatus.OPEN);
-        restaurant = restaurantRepository.save(restaurant);
+  @BeforeEach
+  void setUp() {
+    AppUser admin =
+        appUserRepository.save(
+            new AppUser("Admin", "admin@test.com", "Rua A", "Lisboa", UserRole.RESTAURANT_ADMIN));
+    customer =
+        appUserRepository.save(
+            new AppUser("Cliente", "cli@test.com", "Rua B", "Porto", UserRole.CUSTOMER));
+    courier =
+        appUserRepository.save(
+            new AppUser("Courier", "courier@test.com", "Rua C", "Faro", UserRole.COURIER));
 
-        product1 = productRepository.save(new Product("Francesinha", "Prato típico", new BigDecimal("12.50"), restaurant));
-        product2 = productRepository.save(new Product("Bacalhau", "À Brás", new BigDecimal("15.00"), restaurant));
-    }
+    restaurant = new Restaurant("Tasca", "123", "Rua D", "Lisboa", admin);
+    restaurant.setStatus(RestaurantStatus.OPEN);
+    restaurant = restaurantRepository.save(restaurant);
 
-    // ── H. Criação de um pedido ─────────────────────────────
+    product1 =
+        productRepository.save(
+            new Product("Francesinha", "Prato típico", new BigDecimal("12.50"), restaurant));
+    product2 =
+        productRepository.save(
+            new Product("Bacalhau", "À Brás", new BigDecimal("15.00"), restaurant));
+    deliveryAddress = addressRepository.save(new Address("Rua Entrega", "Lisboa", customer));
+  }
 
-    @Test
-    void createOrder_succeeds() {
-        List<OrderItemRequest> items = List.of( new OrderItemRequest(product1.getId(), 2), new OrderItemRequest(product2.getId(), 1));
+  // ── H. Criação de um pedido ─────────────────────────────
 
-        CreateOrderRequest req = new CreateOrderRequest(customer.getId(), restaurant.getId(), "Rua Entrega 1", items);
+  @Test
+  void createOrder_succeeds() {
+    List<OrderItemRequest> items =
+        List.of(
+            new OrderItemRequest(product1.getId(), 2), new OrderItemRequest(product2.getId(), 1));
 
-        OrderResponse resp = orderService.createOrder(req);
+    CreateOrderRequest req =
+        new CreateOrderRequest(customer.getId(), deliveryAddress.getId(), items);
 
-        assertNotNull(resp.id());
-        assertEquals(OrderStatus.CREATED, resp.status());
-        assertEquals(customer.getId(), resp.customerId());
-        assertEquals(restaurant.getId(), resp.restaurantId());
-        assertEquals(2, resp.items().size());
+    OrderResponse resp = orderService.createOrder(req);
 
-        // Total: 12.50*2 + 15.00*1 = 40.00
-        assertEquals(0, new BigDecimal("40.00").compareTo(resp.totalPrice()));
-    }
+    assertNotNull(resp.id());
+    assertEquals(OrderStatus.CREATED, resp.status());
+    assertEquals(customer.getId(), resp.customerId());
+    assertEquals(2, resp.items().size());
 
-    @Test
-    void createOrder_closedRestaurant_throwsBusinessException() {
-        restaurant.setStatus(RestaurantStatus.CLOSED);
-        restaurantRepository.save(restaurant);
+    // Total: 12.50*2 + 15.00*1 = 40.00
+    assertEquals(0, new BigDecimal("40.00").compareTo(resp.totalPrice()));
+  }
 
-        List<OrderItemRequest> items = List.of(new OrderItemRequest(product1.getId(), 1));
-        CreateOrderRequest req = new CreateOrderRequest(customer.getId(), restaurant.getId(), "Rua X", items);
+  @Test
+  void createOrder_closedRestaurant_throwsBusinessException() {
+    restaurant.setStatus(RestaurantStatus.CLOSED);
+    restaurantRepository.save(restaurant);
 
-        assertThrows(BusinessException.class, () -> orderService.createOrder(req));
-    }
+    List<OrderItemRequest> items = List.of(new OrderItemRequest(product1.getId(), 1));
+    CreateOrderRequest req =
+        new CreateOrderRequest(customer.getId(), deliveryAddress.getId(), items);
 
-    @Test
-    void createOrder_nonCustomerUser_throwsBusinessException() {
-        List<OrderItemRequest> items = List.of(new OrderItemRequest(product1.getId(), 1));
-        CreateOrderRequest req = new CreateOrderRequest(courier.getId(), restaurant.getId(), "Rua X", items);
+    assertThrows(BusinessException.class, () -> orderService.createOrder(req));
+  }
 
-        assertThrows(BusinessException.class, () -> orderService.createOrder(req));
-    }
+  @Test
+  void createOrder_nonCustomerUser_throwsBusinessException() {
+    List<OrderItemRequest> items = List.of(new OrderItemRequest(product1.getId(), 1));
+    CreateOrderRequest req =
+        new CreateOrderRequest(courier.getId(), deliveryAddress.getId(), items);
 
-    @Test
-    void createOrder_unavailableProduct_throwsBusinessException() {
-        product1.setAvailable(false);
-        productRepository.save(product1);
+    assertThrows(BusinessException.class, () -> orderService.createOrder(req));
+  }
 
-        List<OrderItemRequest> items = List.of(new OrderItemRequest(product1.getId(), 1));
-        CreateOrderRequest req = new CreateOrderRequest(customer.getId(), restaurant.getId(), "Rua X", items);
+  @Test
+  void createOrder_unavailableProduct_throwsBusinessException() {
+    product1.setAvailable(false);
+    productRepository.save(product1);
 
-        assertThrows(BusinessException.class, () -> orderService.createOrder(req));
-    }
+    List<OrderItemRequest> items = List.of(new OrderItemRequest(product1.getId(), 1));
+    CreateOrderRequest req =
+        new CreateOrderRequest(customer.getId(), deliveryAddress.getId(), items);
 
-    @Test
-    void createOrder_deletedProduct_throwsNotFoundException() {
-        product1.setDeleted(true);
-        productRepository.save(product1);
+    assertThrows(BusinessException.class, () -> orderService.createOrder(req));
+  }
 
-        List<OrderItemRequest> items = List.of(new OrderItemRequest(product1.getId(), 1));
-        CreateOrderRequest req = new CreateOrderRequest(customer.getId(), restaurant.getId(), "Rua X", items);
+  @Test
+  void createOrder_deletedProduct_throwsNotFoundException() {
+    product1.setDeleted(true);
+    productRepository.save(product1);
 
-        assertThrows(NotFoundException.class, () -> orderService.createOrder(req));
-    }
+    List<OrderItemRequest> items = List.of(new OrderItemRequest(product1.getId(), 1));
+    CreateOrderRequest req =
+        new CreateOrderRequest(customer.getId(), deliveryAddress.getId(), items);
 
-    @Test
-    void createOrder_emptyItems_throwsBusinessException() {
-        CreateOrderRequest req = new CreateOrderRequest(customer.getId(), restaurant.getId(), "Rua X", List.of());
+    assertThrows(NotFoundException.class, () -> orderService.createOrder(req));
+  }
 
-        assertThrows(BusinessException.class, () -> orderService.createOrder(req));
-    }
+  @Test
+  void createOrder_emptyItems_throwsBusinessException() {
+    CreateOrderRequest req =
+        new CreateOrderRequest(customer.getId(), deliveryAddress.getId(), List.of());
 
-    @Test
-    void createOrder_zeroQuantity_throwsBusinessException() {
-        List<OrderItemRequest> items = List.of(new OrderItemRequest(product1.getId(), 0));
-        CreateOrderRequest req = new CreateOrderRequest(customer.getId(), restaurant.getId(), "Rua X", items);
+    assertThrows(BusinessException.class, () -> orderService.createOrder(req));
+  }
 
-        assertThrows(BusinessException.class, () -> orderService.createOrder(req));
-    }
+  @Test
+  void createOrder_zeroQuantity_throwsBusinessException() {
+    List<OrderItemRequest> items = List.of(new OrderItemRequest(product1.getId(), 0));
+    CreateOrderRequest req =
+        new CreateOrderRequest(customer.getId(), deliveryAddress.getId(), items);
 
-    @Test
-    void createOrder_productFromDifferentRestaurant_throwsBusinessException() {
-        AppUser admin2 = appUserRepository.save( new AppUser("Admin2", "admin2@test.com", "Rua Z", "Faro", UserRole.RESTAURANT_ADMIN));
-        Restaurant otherRestaurant = new Restaurant("Other", "999", "Rua Z", "Faro", admin2);
-        otherRestaurant.setStatus(RestaurantStatus.OPEN);
-        otherRestaurant = restaurantRepository.save(otherRestaurant);
+    assertThrows(BusinessException.class, () -> orderService.createOrder(req));
+  }
 
-        Product otherProduct = productRepository.save( new Product("Pizza", "Italiana", new BigDecimal("10.00"), otherRestaurant));
+  @Test
+  void createOrder_productFromDifferentRestaurant_succeeds() {
+    AppUser admin2 =
+        appUserRepository.save(
+            new AppUser("Admin2", "admin2@test.com", "Rua Z", "Faro", UserRole.RESTAURANT_ADMIN));
+    Restaurant otherRestaurant = new Restaurant("Other", "999", "Rua Z", "Faro", admin2);
+    otherRestaurant.setStatus(RestaurantStatus.OPEN);
+    otherRestaurant = restaurantRepository.save(otherRestaurant);
 
-        List<OrderItemRequest> items = List.of(new OrderItemRequest(otherProduct.getId(), 1));
-        CreateOrderRequest req = new CreateOrderRequest(customer.getId(), restaurant.getId(), "Rua X", items);
+    Product otherProduct =
+        productRepository.save(
+            new Product("Pizza", "Italiana", new BigDecimal("10.00"), otherRestaurant));
 
-        assertThrows(BusinessException.class, () -> orderService.createOrder(req));
-    }
+    List<OrderItemRequest> items =
+        List.of(
+            new OrderItemRequest(product1.getId(), 1),
+            new OrderItemRequest(otherProduct.getId(), 1));
+    CreateOrderRequest req =
+        new CreateOrderRequest(customer.getId(), deliveryAddress.getId(), items);
 
-    // ── Consultar pedidos ───────────────────────────────────
+    OrderResponse resp = orderService.createOrder(req);
 
-    @Test
-    void getOrderById_succeeds() {
-        OrderResponse created = createValidOrder();
+    assertNotNull(resp.id());
+    assertEquals(2, resp.items().size());
+  }
 
-        OrderResponse found = orderService.getOrderById(created.id());
-        assertEquals(created.id(), found.id());
-    }
+  // ── Consultar pedidos ───────────────────────────────────
 
-    @Test
-    void getOrderById_nonExistent_throwsNotFoundException() {
-        assertThrows(NotFoundException.class, () -> orderService.getOrderById(99999L));
-    }
+  @Test
+  void getOrderById_succeeds() {
+    OrderResponse created = createValidOrder();
 
-    @Test
-    void getOrdersByCustomer_returnsList() {
-        createValidOrder();
-        createValidOrder();
+    OrderResponse found = orderService.getOrderById(created.id());
+    assertEquals(created.id(), found.id());
+  }
 
-        List<OrderResponse> orders = orderService.getOrdersByCustomer(customer.getId());
-        assertEquals(2, orders.size());
-    }
+  @Test
+  void getOrderById_nonExistent_throwsNotFoundException() {
+    assertThrows(NotFoundException.class, () -> orderService.getOrderById(99999L));
+  }
 
-    // ── J. Atualização de estado do pedido ──────────────────
+  @Test
+  void getOrdersByCustomer_returnsList() {
+    createValidOrder();
+    createValidOrder();
 
-    @Test
-    void updateStatus_fromCreatedToPaid_requiresPayment_throwsBusinessException() {
-        OrderResponse created = createValidOrder();
+    List<OrderResponse> orders = orderService.getOrdersByCustomer(customer.getId());
+    assertEquals(2, orders.size());
+  }
 
-        // Cannot mark as PAID without payment
-        assertThrows(BusinessException.class, () -> orderService.updateStatus(created.id(), OrderStatus.PAID));
-    }
+  // ── J. Atualização de estado do pedido ──────────────────
 
-    @Test
-    void updateStatus_toPreparing_requiresPaid_throwsBusinessException() {
-        OrderResponse created = createValidOrder();
+  @Test
+  void updateStatus_fromCreatedToPaid_requiresPayment_throwsBusinessException() {
+    OrderResponse created = createValidOrder();
 
-        // Cannot go to PREPARING without being PAID first
-        assertThrows(BusinessException.class, () -> orderService.updateStatus(created.id(), OrderStatus.PREPARING));
-    }
+    // Cannot mark as PAID without payment
+    assertThrows(
+        BusinessException.class, () -> orderService.updateStatus(created.id(), OrderStatus.PAID));
+  }
 
-    @Test
-    void updateStatus_alreadyDelivered_throwsBusinessException() {
-        OrderResponse created = createValidOrder();
+  @Test
+  void updateStatus_toPreparing_requiresPaid_throwsBusinessException() {
+    OrderResponse created = createValidOrder();
 
-        // Simulate delivered status by force
-        Order order = orderRepository.findById(created.id()).orElseThrow();
-        order.setStatus(OrderStatus.DELIVERED);
-        orderRepository.save(order);
+    // Cannot go to PREPARING without being PAID first
+    assertThrows(
+        BusinessException.class,
+        () -> orderService.updateStatus(created.id(), OrderStatus.PREPARING));
+  }
 
-        assertThrows(BusinessException.class, () -> orderService.updateStatus(created.id(), OrderStatus.READY));
-    }
+  @Test
+  void updateStatus_alreadyDelivered_throwsBusinessException() {
+    OrderResponse created = createValidOrder();
 
-    // ── L. Cancelamento de pedido ───────────────────────────
+    // Simulate delivered status by force
+    Order order = orderRepository.findById(created.id()).orElseThrow();
+    order.setStatus(OrderStatus.DELIVERED);
+    orderRepository.save(order);
 
-    @Test
-    void cancelOrder_created_succeeds() {
-        OrderResponse created = createValidOrder();
+    assertThrows(
+        BusinessException.class, () -> orderService.updateStatus(created.id(), OrderStatus.READY));
+  }
 
-        OrderResponse cancelled = orderService.cancelOrder(created.id());
-        assertEquals(OrderStatus.CANCELLED, cancelled.status());
-    }
+  // ── L. Cancelamento de pedido ───────────────────────────
 
-    @Test
-    void cancelOrder_preparing_throwsBusinessException() {
-        OrderResponse created = createValidOrder();
+  @Test
+  void cancelOrder_created_succeeds() {
+    OrderResponse created = createValidOrder();
 
-        // Force to PREPARING state
-        Order order = orderRepository.findById(created.id()).orElseThrow();
-        order.setStatus(OrderStatus.PREPARING);
-        orderRepository.save(order);
+    OrderResponse cancelled = orderService.cancelOrder(created.id());
+    assertEquals(OrderStatus.CANCELLED, cancelled.status());
+  }
 
-        assertThrows(BusinessException.class, () -> orderService.cancelOrder(created.id()));
-    }
+  @Test
+  void cancelOrder_preparing_throwsBusinessException() {
+    OrderResponse created = createValidOrder();
 
-    @Test
-    void cancelOrder_inDelivery_throwsBusinessException() {
-        OrderResponse created = createValidOrder();
+    // Force to PREPARING state
+    Order order = orderRepository.findById(created.id()).orElseThrow();
+    order.setStatus(OrderStatus.PREPARING);
+    orderRepository.save(order);
 
-        Order order = orderRepository.findById(created.id()).orElseThrow();
-        order.setStatus(OrderStatus.IN_DELIVERY);
-        orderRepository.save(order);
+    assertThrows(BusinessException.class, () -> orderService.cancelOrder(created.id()));
+  }
 
-        assertThrows(BusinessException.class, () -> orderService.cancelOrder(created.id()));
-    }
+  @Test
+  void cancelOrder_inDelivery_throwsBusinessException() {
+    OrderResponse created = createValidOrder();
 
-    @Test
-    void cancelOrder_nonExistent_throwsNotFoundException() {
-        assertThrows(NotFoundException.class, () -> orderService.cancelOrder(99999L));
-    }
+    Order order = orderRepository.findById(created.id()).orElseThrow();
+    order.setStatus(OrderStatus.IN_DELIVERY);
+    orderRepository.save(order);
 
-    // ── Helpers ─────────────────────────────────────────────
+    assertThrows(BusinessException.class, () -> orderService.cancelOrder(created.id()));
+  }
 
-    private OrderResponse createValidOrder() {
-        List<OrderItemRequest> items = List.of(new OrderItemRequest(product1.getId(), 1));
-        CreateOrderRequest req = new CreateOrderRequest(customer.getId(), restaurant.getId(), "Rua Entrega", items);
-        return orderService.createOrder(req);
-    }
+  @Test
+  void cancelOrder_nonExistent_throwsNotFoundException() {
+    assertThrows(NotFoundException.class, () -> orderService.cancelOrder(99999L));
+  }
+
+  // ── Helpers ─────────────────────────────────────────────
+
+  private OrderResponse createValidOrder() {
+    Address deliveryAddress =
+        addressRepository.save(new Address("Rua Entrega", "Lisboa", customer));
+    List<OrderItemRequest> items = List.of(new OrderItemRequest(product1.getId(), 1));
+    CreateOrderRequest req =
+        new CreateOrderRequest(customer.getId(), deliveryAddress.getId(), items);
+    return orderService.createOrder(req);
+  }
 }
