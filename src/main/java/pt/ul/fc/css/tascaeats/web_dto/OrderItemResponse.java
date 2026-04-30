@@ -8,5 +8,6 @@ public record OrderItemResponse(
     int quantity,
     BigDecimal unitPrice,
     BigDecimal subtotal,
-    String restaurantName
+    String restaurantName,
+    Long restaurantId
 ) {}
