@@ -10,11 +10,11 @@ public class MainApp extends Application {
 
   @Override
   public void start(Stage primaryStage) throws Exception {
-    FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/register_user.fxml"));
+    FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main_menu.fxml"));
     Parent root = loader.load();
 
-    primaryStage.setTitle("TascaEats - Gestão de Utilizadores (Nativo)");
-    primaryStage.setScene(new Scene(root, 600, 500));
+    primaryStage.setTitle("TascaEats — Painel de Gestão (Nativo)");
+    primaryStage.setScene(new Scene(root, 650, 600));
     primaryStage.show();
   }
 

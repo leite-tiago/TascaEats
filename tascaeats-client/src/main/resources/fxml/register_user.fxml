@@ -51,7 +51,7 @@
     <Button text="Registar Utilizador" onAction="#handleRegister" prefWidth="200"
             style="-fx-background-color: #ff5722; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10; -fx-cursor: hand;"/>
 
-    <Button text="Ir para Gestão de Utilizadores" onAction="#handleGoToManagement"
+    <Button text="← Voltar ao Menu" onAction="#handleBack"
             style="-fx-background-color: transparent; -fx-text-fill: #a0a0a0; -fx-border-color: #a0a0a0; -fx-border-radius: 4; -fx-cursor: hand;"/>
 
     <Label fx:id="statusLabel" text="" textFill="WHITE" />

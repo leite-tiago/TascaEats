@@ -1,0 +1,37 @@
+package pt.ul.fc.css.tascaeats.client.controller;
+
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.stage.Stage;
+
+public class MainMenuController {
+
+  @FXML private Button goToRegisterUserBtn;
+
+  @FXML
+  private void goToRegisterUser() {
+    navigateTo("/fxml/register_user.fxml");
+  }
+
+  @FXML
+  private void goToUserManagement() {
+    navigateTo("/fxml/user_management.fxml");
+  }
+
+  @FXML
+  private void goToRestaurantManagement() {
+    navigateTo("/fxml/restaurant_management.fxml");
+  }
+
+  private void navigateTo(String fxmlPath) {
+    try {
+      Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
+      Stage stage = (Stage) goToRegisterUserBtn.getScene().getWindow();
+      stage.getScene().setRoot(root);
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+  }
+}

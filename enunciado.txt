@@ -1,0 +1,167 @@
+Constru¸c˜ao de Sistemas de Software
+Engenharia Inform´atica
+Semestre 2025/2026
+Projeto Pr´atico #2: O projeto deve ser desenvolvido por grupos de no m´aximo trˆes alunos. E estritamente ´
+proibida a partilha de c´odigo entre alunos de grupos diferentes.
+Pl´agio: Al´em de inspe¸c˜ao manual, ser´a tamb´em executado um software de dete¸c˜ao de pl´agio no c´odigo-fonte
+do projeto. Todos os alunos que submeterem c´odigo obtido atrav´es de pl´agio ter˜ao os seus projetos anulados.
+Uso de Inteligˆencia Artificial: E permitido utilizar ferramentas de IA como o ChatGPT, Copilot, DeepSeek ´
+e similares. No entanto, todos os membros do grupo devem ser capazes de compreender e explicar o projeto na
+sua totalidade aos docentes quando pedido. Se houver c´odigo no projeto que o grupo n˜ao consiga explicar, o
+projeto ser´a considerado como pl´agio.
+Submiss˜ao: A data de submiss˜ao do projeto ´e 03/05/2026 `as 23:59. A descri¸c˜ao do processo de submiss˜ao
+pode ser encontrada no enunciado.
+TascaEats: Delivery de Comida
+1 Contextualiza¸c˜ao
+Ao perceber o avan¸co do projeto na entrega anterior, a a consultoria espanhola Compadres Sempre Saciados (CSS1
+) percebeu que havia muitos pontos que n˜ao tinham ficado claros e que
+poderiam ser melhorados. E concomitantemente, ser´a necess´ario tamb´em desenvolver duas interfaces gr´aficas (uma web e uma nativa) para a aplica¸c˜ao.
+Dos pontos que n˜ao haviam ficados claros com o cliente, destacam-se os seguintes:
+• Deve-se permitir ao cliente avaliar o restaurante depois de realizar uma compra.
+• Um mesmo pedido pode conter produtos de diferentes restaurantes.
+• Um cliente pode ter v´arias moradas associadas, e pode escolher uma delas no momento de
+fazer um pedido ou utilizar uma morada nova.
+• O sistema deve poder associar, automaticamente, um entregador a um pedido.
+• O sistema permitir a distin¸c˜ao dos diferentes tipos de pagamento pelas suas caracter´ısticas
+(e.g., para pagamento com Multibanco, guardar a bandeira do cart˜ao utilizada; para MBWay,
+pertimir associar um n´umero de telem´ovel; para Numer´ario, gurdar informa¸c˜ao sobre o troco,
+...). N˜ao ´e necess´ario implementar a l´ogica de processamento de pagamentos.
+• Deve ser permitido a partilha de um mesmo menu entre diversos restaurantes (e.g., uma
+cadeia de restaurantes pode ter um menu comum). O sistema deve permitir a gest˜ao de
+menus e a associa¸c˜ao desses menus a restaurantes.
+1Entidade fict´ıcia
+Projeto CSS - Fase 1. P´agina 2 de 5.
+As duas interfaces gr´aficas devem ser desenvolvidas utilizando Thymeleaf para a vers˜ao web e
+JavaFX para a vers˜ao nativa. Ambas as interfaces devem permitir a intera¸c˜ao com casos de uso
+especf´ıcios e devem ser implementadas de forma a garantir uma experiˆencia de utilizador consistente
+e intuitiva. A interface web deve comunicar-se com o backend atrav´es de endpoints REST, enquanto
+a interface nativa deve utilizar gRPC para comunica¸c˜ao com o backend.
+Nesta Fase 2, o foco ser´a na revis˜ao do backend e no desenvolvimento do frontend.
+2 Casos de Uso
+Os casos de uso foram revistos e atualizados com base nas novas informa¸c˜oes obtidas do cliente, e
+agora incluem tamb´em os filtros necess´arios para realizar as buscas.
+implementados na interface web:
+B. Registro de Clientes.
+I. Buscar produtos de um restaurante (filtro definido pelo utilizador).
+J. Cria¸c˜ao de um pedido.
+ambas as interfaces:
+A. Login com autentica¸c˜ao (Nota: vamos fazer mock. Qualquer palavra-passe ser´a aceite contanto que o utilizador seja v´alido).
+E. Buscar por restaurantes (filtro definido pelo utilizador).
+N. Cancelamento de um pedido
+na interface nativa:
+C. Registro de Administradores e Entregadores.
+D. Verificar, remover e atualizar utilizadores.
+F. Gerir Restaurantes.
+G. Gerir Menus.
+H. Gerir Produtos.
+K. Registo e processamento do pagamento associado a um pedido.
+L. Atualiza¸c˜ao do estado do pedido.
+M. Atribui¸c˜ao de um entregador a um pedido
+3 Requisitos N˜ao Funcionais
+O projecto tem ainda os seguintes requisitos:
+• Os requisitos n˜ao funcionais da Fase 2 s˜ao cumulativos, ou seja, os casos de uso
+implementados na Fase 1 devem continuar a funcionar corretamente, e os novos casos de uso
+devem ser implementados de forma a garantir a integra¸c˜ao com os casos de uso anteriores.
+2O sistema deve ser capaz de distinguir os diferentes tipos de utilizadores (clientes, entregadores e administradores).
+Projeto CSS - Fase 1. P´agina 3 de 5.
+• Submiss˜ao de v´ıdeos demonstrativos da execu¸c˜ao dos casos de uso
+• O projecto correr´a sempre num ambiente Docker.
+• O controlo da participa¸c˜ao de cada membro do grupo ser´a feito via atividade no reposit´orio
+git, com base no n´umero e qualidade dos commits.
+• A interface gr´afica implementada de duas maneiras, cada uma delas dever´a realizar uma
+parte dos casos de uso. Uma das interfaces ser´a atrav´es do browser numa interface web
+usando Thymeleaf e a outra uma interface nativa com JavaFX.
+• O reposit´orio deve aceitar apenas c´odigo com o n´ıvel de qualidade aceite pela equipa (ex.:
+pre-commit, testes).
+• O projecto correr´a num ambiente Docker.
+• O controlo da participa¸c˜ao de cada membro do grupo ser´a feito via atividade no reposit´orio
+git, com base no n´umero e qualidade dos commits.
+4 Tarefas da Fase 2
+As tarefas da fase 2 presumem que as tarefas da fase 1 foram realizadas com sucesso. Caso alguma
+das tarefas ainda esteja pendente, ´e necess´aria a sua conclus˜ao antes de iniciar a fase 2.
+O cliente notou que o sistema de buscas era muito simples e portanto pediu que fossem adicionados novos casos de uso para permitir buscas mais complexas atrav´es do uso de filtros. Os
+filtros que devem ser implementados s˜ao os seguintes:
+• Filtros do Utilizador:
+– Filtro por nome.
+– Filtro por tipo de utilizador.
+– Filtro por n´umero de pedidos realizados (apenas para clientes).
+– Filtro por n´umero de entregas realizadas (apenas para entregadores).
+• Filtros do Restaurante:
+– Filtro por nome.
+– Filtro por n´umero de pedidos realizados.
+– Filtro por n´umero de avalia¸c˜oes recebidas.
+– Filtro pela morada.
+– Filtro por tipo de cozinha (e.g., italiana, chinesa, ...).
+– Filtro por hor´ario de funcionamento (e.g., aberto, fechado, ...).
+– Filtro por pre¸co m´edio dos pratos.
+• Filtros da Produtos:
+– Filtro por nome.
+– Filtro por pre¸co.
+Projeto CSS - Fase 1. P´agina 4 de 5.
+– Filtro por categoria (e.g., entrada, prato principal, sobremesa, ...).
+– Filtro por disponibilidade (e.g., dispon´ıvel, esgotado, ...) (apenas administradores e
+entregadores).
+– Por popularidade (n´umero de vezes que o produto foi pedido, dentro de um intervalo de
+tempo).
+• Filtros do Menu:
+– Filtro por nome.
+– Filtro por n´umero de produtos associados.
+– Filtro por pre¸co m´edio dos produtos associados.
+Pretende-se implementar a interface gr´afica que permita aos utilizadores realizarem os casos
+de uso de forma interativa. A interface gr´afica ser´a desenvolvida de duas formas diferentes: i)
+atrav´es do browser, numa interface web, com renderiza¸c˜ao server-side onde ser´a poss´ıvel realizar
+as consultas a informa¸c˜ao do sistema (casos de uso marcados a azul) e atrav´es de uma aplica¸c˜ao
+nativa desenvolvida em JavaFX, onde ser´a poss´ıvel inserir dados ao sistema (casos de uso marcados
+a roxo). Os casos de uso em castanho devem ser implementadas nas duas interfaces. De forma a
+demostrar a funcionalidade do sistema, devem fazer um v´ıdeo para cada interface gr´afica a mostrar
+o funcionamento do sistema (recomenda¸c˜oes sobre os v´ıdeos est˜ao dispon´ıveis no Moodle).
+4.1 Valida¸c˜ao
+Assim como na primeira fase, devem garantir que os casos de uso est˜ao implementados e demonstrados nos v´ıdeos. Garantam tamb´em que as mudan¸cas solicitadas pelo cliente est˜ao implementadas
+e demonstradas. Por exemplo:
+• Ao solicitar um pedido, pode n˜ao ser necess´ario associar um entregador (associado automaticamente). O entregador deve ser v´alido.
+• Uma modifica¸c˜ao num item de um menu partilhado deve refletir-se em todos os restaurantes
+que partilham esse menu.
+• Deve ser permitido entregar em qualquer uma das moradas do cliente (ou ele pode inserir
+uma nova morada no momento de fazer o pedido).
+Este n˜ao ´e um conjunto exaustivo das regras de neg´ocio, serve somente para ilustrar casos
+que o sistema deve garantir e isso deve ser demonstrado nos v´ıdeos.
+Para validar o funcionamento da aplica¸c˜ao, tamb´em devem garantir que o modelo de base de
+dados gerado deve ser capaz de responder a quest˜oes de neg´ocio como estas:
+• No caso de pagamento com numer´ario, qual ´e a m´edia do troco?
+• Qual ´e o item mais pedido de um restaurante?
+• Qual o entregador com mais entregas para um restaurante espec´ıfico?
+• Qual o restaurente mais popular de uma franquia espec´ıfica?
+• Qual ´e o cliente que mais pedidos fez num intervalo de tempo espec´ıfico?
+Projeto CSS - Fase 1. P´agina 5 de 5.
+5 Como Entregar
+Para entregar o trabalho, basta criar uma tag chamada fase2 e envi´a-la para o reposit´orio. O
+reposit´orio dever´a conter o c´odigo-fonte do projecto, o ficheiro docker-compose.yml necess´ario
+para correr a aplica¸c˜ao e a base de dados. N˜ao se esque¸ca de incluir os links dos v´ıdeos no ficheiro
+README.md.
+git tag fase2
+git push origin fase2
+Deve-se confirmar que o vosso projecto est´a acess´ıvel `a conta CSS000 na tag fase2. Caso
+contr´ario, ter˜ao 0 nesta entrega. E importante garantir que o ambiente de execu¸c˜ao possa ser ´
+reproduzido pela equipa docente sem erros de compila¸c˜ao. Para tal, recomenda-se executar o
+projecto em cada um dos computadores dos membros da equipa. O projecto obrigatoriamente
+dever´a correr num ambiente Docker. Falhas em EXECUTAR o projecto, num ambiente Docker,
+pela equipa docente, resultar˜ao em grave penaliza¸c˜ao nesta entrega. Casos de uso que n˜ao sejam
+apresentados ou que apresentem falhas de execu¸c˜ao, ser˜ao considerados como n˜ao implementados.
+Casos de uso parcialmente apresentados ter˜ao uma nota tamb´em parcial.
+6 Crit´erios de Avalia¸c˜ao
+Esta entrega corresponde a 35% da nota do projecto. Os restantes 65% ser˜ao avaliados na primeira
+fase e terceira fase. Para perceberem onde se devem focar, segue uma lista de crit´erios que ser˜ao
+avaliados:
+6.1 Processo de Desenvolvimento e Demonstra¸c˜ao
+• Granularidade e frequˆencia dos commits. Todos os membros do grupo devem contribuir de
+forma equitativa. Disparidades significativas ser˜ao penalizadas.
+• Qualidade das mensagens de commit.
+• Clareza na demonstra¸c˜ao, funcionamento real da API REST apresentada e capacidade de
+explica¸c˜ao do trabalho desenvolvido pelo grupo nos v´ıdeos.
+• Quantidade e qualidade das regras de neg´ocio implementadas e demonstradas nos v´ıdeos.
+• Qu˜ao bem os v´arios padr˜oes leccionados s˜ao aplicados no projecto
+6.2 Requisitos
+• Em que medida os requisitos funcionais e n˜ao funcionais s˜ao abrangidos pela modela¸c˜ao.
+• Usabilidade da interface desenhada para cumprir os objectivos.
+Nota Final: Em caso de d´uvidas, utilizem o f´orum de discuss˜ao no Moodle. Boa trabalho com o
+desenvolvimento do TascaEats!

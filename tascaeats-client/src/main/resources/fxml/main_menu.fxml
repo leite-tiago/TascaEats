@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="TOP_CENTER" spacing="25.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ul.fc.css.tascaeats.client.controller.MainMenuController"
+      style="-fx-background-color: #121212; -fx-padding: 50;">
+
+    <Label text="TascaEats" textFill="#ff5722">
+        <font><Font name="System Bold" size="36.0" /></font>
+    </Label>
+
+    <Label text="Painel de Gestão (Interface Nativa)" textFill="#a0a0a0">
+        <font><Font size="14.0" /></font>
+    </Label>
+
+    <Region prefHeight="20" />
+
+    <Button text="C — Registar Administradores / Entregadores" onAction="#goToRegisterUser" prefWidth="380"
+            style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
+
+    <Button text="D — Gerir Utilizadores" onAction="#goToUserManagement" prefWidth="380"
+            style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
+
+    <Button text="F — Gerir Restaurantes" onAction="#goToRestaurantManagement" prefWidth="380"
+            style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
+
+</VBox>

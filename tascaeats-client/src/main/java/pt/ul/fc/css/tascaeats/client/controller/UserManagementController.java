@@ -112,7 +112,7 @@ public class UserManagementController {
   @FXML
   private void handleBack() {
     try {
-      Parent root = FXMLLoader.load(getClass().getResource("/fxml/register_user.fxml"));
+      Parent root = FXMLLoader.load(getClass().getResource("/fxml/main_menu.fxml"));
       Stage stage = (Stage) statusLabel.getScene().getWindow();
       stage.getScene().setRoot(root);
     } catch (Exception e) {

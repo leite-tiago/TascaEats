@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="TOP_CENTER" spacing="15.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ul.fc.css.tascaeats.client.controller.RestaurantManagementController"
+      style="-fx-background-color: #121212; -fx-padding: 30;">
+
+    <!-- Header -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button text="← Voltar" onAction="#handleBack"
+                style="-fx-background-color: transparent; -fx-text-fill: #a0a0a0; -fx-cursor: hand;"/>
+        <Region HBox.hgrow="ALWAYS" />
+        <Label text="Gestão de Restaurantes" textFill="#ff5722">
+            <font><Font name="System Bold" size="24.0" /></font>
+        </Label>
+        <Region HBox.hgrow="ALWAYS" />
+    </HBox>
+
+    <!-- Tab-like toggle -->
+    <HBox spacing="10" alignment="CENTER">
+        <Button fx:id="tabCreate" text="Criar Restaurante" onAction="#showCreateTab"
+                style="-fx-background-color: #ff5722; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 20;"/>
+        <Button fx:id="tabManage" text="Gerir Existente" onAction="#showManageTab"
+                style="-fx-background-color: #333; -fx-text-fill: white; -fx-cursor: hand; -fx-padding: 8 20;"/>
+    </HBox>
+
+    <Separator style="-fx-background-color: #333;"/>
+
+    <!-- ====== Create Panel ====== -->
+    <VBox fx:id="createPane" spacing="15" alignment="CENTER" visible="true">
+
+        <GridPane vgap="12" hgap="10" alignment="CENTER">
+            <columnConstraints>
+                <ColumnConstraints minWidth="120" />
+                <ColumnConstraints minWidth="280" />
+            </columnConstraints>
+
+            <Label text="Nome:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+            <TextField fx:id="createNameField" promptText="Tasca do Zé" GridPane.columnIndex="1" GridPane.rowIndex="0"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #333;"/>
+
+            <Label text="NIF:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+            <TextField fx:id="createNifField" promptText="123456789" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #333;"/>
+
+            <Label text="Morada:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+            <TextField fx:id="createAddressField" promptText="Rua da Tasca, 1" GridPane.columnIndex="1" GridPane.rowIndex="2"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #333;"/>
+
+            <Label text="Cidade:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+            <TextField fx:id="createCityField" promptText="Lisboa" GridPane.columnIndex="1" GridPane.rowIndex="3"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #333;"/>
+
+            <Label text="ID Admin:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+            <TextField fx:id="createAdminIdField" promptText="ID do administrador" GridPane.columnIndex="1" GridPane.rowIndex="4"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #333;"/>
+        </GridPane>
+
+        <Button text="Criar Restaurante" onAction="#handleCreate" prefWidth="200"
+                style="-fx-background-color: #ff5722; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10; -fx-cursor: hand;"/>
+    </VBox>
+
+    <!-- ====== Manage Panel ====== -->
+    <VBox fx:id="managePane" spacing="15" alignment="CENTER" visible="false">
+
+        <HBox spacing="10" alignment="CENTER">
+            <TextField fx:id="searchIdField" promptText="ID do Restaurante" prefWidth="180"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #333;"/>
+            <Button text="Procurar" onAction="#handleSearch"
+                    style="-fx-background-color: #333; -fx-text-fill: white; -fx-cursor: hand;"/>
+        </HBox>
+
+        <GridPane fx:id="detailsPane" vgap="12" hgap="10" alignment="CENTER" visible="false">
+            <columnConstraints>
+                <ColumnConstraints minWidth="120" />
+                <ColumnConstraints minWidth="280" />
+            </columnConstraints>
+
+            <Label text="ID:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+            <TextField fx:id="detailIdField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="0"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: #888; -fx-border-color: #333;"/>
+
+            <Label text="Nome:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+            <TextField fx:id="detailNameField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: #888; -fx-border-color: #333;"/>
+
+            <Label text="NIF:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+            <TextField fx:id="detailNifField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="2"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: #888; -fx-border-color: #333;"/>
+
+            <Label text="Morada:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+            <TextField fx:id="detailAddressField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="3"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: #888; -fx-border-color: #333;"/>
+
+            <Label text="Cidade:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+            <TextField fx:id="detailCityField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="4"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: #888; -fx-border-color: #333;"/>
+
+            <Label text="Estado:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+            <Label fx:id="detailStatusLabel" textFill="WHITE" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+        </GridPane>
+
+        <HBox fx:id="statusActionsPane" spacing="15" alignment="CENTER" visible="false">
+            <Button text="Abrir Restaurante" onAction="#handleOpen" prefWidth="160"
+                    style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"/>
+            <Button text="Fechar Restaurante" onAction="#handleClose" prefWidth="160"
+                    style="-fx-background-color: #F44336; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"/>
+        </HBox>
+    </VBox>
+
+    <Label fx:id="statusLabel" text="" textFill="WHITE" wrapText="true" />
+</VBox>

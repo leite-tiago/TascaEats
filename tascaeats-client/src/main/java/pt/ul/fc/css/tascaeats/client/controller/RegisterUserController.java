@@ -78,10 +78,10 @@ public class RegisterUserController {
   }
 
   @FXML
-  private void handleGoToManagement() {
+  private void handleBack() {
     try {
       javafx.fxml.FXMLLoader loader =
-          new javafx.fxml.FXMLLoader(getClass().getResource("/fxml/user_management.fxml"));
+          new javafx.fxml.FXMLLoader(getClass().getResource("/fxml/main_menu.fxml"));
       javafx.scene.Parent root = loader.load();
       javafx.stage.Stage stage = (javafx.stage.Stage) statusLabel.getScene().getWindow();
       stage.getScene().setRoot(root);
