@@ -1,0 +1,181 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "pt.ul.fc.css.tascaeats.grpc";
+option java_outer_classname = "TascaEatsProto";
+
+package tascaeats;
+
+import "google/protobuf/empty.proto";
+
+// --- Enums ---
+
+enum UserRole {
+  CUSTOMER = 0;
+  RESTAURANT_ADMIN = 1;
+  COURIER = 2;
+}
+
+enum OrderStatus {
+  PENDING = 0;
+  PREPARING = 1;
+  READY = 2;
+  IN_DELIVERY = 3;
+  DELIVERED = 4;
+  CANCELLED = 5;
+}
+
+// --- Messages ---
+
+message User {
+  int64 id = 1;
+  string name = 2;
+  string email = 3;
+  string address = 4;
+  string city = 5;
+  UserRole role = 6;
+  bool active = 7;
+}
+
+message Restaurant {
+  int64 id = 1;
+  string name = 2;
+  string nif = 3;
+  string address = 4;
+  string city = 5;
+  string cuisine_type = 6;
+  bool is_open = 7;
+}
+
+message Product {
+  int64 id = 1;
+  string name = 2;
+  string description = 3;
+  double price = 4;
+  string category = 5;
+}
+
+message Menu {
+  int64 id = 1;
+  string name = 2;
+  repeated Product products = 3;
+}
+
+message OrderItem {
+  int64 product_id = 1;
+  int32 quantity = 2;
+}
+
+message Order {
+  int64 id = 1;
+  int64 customer_id = 2;
+  string delivery_address = 3;
+  OrderStatus status = 4;
+  double total_price = 5;
+}
+
+// --- Service Definitions ---
+
+service UserService {
+  rpc RegisterCustomer(RegisterUserRequest) returns (User);
+  rpc RegisterAdminOrCourier(RegisterUserRequest) returns (User);
+  rpc GetUser(GetByIdRequest) returns (User);
+  rpc UpdateUser(UpdateUserRequest) returns (User);
+  rpc DeactivateUser(GetByIdRequest) returns (google.protobuf.Empty);
+}
+
+service RestaurantService {
+  rpc CreateRestaurant(CreateRestaurantRequest) returns (Restaurant);
+  rpc UpdateRestaurantStatus(UpdateStatusRequest) returns (Restaurant);
+  rpc GetRestaurant(GetByIdRequest) returns (Restaurant);
+}
+
+service CatalogService {
+  rpc CreateMenu(CreateMenuRequest) returns (Menu);
+  rpc CreateProduct(CreateProductRequest) returns (Product);
+  rpc AssociateMenuToRestaurant(AssociateMenuRequest) returns (google.protobuf.Empty);
+}
+
+service OrderService {
+  rpc CreateOrder(CreateOrderRequest) returns (Order);
+  rpc PayOrder(PayOrderRequest) returns (google.protobuf.Empty);
+  rpc UpdateOrderStatus(UpdateOrderStatusRequest) returns (Order);
+  rpc AssignCourier(AssignCourierRequest) returns (google.protobuf.Empty);
+  rpc CancelOrder(GetByIdRequest) returns (google.protobuf.Empty);
+}
+
+// --- Request/Response Messages ---
+
+message RegisterUserRequest {
+  string name = 1;
+  string email = 2;
+  string address = 3;
+  string city = 4;
+  UserRole role = 5;
+}
+
+message GetByIdRequest {
+  int64 id = 1;
+}
+
+message UpdateUserRequest {
+  int64 id = 1;
+  string name = 2;
+  string email = 3;
+  string address = 4;
+  string city = 5;
+  UserRole role = 6;
+}
+
+message CreateRestaurantRequest {
+  string name = 1;
+  string nif = 2;
+  string address = 3;
+  string city = 4;
+  int64 admin_id = 5;
+}
+
+message UpdateStatusRequest {
+  int64 id = 1;
+  bool open = 2;
+}
+
+message CreateMenuRequest {
+  string name = 1;
+  repeated int64 product_ids = 2;
+}
+
+message CreateProductRequest {
+  string name = 1;
+  string description = 2;
+  double price = 3;
+  string category = 4;
+  int64 restaurant_id = 5;
+}
+
+message AssociateMenuRequest {
+  int64 restaurant_id = 1;
+  int64 menu_id = 2;
+}
+
+message CreateOrderRequest {
+  int64 customer_id = 1;
+  int64 address_id = 2;
+  repeated OrderItem items = 3;
+}
+
+message PayOrderRequest {
+  int64 order_id = 1;
+  string payment_type = 2; // "CASH", "MBWAY", "MULTIBANCO"
+  string payment_data = 3; // JSON or specific field depending on type
+}
+
+message UpdateOrderStatusRequest {
+  int64 order_id = 1;
+  OrderStatus status = 2;
+}
+
+message AssignCourierRequest {
+  int64 order_id = 1;
+  int64 courier_id = 2;
+}

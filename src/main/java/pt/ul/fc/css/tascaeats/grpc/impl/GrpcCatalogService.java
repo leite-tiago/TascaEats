@@ -1,0 +1,90 @@
+package pt.ul.fc.css.tascaeats.grpc.impl;
+
+import io.grpc.stub.StreamObserver;
+import java.util.stream.Collectors;
+import net.devh.boot.grpc.server.service.GrpcService;
+import pt.ul.fc.css.tascaeats.grpc.AssociateMenuRequest;
+import pt.ul.fc.css.tascaeats.grpc.CatalogServiceGrpc;
+import pt.ul.fc.css.tascaeats.grpc.CreateMenuRequest;
+import pt.ul.fc.css.tascaeats.grpc.CreateProductRequest;
+import pt.ul.fc.css.tascaeats.grpc.Menu;
+import pt.ul.fc.css.tascaeats.grpc.Product;
+import pt.ul.fc.css.tascaeats.service.MenuService;
+import pt.ul.fc.css.tascaeats.service.ProductService;
+import pt.ul.fc.css.tascaeats.web_dto.MenuRequest;
+
+@GrpcService
+public class GrpcCatalogService extends CatalogServiceGrpc.CatalogServiceImplBase {
+
+  private final MenuService menuService;
+  private final ProductService productService;
+
+  public GrpcCatalogService(MenuService menuService, ProductService productService) {
+    this.menuService = menuService;
+    this.productService = productService;
+  }
+
+  @Override
+  public void createMenu(CreateMenuRequest request, StreamObserver<Menu> responseObserver) {
+    try {
+      MenuRequest domainReq = new MenuRequest(request.getName(), request.getProductIdsList());
+      var result = menuService.createMenu(domainReq);
+      responseObserver.onNext(mapToProto(result));
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void createProduct(
+      CreateProductRequest request, StreamObserver<Product> responseObserver) {
+    try {
+      pt.ul.fc.css.tascaeats.web_dto.CreateProductRequest domainReq =
+          new pt.ul.fc.css.tascaeats.web_dto.CreateProductRequest(
+              request.getName(),
+              request.getDescription(),
+              java.math.BigDecimal.valueOf(request.getPrice()),
+              true // available by default
+              );
+      var result = productService.addToRestaurant(request.getRestaurantId(), domainReq);
+      responseObserver.onNext(mapToProto(result));
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void associateMenuToRestaurant(
+      AssociateMenuRequest request, StreamObserver<com.google.protobuf.Empty> responseObserver) {
+    try {
+      menuService.attachMenuToRestaurant(request.getMenuId(), request.getRestaurantId());
+      responseObserver.onNext(com.google.protobuf.Empty.newBuilder().build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  private Menu mapToProto(pt.ul.fc.css.tascaeats.web_dto.MenuResponse res) {
+    return Menu.newBuilder()
+        .setId(res.id())
+        .setName(res.name())
+        .addAllProducts(res.products().stream().map(this::mapToProto).collect(Collectors.toList()))
+        .build();
+  }
+
+  private Product mapToProto(pt.ul.fc.css.tascaeats.web_dto.ProductResponse res) {
+    return Product.newBuilder()
+        .setId(res.id())
+        .setName(res.name())
+        .setDescription(res.description())
+        .setPrice(res.price().doubleValue())
+        .setCategory("") // TODO: Map category if needed
+        .build();
+  }
+}

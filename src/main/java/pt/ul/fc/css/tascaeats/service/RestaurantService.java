@@ -66,6 +66,12 @@ public class RestaurantService {
     return toResponse(restaurant);
   }
 
+  /** Pesquisa um restaurante pelo ID. */
+  @Transactional(readOnly = true)
+  public RestaurantResponse findById(Long id) {
+    return toResponse(loadRestaurant(id));
+  }
+
   /** Pesquisa restaurantes com múltiplos filtros avançados. */
   @Transactional(readOnly = true)
   public List<RestaurantResponse> search(
@@ -118,6 +124,8 @@ public class RestaurantService {
         r.getAddress(),
         r.getCity(),
         r.getStatus(),
+        r.getCuisineType(),
+        r.isOpen(),
         r.getAdmin().getId(),
         menuId);
   }
