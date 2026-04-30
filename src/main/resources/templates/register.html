@@ -41,6 +41,11 @@
           </div>
         </div>
 
+        <div class="form-group">
+          <label class="form-label" for="password">Password (Mock - pode ser qualquer uma)</label>
+          <input class="form-input" type="password" id="password" name="password" placeholder="••••••••" required />
+        </div>
+
         <div class="form-group" style="display:none;">
           <label class="form-label" for="role">Tipo de conta</label>
           <select class="form-select" id="role" name="role">
@@ -73,6 +78,7 @@
       const address = document.getElementById('address').value.trim();
       const city = document.getElementById('city').value.trim();
       const role = document.getElementById('role').value;
+      const password = document.getElementById('password').value;
 
       const btn = document.getElementById('registerBtn');
       btn.disabled = true;
@@ -91,8 +97,8 @@
 
         await apiPost('/api/users', reqData);
 
-        // Auto-login after registration (since password is mocked and accepts anything)
-        const data = await apiPost('/api/auth/login', { email: email, password: 'password' });
+        // Auto-login after registration
+        const data = await apiPost('/api/auth/login', { email: email, password: password });
         setSession(data);
 
         showToast('Conta criada com sucesso!', 'success');
