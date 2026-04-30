@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import pt.ul.fc.css.tascaeats.domain.Restaurant;
 
@@ -21,5 +22,5 @@ public interface RestaurantRepository
       "SELECT r FROM Restaurant r "
           + "WHERE LOWER(r.name) LIKE LOWER(CONCAT('%', :name, '%')) "
           + "AND LOWER(r.city) LIKE LOWER(CONCAT('%', :city, '%'))")
-  List<Restaurant> search(String name, String city);
+  List<Restaurant> search(@Param("name") String name, @Param("city") String city);
 }

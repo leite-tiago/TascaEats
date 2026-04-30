@@ -5,6 +5,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import pt.ul.fc.css.tascaeats.domain.Product;
 
@@ -20,15 +21,15 @@ public interface ProductRepository
 
   /** Lista os produtos visíveis (não apagados) de um restaurante. */
   @Query("SELECT p FROM Product p WHERE p.restaurant.id = :restaurantId AND p.deleted = false")
-  List<Product> findVisibleByRestaurant(Long restaurantId);
+  List<Product> findVisibleByRestaurant(@Param("restaurantId") Long restaurantId);
 
   /** Procura um produto pelo id, apenas se não estiver soft-deleted. */
   @Query("SELECT p FROM Product p WHERE p.id = :id AND p.deleted = false")
-  Optional<Product> findActiveById(Long id);
+  Optional<Product> findActiveById(@Param("id") Long id);
 
   /** Lista os produtos disponíveis e não apagados de um restaurante. */
   @Query(
       "SELECT p FROM Product p WHERE p.restaurant.id = :restaurantId "
           + "AND p.deleted = false AND p.available = true")
-  List<Product> findAvailableByRestaurant(Long restaurantId);
+  List<Product> findAvailableByRestaurant(@Param("restaurantId") Long restaurantId);
 }
