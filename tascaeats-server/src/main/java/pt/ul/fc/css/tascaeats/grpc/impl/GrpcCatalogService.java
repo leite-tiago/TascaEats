@@ -97,6 +97,54 @@ public class GrpcCatalogService extends CatalogServiceGrpc.CatalogServiceImplBas
     }
   }
 
+  @Override
+  public void getProduct(
+      pt.ul.fc.css.tascaeats.grpc.GetByIdRequest request,
+      StreamObserver<Product> responseObserver) {
+    try {
+      var result = productService.findById(request.getId());
+      responseObserver.onNext(mapToProto(result));
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.NOT_FOUND.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void updateProduct(
+      pt.ul.fc.css.tascaeats.grpc.UpdateProductRequest request,
+      StreamObserver<Product> responseObserver) {
+    try {
+      pt.ul.fc.css.tascaeats.web_dto.UpdateProductRequest domainReq =
+          new pt.ul.fc.css.tascaeats.web_dto.UpdateProductRequest(
+              request.getName(),
+              request.getDescription(),
+              java.math.BigDecimal.valueOf(request.getPrice()),
+              request.getAvailable());
+      var result = productService.update(request.getId(), domainReq);
+      responseObserver.onNext(mapToProto(result));
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void deleteProduct(
+      pt.ul.fc.css.tascaeats.grpc.GetByIdRequest request,
+      StreamObserver<com.google.protobuf.Empty> responseObserver) {
+    try {
+      productService.softDelete(request.getId());
+      responseObserver.onNext(com.google.protobuf.Empty.newBuilder().build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
   private Menu mapToProto(pt.ul.fc.css.tascaeats.web_dto.MenuResponse res) {
     return Menu.newBuilder()
         .setId(res.id())
@@ -111,6 +159,7 @@ public class GrpcCatalogService extends CatalogServiceGrpc.CatalogServiceImplBas
         .setName(res.name())
         .setDescription(res.description())
         .setPrice(res.price().doubleValue())
+        .setAvailable(res.available())
         .setCategory("") // TODO: Map category if needed
         .build();
   }

@@ -53,6 +53,7 @@ message Product {
   string description = 3;
   double price = 4;
   string category = 5;
+  bool available = 6;
 }
 
 message Menu {
@@ -95,6 +96,9 @@ service CatalogService {
   rpc GetMenu(GetByIdRequest) returns (Menu);
   rpc AddProductToMenu(MenuProductRequest) returns (Menu);
   rpc CreateProduct(CreateProductRequest) returns (Product);
+  rpc GetProduct(GetByIdRequest) returns (Product);
+  rpc UpdateProduct(UpdateProductRequest) returns (Product);
+  rpc DeleteProduct(GetByIdRequest) returns (google.protobuf.Empty);
   rpc AssociateMenuToRestaurant(AssociateMenuRequest) returns (google.protobuf.Empty);
 }
 
@@ -163,6 +167,15 @@ message AssociateMenuRequest {
 message MenuProductRequest {
   int64 menu_id = 1;
   int64 product_id = 2;
+}
+
+message UpdateProductRequest {
+  int64 id = 1;
+  string name = 2;
+  string description = 3;
+  double price = 4;
+  string category = 5;
+  bool available = 6;
 }
 
 message CreateOrderRequest {

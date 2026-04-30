@@ -65,6 +65,11 @@ public class ProductService {
         .toList();
   }
 
+  @Transactional(readOnly = true)
+  public ProductResponse findById(Long id) {
+    return toResponse(loadProduct(id));
+  }
+
   /** Pesquisa avançada de produtos de um restaurante (ou global) com filtros. */
   @Transactional(readOnly = true)
   public List<ProductResponse> search(

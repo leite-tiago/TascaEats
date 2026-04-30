@@ -30,6 +30,11 @@ public class MainMenuController {
     navigateTo("/fxml/menu_management.fxml");
   }
 
+  @FXML
+  private void goToProductManagement() {
+    navigateTo("/fxml/product_management.fxml");
+  }
+
   private void navigateTo(String fxmlPath) {
     try {
       Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
