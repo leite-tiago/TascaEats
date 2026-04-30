@@ -76,4 +76,17 @@ public class RegisterUserController {
       statusLabel.setStyle("-fx-text-fill: #F44336;");
     }
   }
+
+  @FXML
+  private void handleGoToManagement() {
+    try {
+      javafx.fxml.FXMLLoader loader =
+          new javafx.fxml.FXMLLoader(getClass().getResource("/fxml/user_management.fxml"));
+      javafx.scene.Parent root = loader.load();
+      javafx.stage.Stage stage = (javafx.stage.Stage) statusLabel.getScene().getWindow();
+      stage.getScene().setRoot(root);
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+  }
 }
