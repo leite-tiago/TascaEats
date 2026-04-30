@@ -25,6 +25,11 @@ public class MainMenuController {
     navigateTo("/fxml/restaurant_management.fxml");
   }
 
+  @FXML
+  private void goToMenuManagement() {
+    navigateTo("/fxml/menu_management.fxml");
+  }
+
   private void navigateTo(String fxmlPath) {
     try {
       Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));

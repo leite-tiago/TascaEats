@@ -70,6 +70,33 @@ public class GrpcCatalogService extends CatalogServiceGrpc.CatalogServiceImplBas
     }
   }
 
+  @Override
+  public void getMenu(
+      pt.ul.fc.css.tascaeats.grpc.GetByIdRequest request, StreamObserver<Menu> responseObserver) {
+    try {
+      var result = menuService.getMenuById(request.getId());
+      responseObserver.onNext(mapToProto(result));
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.NOT_FOUND.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void addProductToMenu(
+      pt.ul.fc.css.tascaeats.grpc.MenuProductRequest request,
+      StreamObserver<Menu> responseObserver) {
+    try {
+      var result = menuService.addProductToMenu(request.getMenuId(), request.getProductId());
+      responseObserver.onNext(mapToProto(result));
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
   private Menu mapToProto(pt.ul.fc.css.tascaeats.web_dto.MenuResponse res) {
     return Menu.newBuilder()
         .setId(res.id())
