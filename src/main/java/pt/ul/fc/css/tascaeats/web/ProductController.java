@@ -11,6 +11,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.servlet.http.HttpSession;
+import pt.ul.fc.css.tascaeats.domain.UserRole;
+import pt.ul.fc.css.tascaeats.services.BusinessException;
 import pt.ul.fc.css.tascaeats.service.ProductService;
 import pt.ul.fc.css.tascaeats.web_dto.CreateProductRequest;
 import pt.ul.fc.css.tascaeats.web_dto.ProductResponse;
@@ -56,7 +60,16 @@ public class ProductController {
       @org.springframework.web.bind.annotation.RequestParam(required = false)
           @org.springframework.format.annotation.DateTimeFormat(
               iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME)
-          java.time.LocalDateTime to) {
+          java.time.LocalDateTime to,
+      HttpSession session) {
+
+    if (available != null) {
+        UserRole sessionRole = (UserRole) session.getAttribute("USER_ROLE");
+        if (sessionRole != UserRole.RESTAURANT_ADMIN && sessionRole != UserRole.COURIER) {
+            throw new BusinessException("Apenas administradores e entregadores podem filtrar pela disponibilidade dos produtos.");
+        }
+    }
+
     return productService.search(
         name, minPrice, maxPrice, category, available, minOrders, from, to);
   }

@@ -9,9 +9,12 @@ import pt.ul.fc.css.tascaeats.domain.AppUser;
 import pt.ul.fc.css.tascaeats.repository.AppUserRepository;
 import pt.ul.fc.css.tascaeats.services.BusinessException;
 import pt.ul.fc.css.tascaeats.services.NotFoundException;
+import pt.ul.fc.css.tascaeats.domain.UserRole;
+import pt.ul.fc.css.tascaeats.repository.specification.UserSpecification;
 import pt.ul.fc.css.tascaeats.web_dto.CreateUserRequest;
 import pt.ul.fc.css.tascaeats.web_dto.UpdateUserRequest;
 import pt.ul.fc.css.tascaeats.web_dto.UserResponse;
+import org.springframework.data.jpa.domain.Specification;
 
 /**
  * Serviço para gestão de utilizadores.
@@ -54,6 +57,19 @@ public class UserService {
     @Transactional(readOnly = true)
     public List<UserResponse> findAll() {
         return appUserRepository.findAll().stream().map(this::toResponse).toList();
+    }
+
+    /**
+     * Pesquisa avançada de utilizadores.
+     */
+    @Transactional(readOnly = true)
+    public List<UserResponse> search(String name, UserRole role, Integer minOrders, Integer minDeliveries) {
+        Specification<AppUser> spec = Specification.where(UserSpecification.nameContains(name))
+                .and(UserSpecification.hasRole(role))
+                .and(UserSpecification.hasMinOrders(minOrders))
+                .and(UserSpecification.hasMinDeliveries(minDeliveries));
+
+        return appUserRepository.findAll(spec).stream().map(this::toResponse).toList();
     }
 
     /**
