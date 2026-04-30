@@ -18,7 +18,7 @@
 
     <Region prefHeight="20" />
 
-    <Button text="C — Registar Administradores / Entregadores" onAction="#goToRegisterUser" prefWidth="380"
+    <Button fx:id="goToRegisterUserBtn" text="C — Registar Administradores / Entregadores" onAction="#goToRegisterUser" prefWidth="380"
             style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
 
     <Button text="D — Gerir Utilizadores" onAction="#goToUserManagement" prefWidth="380"
