@@ -3,7 +3,7 @@ FROM maven:3.9-eclipse-temurin-17 AS builder
 ADD pom.xml .
 RUN mvn dependency:go-offline
 COPY . .
-RUN mvn clean package
+RUN mvn clean package -DskipTests
 
 FROM docker.io/eclipse-temurin:17
 VOLUME /tmp

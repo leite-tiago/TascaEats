@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import pt.ul.fc.css.tascaeats.domain.AppUser;
+import pt.ul.fc.css.tascaeats.domain.Address;
 import pt.ul.fc.css.tascaeats.repository.AppUserRepository;
 import pt.ul.fc.css.tascaeats.services.BusinessException;
 import pt.ul.fc.css.tascaeats.services.NotFoundException;
@@ -14,6 +15,7 @@ import pt.ul.fc.css.tascaeats.repository.specification.UserSpecification;
 import pt.ul.fc.css.tascaeats.web_dto.CreateUserRequest;
 import pt.ul.fc.css.tascaeats.web_dto.UpdateUserRequest;
 import pt.ul.fc.css.tascaeats.web_dto.UserResponse;
+import pt.ul.fc.css.tascaeats.repository.AddressRepository;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
@@ -28,9 +30,11 @@ import org.springframework.data.jpa.domain.Specification;
 public class UserService {
 
     private final AppUserRepository appUserRepository;
+    private final AddressRepository addressRepository;
 
-    public UserService(AppUserRepository appUserRepository) {
+    public UserService(AppUserRepository appUserRepository, AddressRepository addressRepository) {
         this.appUserRepository = appUserRepository;
+        this.addressRepository = addressRepository;
     }
 
     /**
@@ -46,8 +50,12 @@ public class UserService {
         }
 
         AppUser user = new AppUser(req.name(), req.email(), req.address(), req.city(), req.role());
-
         user = appUserRepository.save(user);
+
+        // Create the initial address entry so it appears in the cart
+        Address initialAddr = new Address(req.address(), req.city(), user);
+        addressRepository.save(initialAddr);
+        
         return toResponse(user);
     }
 
