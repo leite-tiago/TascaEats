@@ -143,6 +143,7 @@ public class ProductService {
         p.getDescription(),
         p.getPrice(),
         p.isAvailable(),
-        p.getRestaurant().getId());
+        p.getRestaurant().getId(),
+        p.getRestaurant().getName());
   }
 }

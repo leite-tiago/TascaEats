@@ -118,7 +118,8 @@ public class MenuService {
                         p.getDescription(),
                         p.getPrice(),
                         p.isAvailable(),
-                        p.getRestaurant().getId()))
+                        p.getRestaurant().getId(),
+                        p.getRestaurant().getName()))
             .toList();
 
     return new MenuResponse(menu.getId(), menu.getName(), productResponses);

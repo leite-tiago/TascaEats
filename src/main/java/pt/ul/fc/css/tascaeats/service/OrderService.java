@@ -219,7 +219,8 @@ public class OrderService {
                         i.getProduct().getName(),
                         i.getQuantity(),
                         i.getUnitPrice(),
-                        i.getSubtotal()))
+                        i.getSubtotal(),
+                        i.getProduct().getRestaurant().getName()))
             .toList();
 
     AddressDto addressDto =

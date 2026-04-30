@@ -8,5 +8,6 @@ public record ProductResponse(
     String description,
     BigDecimal price,
     boolean available,
-    Long restaurantId
+    Long restaurantId,
+    String restaurantName
 ) {}

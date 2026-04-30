@@ -39,6 +39,9 @@ public class Address {
     @JoinColumn(name = "user_id", nullable = false)
     private AppUser user;
 
+    @Column(nullable = false)
+    private boolean isDefault = false;
+
     protected Address() {
         // Construtor sem argumentos exigido pelo JPA
     }
@@ -81,5 +84,13 @@ public class Address {
 
     public void setUser(AppUser user) {
         this.user = user;
+    }
+
+    public boolean isDefault() {
+        return isDefault;
+    }
+
+    public void setDefault(boolean isDefault) {
+        this.isDefault = isDefault;
     }
 }
