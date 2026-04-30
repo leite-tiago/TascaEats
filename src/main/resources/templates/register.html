@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TascaEats - Criar Conta</title>
+  <meta name="description" content="Crie a sua conta no TascaEats." />
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+
+  <div class="login-wrapper">
+    <div class="login-card glass-card fade-in">
+      <div class="logo-area">
+        <h1>Tasca<span>Eats</span></h1>
+        <p>Crie a sua conta para começar</p>
+      </div>
+
+      <form id="registerForm" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="name">Nome completo</label>
+          <input class="form-input" type="text" id="name" name="name" placeholder="O seu nome" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-input" type="email" id="email" name="email" placeholder="exemplo@email.com" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="address">Morada principal</label>
+            <input class="form-input" type="text" id="address" name="address" placeholder="Rua Exemplo, nº 1"
+              required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="city">Cidade</label>
+            <input class="form-input" type="text" id="city" name="city" placeholder="Lisboa" required />
+          </div>
+        </div>
+
+        <div class="form-group" style="display:none;">
+          <label class="form-label" for="role">Tipo de conta</label>
+          <select class="form-select" id="role" name="role">
+            <option value="CUSTOMER" selected>Cliente</option>
+          </select>
+        </div>
+
+        <div id="registerError" style="display:none; color:var(--danger); font-size:0.85rem; margin-bottom:12px;"></div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="registerBtn">
+          Criar Conta
+        </button>
+      </form>
+
+      <p class="register-link">
+        Já tem conta? <a href="/login">Inicie sessão</a>
+      </p>
+    </div>
+  </div>
+
+  <script th:src="@{/js/app.js}"></script>
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('registerError');
+      errEl.style.display = 'none';
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const role = document.getElementById('role').value;
+
+      const btn = document.getElementById('registerBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+
+      try {
+        // Create user request structure based on CreateUserRequest record
+        const reqData = {
+          name: name,
+          email: email,
+          address: address,
+          city: city,
+          role: role,
+          courierAvailable: role === 'COURIER' ? true : null
+        };
+
+        await apiPost('/api/users', reqData);
+
+        // Auto-login after registration (since password is mocked and accepts anything)
+        const data = await apiPost('/api/auth/login', { email: email, password: 'password' });
+        setSession(data);
+
+        showToast('Conta criada com sucesso!', 'success');
+        setTimeout(() => window.location.href = '/', 600);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Criar Conta';
+      }
+    });
+  </script>
+</body>
+
+</html>
