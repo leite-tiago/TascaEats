@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TascaEats - Carrinho</title>
+  <meta name="description" content="Reveja o seu carrinho e finalize a sua encomenda no TascaEats." />
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+
+  <!-- ── Navbar ──────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-brand">Tasca<span>Eats</span></a>
+      <ul class="navbar-links">
+        <li><a href="/">Início</a></li>
+        <li><a href="/search">Pesquisa</a></li>
+        <li class="cart-badge">
+          <a href="/cart" class="active">🛒 Carrinho</a>
+          <span class="cart-count" id="cart-count" style="display:none;">0</span>
+        </li>
+        <li><a href="/profile">👤 Perfil</a></li>
+        <li><button class="btn-logout" id="logoutBtn">Sair</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding-top:32px; padding-bottom:60px;">
+
+    <div class="page-header fade-in">
+      <h1>🛒 O seu carrinho</h1>
+      <p>Reveja os seus produtos e finalize a encomenda.</p>
+    </div>
+
+    <!-- ── Empty state ──────────────────────────── -->
+    <div id="cartEmpty" class="empty-state" style="display:none;">
+      <div class="icon">🛒</div>
+      <h3>O carrinho está vazio</h3>
+      <p>Pesquise restaurantes e adicione produtos ao carrinho.</p>
+      <a href="/search" class="btn btn-primary" style="margin-top:16px;">Explorar Restaurantes</a>
+    </div>
+
+    <!-- ── Cart Content ─────────────────────────── -->
+    <div id="cartContent" class="cart-layout" style="display:none;">
+
+      <!-- Items list -->
+      <div class="glass-card fade-in">
+        <div id="cartItems"></div>
+        <div style="margin-top:16px; text-align:right;">
+          <button class="btn btn-secondary btn-sm" onclick="handleClearCart()">Limpar carrinho</button>
+        </div>
+      </div>
+
+      <!-- Summary / Checkout -->
+      <div class="glass-card cart-summary fade-in" style="animation-delay:0.15s;">
+        <h3>Resumo da encomenda</h3>
+
+        <div id="summaryRows"></div>
+
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="cartTotalPrice">0.00 €</span>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border-glass); margin:20px 0;" />
+
+        <!-- Delivery Address Selection -->
+        <div class="form-group">
+          <label class="form-label" for="addressSelect">Morada de entrega</label>
+          <select class="form-select" id="addressSelect">
+            <option value="">A carregar moradas...</option>
+          </select>
+        </div>
+
+        <div id="newAddressArea" style="display:none; margin-bottom:16px;">
+          <div class="form-group">
+            <label class="form-label" for="newAddress">Nova Morada</label>
+            <input class="form-input" id="newAddress" placeholder="Rua Exemplo, nº 1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newCity">Cidade</label>
+            <input class="form-input" id="newCity" placeholder="Lisboa" />
+          </div>
+          <button class="btn btn-secondary btn-sm btn-block" onclick="saveNewAddress()">Guardar Morada</button>
+        </div>
+
+        <button class="btn btn-secondary btn-sm" style="margin-bottom:16px;" onclick="toggleNewAddress()">
+          + Usar nova morada
+        </button>
+
+        <!-- Payment Type -->
+        <div class="form-group">
+          <label class="form-label" for="paymentType">Tipo de pagamento</label>
+          <select class="form-select" id="paymentType" onchange="togglePaymentFields()">
+            <option value="MULTIBANCO">Multibanco</option>
+            <option value="MBWAY">MBWay</option>
+            <option value="CASH">Numerário</option>
+          </select>
+        </div>
+
+        <!-- Multibanco fields -->
+        <div id="multibancoFields">
+          <div class="form-group">
+            <label class="form-label" for="cardFlag">Bandeira do cartão</label>
+            <select class="form-select" id="cardFlag">
+              <option value="VISA">Visa</option>
+              <option value="MASTERCARD">Mastercard</option>
+              <option value="AMERICAN_EXPRESS">American Express</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- MBWay fields -->
+        <div id="mbwayFields" style="display:none;">
+          <div class="form-group">
+            <label class="form-label" for="phoneNumber">Nº Telemóvel</label>
+            <input class="form-input" id="phoneNumber" placeholder="912345678" />
+          </div>
+        </div>
+
+        <!-- Cash fields -->
+        <div id="cashFields" style="display:none;">
+          <div class="form-group">
+            <label class="form-label" for="changeAmount">Troco esperado (€)</label>
+            <input class="form-input" type="number" step="0.01" id="changeAmount" placeholder="0.00" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="checkoutBtn" onclick="handleCheckout()">
+          Finalizar Encomenda
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script th:src="@{/js/app.js}"></script>
+  <script>
+    /* ── Session check ───────────────────────────── */
+    const session = getSession();
+    if (!session) { window.location.href = '/login'; }
+
+    /* ── Render Cart ─────────────────────────────── */
+    function renderCart() {
+      const cart = getCart();
+      const emptyEl = document.getElementById('cartEmpty');
+      const contentEl = document.getElementById('cartContent');
+      const itemsEl = document.getElementById('cartItems');
+      const summaryEl = document.getElementById('summaryRows');
+      const totalEl = document.getElementById('cartTotalPrice');
+
+      if (cart.length === 0) {
+        emptyEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      contentEl.style.display = 'grid';
+      itemsEl.innerHTML = '';
+      summaryEl.innerHTML = '';
+
+      let total = 0;
+
+      cart.forEach(item => {
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+
+        // Cart item row
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `
+        <div class="cart-item-info">
+          <span class="cart-item-name">${esc(item.name)}</span>
+          <span class="cart-item-restaurant">${esc(item.restaurantName)}</span>
+          <span class="cart-item-price">${subtotal.toFixed(2)} €</span>
+        </div>
+        <div class="cart-item-controls">
+          <button class="qty-btn" onclick="changeQty(${item.productId}, -1)">−</button>
+          <span style="min-width:24px; text-align:center; font-weight:600;">${item.quantity}</span>
+          <button class="qty-btn" onclick="changeQty(${item.productId}, 1)">+</button>
+        </div>
+      `;
+        itemsEl.appendChild(row);
+
+        // Summary row
+        const srow = document.createElement('div');
+        srow.className = 'summary-row';
+        srow.innerHTML = `<span>${esc(item.name)} × ${item.quantity}</span><span>${subtotal.toFixed(2)} €</span>`;
+        summaryEl.appendChild(srow);
+      });
+
+      totalEl.textContent = total.toFixed(2) + ' €';
+    }
+
+    function changeQty(productId, delta) {
+      updateCartItemQty(productId, delta);
+      renderCart();
+    }
+
+    function handleClearCart() {
+      clearCart();
+      renderCart();
+      showToast('Carrinho limpo.', 'info');
+    }
+
+    /* ── Load user addresses ─────────────────────── */
+    async function loadAddresses() {
+      const select = document.getElementById('addressSelect');
+      try {
+        const addresses = await apiGet(`/api/addresses/user/${session.userId}`);
+        select.innerHTML = '';
+        if (!addresses || addresses.length === 0) {
+          select.innerHTML = '<option value="">Sem moradas - adicione uma nova</option>';
+          return;
+        }
+
+        // Sort: default first
+        addresses.sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0));
+
+        addresses.forEach(a => {
+          const opt = document.createElement('option');
+          opt.value = a.id;
+          opt.textContent = `${a.address}, ${a.city}${a.isDefault ? ' (Principal)' : ''}`;
+          if (a.isDefault) opt.selected = true;
+          select.appendChild(opt);
+        });
+      } catch (e) {
+        select.innerHTML = '<option value="">Erro ao carregar moradas</option>';
+      }
+    }
+
+    function toggleNewAddress() {
+      const area = document.getElementById('newAddressArea');
+      area.style.display = area.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function saveNewAddress() {
+      const address = document.getElementById('newAddress').value.trim();
+      const city = document.getElementById('newCity').value.trim();
+      if (!address || !city) { showToast('Preencha a morada e a cidade.', 'error'); return; }
+
+      try {
+        await apiPost('/api/addresses', { address, city, userId: session.userId });
+        showToast('Morada guardada!', 'success');
+        document.getElementById('newAddressArea').style.display = 'none';
+        document.getElementById('newAddress').value = '';
+        document.getElementById('newCity').value = '';
+        await loadAddresses();
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    /* ── Payment fields toggle ───────────────────── */
+    function togglePaymentFields() {
+      const type = document.getElementById('paymentType').value;
+      document.getElementById('multibancoFields').style.display = type === 'MULTIBANCO' ? 'block' : 'none';
+      document.getElementById('mbwayFields').style.display = type === 'MBWAY' ? 'block' : 'none';
+      document.getElementById('cashFields').style.display = type === 'CASH' ? 'block' : 'none';
+    }
+
+    /* ── Checkout ────────────────────────────────── */
+    async function handleCheckout() {
+      const cart = getCart();
+      if (cart.length === 0) { showToast('Carrinho vazio.', 'error'); return; }
+
+      const addressId = document.getElementById('addressSelect').value;
+      if (!addressId) { showToast('Selecione uma morada de entrega.', 'error'); return; }
+
+      const btn = document.getElementById('checkoutBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+
+      try {
+        // 1. Create order
+        const orderReq = {
+          customerId: session.userId,
+          deliveryAddressId: parseInt(addressId),
+          items: cart.map(i => ({ productId: i.productId, quantity: i.quantity }))
+        };
+        const order = await apiPost('/api/orders', orderReq);
+        showToast('Pedido #' + order.id + ' criado com sucesso!', 'success');
+
+        // 2. Process payment
+        const paymentType = document.getElementById('paymentType').value;
+        const paymentReq = {
+          amount: order.totalPrice,
+          paymentType: paymentType
+        };
+
+        if (paymentType === 'MULTIBANCO') {
+          paymentReq.cardFlag = document.getElementById('cardFlag').value;
+        } else if (paymentType === 'MBWAY') {
+          paymentReq.phoneNumber = document.getElementById('phoneNumber').value.trim();
+          if (!paymentReq.phoneNumber) { throw new Error('Introduza o número de telemóvel.'); }
+        } else if (paymentType === 'CASH') {
+          const change = document.getElementById('changeAmount').value;
+          paymentReq.changeAmount = change ? parseFloat(change) : 0;
+        }
+
+        await apiPost(`/api/payments/order/${order.id}`, paymentReq);
+        showToast('Pagamento processado com sucesso!', 'success');
+
+        // 3. Clear cart
+        clearCart();
+        renderCart();
+
+        // Show success message
+        setTimeout(() => {
+          showToast('A sua encomenda está a ser preparada! 🎉', 'success');
+        }, 800);
+
+      } catch (e) {
+        showToast(e.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Finalizar Encomenda';
+      }
+    }
+
+    /* ── Helpers ──────────────────────────────────── */
+    function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+    /* ── Logout ───────────────────────────────────── */
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try { await apiPost('/api/auth/logout', {}); } catch (_) { }
+      clearSession(); clearCart();
+      window.location.href = '/login';
+    });
+
+    /* ── Init ─────────────────────────────────────── */
+    renderCart();
+    loadAddresses();
+  </script>
+</body>
+
+</html>

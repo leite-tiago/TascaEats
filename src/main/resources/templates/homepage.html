@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TascaEats - Início</title>
+  <meta name="description" content="Descubra os melhores restaurantes e encomende comida pelo TascaEats." />
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+
+  <!-- ── Navbar ──────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-brand">Tasca<span>Eats</span></a>
+      <ul class="navbar-links">
+        <li><a href="/" class="active">Início</a></li>
+        <li><a href="/search">Pesquisa</a></li>
+        <li class="cart-badge">
+          <a href="/cart">🛒 Carrinho</a>
+          <span class="cart-count" id="cart-count" style="display:none;">0</span>
+        </li>
+        <li><a href="/profile">👤 Perfil</a></li>
+        <li>
+          <button class="btn-logout" id="logoutBtn">Sair</button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ── Hero Section ────────────────────────────── -->
+  <section class="container" style="padding-top:48px; padding-bottom:16px;">
+    <div class="fade-in">
+      <h1 style="font-size:2.2rem; font-weight:800; margin-bottom:6px;">
+        Olá, <span id="userName" style="color:var(--accent);">utilizador</span> 👋
+      </h1>
+      <p style="color:var(--text-secondary); font-size:1.05rem;">
+        Descubra restaurantes incríveis e encomende já a sua refeição.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── Restaurants Grid ────────────────────────── -->
+  <section class="container" style="padding-bottom:60px;">
+    <div class="page-header" style="padding-top:16px;">
+      <h2 style="font-size:1.3rem; font-weight:700;">Restaurantes disponíveis</h2>
+    </div>
+
+    <div id="loading" class="loading-area"><span class="spinner"></span></div>
+
+    <div id="restaurantGrid" class="card-grid" style="display:none;"></div>
+
+    <div id="emptyState" class="empty-state" style="display:none;">
+      <div class="icon">🍽️</div>
+      <h3>Nenhum restaurante encontrado</h3>
+      <p>Tente mais tarde ou ajuste os filtros de pesquisa.</p>
+    </div>
+  </section>
+
+  <script th:src="@{/js/app.js}"></script>
+  <script>
+    /* ── Init ─────────────────────────────────────── */
+    (async () => {
+      // Check session
+      const session = getSession();
+      if (!session) { window.location.href = '/login'; return; }
+      document.getElementById('userName').textContent = session.name || 'utilizador';
+
+      // Load restaurants
+      try {
+        const restaurants = await apiGet('/api/restaurants/search');
+        const grid = document.getElementById('restaurantGrid');
+        const loading = document.getElementById('loading');
+        const empty = document.getElementById('emptyState');
+
+        loading.style.display = 'none';
+
+        if (!restaurants || restaurants.length === 0) {
+          empty.style.display = 'block';
+          return;
+        }
+
+        grid.style.display = 'grid';
+
+        restaurants.forEach((r, idx) => {
+          const card = document.createElement('div');
+          card.className = 'glass-card restaurant-card slide-up';
+          card.style.animationDelay = `${idx * 0.07}s`;
+          card.innerHTML = `
+          <div class="card-header">
+            <span class="card-name">${escHtml(r.name)}</span>
+            <span class="card-badge ${r.status === 'OPEN' ? 'badge-open' : 'badge-closed'}">
+              ${r.status === 'OPEN' ? 'Aberto' : 'Fechado'}
+            </span>
+          </div>
+          <div class="card-meta">
+            <span>📍 ${escHtml(r.address)}, ${escHtml(r.city)}</span>
+          </div>
+          <div class="card-meta" style="margin-top:4px;">
+            <span>🏷️ NIF: ${escHtml(r.nif)}</span>
+          </div>
+          <div class="card-actions">
+            <a href="/search?restaurantId=${r.id}" class="btn btn-primary btn-sm">Ver Produtos</a>
+          </div>
+        `;
+          grid.appendChild(card);
+        });
+      } catch (err) {
+        document.getElementById('loading').style.display = 'none';
+        showToast(err.message, 'error');
+      }
+    })();
+
+    /* ── Logout ───────────────────────────────────── */
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try { await apiPost('/api/auth/logout', {}); } catch (_) { }
+      clearSession();
+      clearCart();
+      window.location.href = '/login';
+    });
+
+    /* ── Helpers ──────────────────────────────────── */
+    function escHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+  </script>
+</body>
+
+</html>
