@@ -25,13 +25,16 @@ public class RestaurantSpecification {
         };
     }
 
-    // Filtrar pela address
-    public static Specification<Restaurant> addressContains(String address) {
-        return (root, query, criteriaBuilder) -> {
-            if (address == null || address.isBlank()) {
+    // Filtrar pela address ou city
+    public static Specification<Restaurant> addressContains(String query) {
+        return (root, queryObj, criteriaBuilder) -> {
+            if (query == null || query.isBlank()) {
                 return criteriaBuilder.conjunction();
             }
-            return criteriaBuilder.like(criteriaBuilder.lower(root.get("address")), "%" + address.toLowerCase() + "%");
+            String pattern = "%" + query.toLowerCase() + "%";
+            return criteriaBuilder.or(
+                    criteriaBuilder.like(criteriaBuilder.lower(root.get("address")), pattern),
+                    criteriaBuilder.like(criteriaBuilder.lower(root.get("city")), pattern));
         };
     }
 
