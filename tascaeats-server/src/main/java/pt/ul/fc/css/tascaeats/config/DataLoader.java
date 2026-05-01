@@ -41,9 +41,9 @@ public class DataLoader {
       AppUser cliente5 = userRepo.save(new AppUser("Rui Santos", "rui@email.com", "Praça da República 1", "Lisboa", UserRole.CUSTOMER));
 
       // Administradores de restaurante
-      AppUser admin1 = userRepo.save(new AppUser("António Costa", "antonio@email.com", "Rua do Comércio 5", "Lisboa", UserRole.RESTAURANT_ADMIN));
-      AppUser admin2 = userRepo.save(new AppUser("Ana Ferreira", "ana@email.com", "Rua de Santa Catarina 100", "Porto", UserRole.RESTAURANT_ADMIN));
-      AppUser admin3 = userRepo.save(new AppUser("Carlos Lima", "carlos_admin@email.com", "Avenida Central 10", "Braga", UserRole.RESTAURANT_ADMIN));
+      AppUser admin1 = userRepo.save(new AppUser("RodrigoFrutuoso", "rodrigofrutuoso@email.com", "Rua do Comércio 5", "Lisboa", UserRole.RESTAURANT_ADMIN));
+      AppUser admin2 = userRepo.save(new AppUser("TiagoLeite", "tiagoleite@email.com", "Rua de Santa Catarina 100", "Porto", UserRole.RESTAURANT_ADMIN));
+      AppUser admin3 = userRepo.save(new AppUser("SimaoAlexandre", "simaoalexandre@email.com", "Avenida Central 10", "Braga", UserRole.RESTAURANT_ADMIN));
 
       // Entregadores
       AppUser courier1 = userRepo.save(new AppUser("Carlos Mendes", "carlos@email.com", "Rua Augusta 50", "Lisboa", UserRole.COURIER));

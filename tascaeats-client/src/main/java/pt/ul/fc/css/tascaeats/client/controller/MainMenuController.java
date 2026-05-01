@@ -55,6 +55,20 @@ public class MainMenuController {
     navigateTo("/fxml/advanced_search.fxml");
   }
 
+  @FXML
+  private void handleLogout() {
+    pt.ul.fc.css.tascaeats.client.Session.getInstance().logout();
+    try {
+      Parent root = FXMLLoader.load(getClass().getResource("/fxml/login.fxml"));
+      Stage stage = (Stage) goToRegisterUserBtn.getScene().getWindow();
+      stage.setScene(new javafx.scene.Scene(root, 400, 450));
+      stage.setTitle("TascaEats — Login");
+      stage.centerOnScreen();
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+  }
+
   private void navigateTo(String fxmlPath) {
     try {
       Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));

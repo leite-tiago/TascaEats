@@ -1,6 +1,7 @@
 package pt.ul.fc.css.tascaeats.client.controller;
 
 import pt.ul.fc.css.tascaeats.client.GrpcClient;
+import pt.ul.fc.css.tascaeats.client.Session;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -135,6 +136,11 @@ public class RestaurantManagementController {
     tabManage.setStyle(
         "-fx-background-color: #333; -fx-text-fill: white; -fx-cursor: hand; -fx-padding: 8 20;");
     statusLabel.setText("");
+    
+    // Pre-fill admin ID from session if empty
+    if (createAdminIdField.getText().isEmpty() && Session.getInstance().isLoggedIn()) {
+      createAdminIdField.setText(String.valueOf(Session.getInstance().getLoggedUser().getId()));
+    }
   }
 
   @FXML
