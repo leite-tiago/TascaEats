@@ -35,6 +35,21 @@ public class MainMenuController {
     navigateTo("/fxml/product_management.fxml");
   }
 
+  @FXML
+  private void goToPaymentManagement() {
+    navigateTo("/fxml/payment_management.fxml");
+  }
+
+  @FXML
+  private void goToOrderStatusManagement() {
+    navigateTo("/fxml/order_status_management.fxml");
+  }
+
+  @FXML
+  private void goToAssignCourierManagement() {
+    navigateTo("/fxml/assign_courier_management.fxml");
+  }
+
   private void navigateTo(String fxmlPath) {
     try {
       Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
