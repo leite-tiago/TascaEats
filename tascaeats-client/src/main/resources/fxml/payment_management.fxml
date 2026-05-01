@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="TOP_CENTER" spacing="20.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ul.fc.css.tascaeats.client.controller.PaymentManagementController"
+      style="-fx-background-color: #121212; -fx-padding: 30;">
+
+    <Label text="K — Gerir Pagamentos" textFill="#ff5722">
+        <font><Font name="System Bold" size="28.0" /></font>
+    </Label>
+
+    <Separator />
+
+    <!-- Search Order Section -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="ID do Pedido:" textFill="#a0a0a0" style="-fx-font-size: 12;"/>
+        <TextField fx:id="orderIdField" promptText="Ex: 1" prefWidth="150"
+                   style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 3; -fx-padding: 8;"/>
+        <Button text="Carregar Pedido" onAction="#handleLoadOrder"
+                style="-fx-background-color: #ff5722; -fx-text-fill: white; -fx-padding: 8 20; -fx-cursor: hand; -fx-font-size: 11;"/>
+    </HBox>
+
+    <!-- Order Details -->
+    <VBox fx:id="orderDetailsPane" visible="false" spacing="10" style="-fx-border-color: #333; -fx-border-radius: 4; -fx-padding: 15;">
+        <Label text="Detalhes do Pedido:" textFill="#ff5722" style="-fx-font-size: 13; -fx-font-weight: bold;"/>
+        <HBox spacing="50">
+            <VBox spacing="8">
+                <Label text="ID:" textFill="#a0a0a0"/>
+                <TextField fx:id="detailOrderIdField" editable="false" style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #444;"/>
+                <Label text="Cliente ID:" textFill="#a0a0a0"/>
+                <TextField fx:id="detailCustomerIdField" editable="false" style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #444;"/>
+                <Label text="Total (€):" textFill="#a0a0a0"/>
+                <TextField fx:id="detailTotalField" editable="false" style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #444;"/>
+            </VBox>
+            <VBox spacing="8">
+                <Label text="Morada:" textFill="#a0a0a0"/>
+                <TextField fx:id="detailAddressField" editable="false" style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #444;"/>
+                <Label text="Estado:" textFill="#a0a0a0"/>
+                <TextField fx:id="detailStatusField" editable="false" style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #444;"/>
+            </VBox>
+        </HBox>
+    </VBox>
+
+    <!-- Payment Type Selection -->
+    <VBox fx:id="paymentTypePane" visible="false" spacing="10" style="-fx-border-color: #333; -fx-border-radius: 4; -fx-padding: 15;">
+        <Label text="Tipo de Pagamento:" textFill="#ff5722" style="-fx-font-size: 13; -fx-font-weight: bold;"/>
+        
+        <VBox spacing="8">
+            <RadioButton fx:id="radioCash" text="Numerário (CASH)" style="-fx-text-fill: #a0a0a0;">
+                <toggleGroup><ToggleGroup fx:id="paymentGroup"/></toggleGroup>
+            </RadioButton>
+            <RadioButton fx:id="radioMbway" text="MBWay" toggleGroup="$paymentGroup" style="-fx-text-fill: #a0a0a0;"/>
+            <RadioButton fx:id="radioMultibanco" text="Multibanco" toggleGroup="$paymentGroup" style="-fx-text-fill: #a0a0a0;"/>
+        </VBox>
+
+        <!-- CASH specific fields -->
+        <VBox fx:id="cashPane" visible="false" spacing="8" style="-fx-border-color: #444; -fx-padding: 10; -fx-border-radius: 3;">
+            <Label text="Troco (€):" textFill="#a0a0a0"/>
+            <TextField fx:id="changeField" promptText="Ex: 5.50"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 3; -fx-padding: 8;"/>
+        </VBox>
+
+        <!-- MBWAY specific fields -->
+        <VBox fx:id="mbwayPane" visible="false" spacing="8" style="-fx-border-color: #444; -fx-padding: 10; -fx-border-radius: 3;">
+            <Label text="Número de Telemóvel:" textFill="#a0a0a0"/>
+            <TextField fx:id="phoneField" promptText="Ex: 912345678"
+                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 3; -fx-padding: 8;"/>
+        </VBox>
+
+        <!-- MULTIBANCO specific fields -->
+        <VBox fx:id="multibancoPane" visible="false" spacing="8" style="-fx-border-color: #444; -fx-padding: 10; -fx-border-radius: 3;">
+            <Label text="Bandeira do Cartão:" textFill="#a0a0a0"/>
+            <ComboBox fx:id="cardFlagCombo" prefWidth="200"
+                      style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722;"/>
+        </VBox>
+    </VBox>
+
+    <!-- Process Payment Button -->
+    <HBox fx:id="processButtonPane" visible="false" spacing="10" alignment="CENTER">
+        <Button text="Processar Pagamento" onAction="#handleProcessPayment"
+                style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-padding: 10 30; -fx-cursor: hand; -fx-font-size: 12;"/>
+    </HBox>
+
+    <!-- Status Label -->
+    <Label fx:id="statusLabel" textFill="#4CAF50" style="-fx-font-size: 12; -fx-font-weight: bold;"/>
+
+    <!-- Back Button -->
+    <HBox spacing="10" alignment="CENTER">
+        <Button text="← Voltar" onAction="#handleBack"
+                style="-fx-background-color: #333; -fx-text-fill: white; -fx-padding: 8 20; -fx-cursor: hand; -fx-font-size: 11;"/>
+    </HBox>
+
+</VBox>
