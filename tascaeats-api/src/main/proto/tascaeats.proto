@@ -18,11 +18,12 @@ enum UserRole {
 
 enum OrderStatus {
   PENDING = 0;
-  PREPARING = 1;
-  READY = 2;
-  IN_DELIVERY = 3;
-  DELIVERED = 4;
-  CANCELLED = 5;
+  PAID = 1;
+  PREPARING = 2;
+  READY = 3;
+  IN_DELIVERY = 4;
+  DELIVERED = 5;
+  CANCELLED = 6;
 }
 
 // --- Messages ---
@@ -83,31 +84,62 @@ service UserService {
   rpc GetUser(GetByIdRequest) returns (User);
   rpc UpdateUser(UpdateUserRequest) returns (User);
   rpc DeactivateUser(GetByIdRequest) returns (google.protobuf.Empty);
+  rpc ListAvailableCouriers(google.protobuf.Empty) returns (CourierList);
+  rpc ListUsers(google.protobuf.Empty) returns (UserList);
+}
+
+message CourierList {
+  repeated User couriers = 1;
+}
+
+message UserList {
+  repeated User users = 1;
 }
 
 service RestaurantService {
   rpc CreateRestaurant(CreateRestaurantRequest) returns (Restaurant);
   rpc UpdateRestaurantStatus(UpdateStatusRequest) returns (Restaurant);
   rpc GetRestaurant(GetByIdRequest) returns (Restaurant);
+  rpc ListRestaurants(google.protobuf.Empty) returns (RestaurantList);
+}
+
+message RestaurantList {
+  repeated Restaurant restaurants = 1;
 }
 
 service CatalogService {
   rpc CreateMenu(CreateMenuRequest) returns (Menu);
   rpc GetMenu(GetByIdRequest) returns (Menu);
+  rpc ListMenus(google.protobuf.Empty) returns (MenuList);
   rpc AddProductToMenu(MenuProductRequest) returns (Menu);
   rpc CreateProduct(CreateProductRequest) returns (Product);
   rpc GetProduct(GetByIdRequest) returns (Product);
+  rpc ListProducts(google.protobuf.Empty) returns (ProductList);
   rpc UpdateProduct(UpdateProductRequest) returns (Product);
   rpc DeleteProduct(GetByIdRequest) returns (google.protobuf.Empty);
   rpc AssociateMenuToRestaurant(AssociateMenuRequest) returns (google.protobuf.Empty);
 }
 
+message MenuList {
+  repeated Menu menus = 1;
+}
+
+message ProductList {
+  repeated Product products = 1;
+}
+
 service OrderService {
   rpc CreateOrder(CreateOrderRequest) returns (Order);
+  rpc GetOrder(GetByIdRequest) returns (Order);
+  rpc ListOrders(google.protobuf.Empty) returns (OrderList);
   rpc PayOrder(PayOrderRequest) returns (google.protobuf.Empty);
   rpc UpdateOrderStatus(UpdateOrderStatusRequest) returns (Order);
   rpc AssignCourier(AssignCourierRequest) returns (google.protobuf.Empty);
   rpc CancelOrder(GetByIdRequest) returns (google.protobuf.Empty);
+}
+
+message OrderList {
+  repeated Order orders = 1;
 }
 
 // --- Request/Response Messages ---

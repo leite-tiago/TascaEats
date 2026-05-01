@@ -53,6 +53,34 @@ public class GrpcOrderService extends OrderServiceGrpc.OrderServiceImplBase {
   }
 
   @Override
+  public void getOrder(GetByIdRequest request, StreamObserver<Order> responseObserver) {
+    try {
+      var result = orderService.getOrderById(request.getId());
+      responseObserver.onNext(mapToProto(result));
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.NOT_FOUND.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void listOrders(
+      com.google.protobuf.Empty request,
+      StreamObserver<pt.ul.fc.css.tascaeats.grpc.OrderList> responseObserver) {
+    try {
+      var orders = orderService.findAll();
+      var protoList = orders.stream().map(this::mapToProto).toList();
+      responseObserver.onNext(
+          pt.ul.fc.css.tascaeats.grpc.OrderList.newBuilder().addAllOrders(protoList).build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
   public void payOrder(
       PayOrderRequest request, StreamObserver<com.google.protobuf.Empty> responseObserver) {
     try {
@@ -130,6 +158,7 @@ public class GrpcOrderService extends OrderServiceGrpc.OrderServiceImplBase {
   private OrderStatus mapStatus(pt.ul.fc.css.tascaeats.grpc.OrderStatus protoStatus) {
     return switch (protoStatus) {
       case PENDING -> OrderStatus.CREATED;
+      case PAID -> OrderStatus.PAID;
       case PREPARING -> OrderStatus.PREPARING;
       case READY -> OrderStatus.READY;
       case IN_DELIVERY -> OrderStatus.IN_DELIVERY;
@@ -142,8 +171,7 @@ public class GrpcOrderService extends OrderServiceGrpc.OrderServiceImplBase {
   private pt.ul.fc.css.tascaeats.grpc.OrderStatus mapStatus(OrderStatus domainStatus) {
     return switch (domainStatus) {
       case CREATED -> pt.ul.fc.css.tascaeats.grpc.OrderStatus.PENDING;
-      case PAID ->
-          pt.ul.fc.css.tascaeats.grpc.OrderStatus.PENDING; // Paid still pending preparation
+      case PAID -> pt.ul.fc.css.tascaeats.grpc.OrderStatus.PAID;
       case PREPARING -> pt.ul.fc.css.tascaeats.grpc.OrderStatus.PREPARING;
       case READY -> pt.ul.fc.css.tascaeats.grpc.OrderStatus.READY;
       case IN_DELIVERY -> pt.ul.fc.css.tascaeats.grpc.OrderStatus.IN_DELIVERY;

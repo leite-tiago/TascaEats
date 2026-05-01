@@ -69,10 +69,9 @@ public class OrderService {
       throw new BusinessException("O cliente #" + customer.getId() + " está inativo.");
     }
 
-    Address deliveryAddress =
-        addressRepository
-            .findById(req.deliveryAddressId())
-            .orElseThrow(() -> new NotFoundException("Morada não encontrada."));
+    Address deliveryAddress = addressRepository
+        .findById(req.deliveryAddressId())
+        .orElseThrow(() -> new NotFoundException("Morada não encontrada."));
 
     if (!deliveryAddress.getUser().getId().equals(customer.getId())) {
       throw new BusinessException("A morada não pertence a este cliente.");
@@ -93,8 +92,7 @@ public class OrderService {
       Product product = productService.loadProduct(itemReq.productId());
       validateProductAvailable(product);
 
-      if (product.getRestaurant().getStatus()
-          != pt.ul.fc.css.tascaeats.domain.RestaurantStatus.OPEN) {
+      if (product.getRestaurant().getStatus() != pt.ul.fc.css.tascaeats.domain.RestaurantStatus.OPEN) {
         throw new BusinessException(
             "O restaurante " + product.getRestaurant().getName() + " está fechado.");
       }
@@ -111,6 +109,11 @@ public class OrderService {
   @Transactional(readOnly = true)
   public OrderResponse getOrderById(Long id) {
     return toResponse(loadOrder(id));
+  }
+
+  @Transactional(readOnly = true)
+  public List<OrderResponse> findAll() {
+    return orderRepository.findAll().stream().map(this::toResponse).toList();
   }
 
   @Transactional(readOnly = true)
@@ -210,26 +213,23 @@ public class OrderService {
   }
 
   private OrderResponse toResponse(Order o) {
-    List<OrderItemResponse> items =
-        o.getItems().stream()
-            .map(
-                i ->
-                    new OrderItemResponse(
-                        i.getProduct().getId(),
-                        i.getProduct().getName(),
-                        i.getQuantity(),
-                        i.getUnitPrice(),
-                        i.getSubtotal(),
-                        i.getProduct().getRestaurant().getName(),
-                        i.getProduct().getRestaurant().getId()))
-            .toList();
+    List<OrderItemResponse> items = o.getItems().stream()
+        .map(
+            i -> new OrderItemResponse(
+                i.getProduct().getId(),
+                i.getProduct().getName(),
+                i.getQuantity(),
+                i.getUnitPrice(),
+                i.getSubtotal(),
+                i.getProduct().getRestaurant().getName(),
+                i.getProduct().getRestaurant().getId()))
+        .toList();
 
-    AddressDto addressDto =
-        new AddressDto(
-            o.getDeliveryAddress().getId(),
-            o.getDeliveryAddress().getAddress(),
-            o.getDeliveryAddress().getCity(),
-            o.getDeliveryAddress().getUser().getId());
+    AddressDto addressDto = new AddressDto(
+        o.getDeliveryAddress().getId(),
+        o.getDeliveryAddress().getAddress(),
+        o.getDeliveryAddress().getCity(),
+        o.getDeliveryAddress().getUser().getId());
 
     return new OrderResponse(
         o.getId(),

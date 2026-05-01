@@ -7,6 +7,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
@@ -27,6 +28,7 @@ public class ProductManagementController {
 
   // -- Manage tab --
   @FXML private TextField searchIdField;
+  @FXML private ListView<Long> productListView;
   @FXML private GridPane detailsPane;
   @FXML private TextField detailNameField;
   @FXML private TextField detailDescriptionField;
@@ -38,14 +40,75 @@ public class ProductManagementController {
   @FXML private VBox managePane;
   @FXML private Button tabCreate;
   @FXML private Button tabManage;
-
   @FXML private Label statusLabel;
 
-
   private long currentProductId;
+  private javafx.collections.ObservableList<Long> allProductIds;
 
   @FXML
   public void initialize() {
+    allProductIds = javafx.collections.FXCollections.observableArrayList();
+    productListView.setItems(allProductIds);
+
+    // Cell factory
+    productListView.setCellFactory(param -> new javafx.scene.control.ListCell<Long>() {
+      @Override
+      protected void updateItem(Long productId, boolean empty) {
+        super.updateItem(productId, empty);
+        if (empty || productId == null) {
+          setText(null);
+        } else {
+          try {
+            Product p = getStub().getProduct(GetByIdRequest.newBuilder().setId(productId).build());
+            setText("ID " + productId + " " + p.getName());
+            setStyle("-fx-text-fill: white;");
+          } catch (Exception e) {
+            setText("ID " + productId);
+          }
+        }
+      }
+    });
+
+    // Listener
+    productListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+      if (newVal != null) {
+        loadProductDetails(newVal);
+      }
+    });
+
+    loadAllProducts();
+  }
+
+  private void loadAllProducts() {
+    try {
+      allProductIds.clear();
+      pt.ul.fc.css.tascaeats.grpc.ProductList response = getStub()
+          .listProducts(com.google.protobuf.Empty.newBuilder().build());
+      for (Product p : response.getProductsList()) {
+        allProductIds.add(p.getId());
+      }
+    } catch (Exception e) {
+      showError("Erro ao carregar produtos: " + e.getMessage());
+    }
+  }
+
+  private void loadProductDetails(long id) {
+    try {
+      Product product = getStub().getProduct(GetByIdRequest.newBuilder().setId(id).build());
+      displayProduct(product);
+    } catch (Exception e) {
+      showError("Erro ao carregar detalhes: " + e.getMessage());
+    }
+  }
+
+  private void displayProduct(Product product) {
+    currentProductId = product.getId();
+    detailNameField.setText(product.getName());
+    detailDescriptionField.setText(product.getDescription());
+    detailPriceField.setText(String.valueOf(product.getPrice()));
+    detailAvailableCheck.setSelected(product.getAvailable());
+
+    detailsPane.setVisible(true);
   }
 
   private CatalogServiceGrpc.CatalogServiceBlockingStub getStub() {
@@ -54,11 +117,9 @@ public class ProductManagementController {
 
   // ---------- Tab switching ----------
 
-  private static final String ACTIVE_TAB =
-      "-fx-background-color: #ff5722; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor:"
-          + " hand; -fx-padding: 8 20;";
-  private static final String INACTIVE_TAB =
-      "-fx-background-color: #333; -fx-text-fill: white; -fx-cursor: hand; -fx-padding: 8 20;";
+  private static final String ACTIVE_TAB = "-fx-background-color: #ff5722; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor:"
+      + " hand; -fx-padding: 8 20;";
+  private static final String INACTIVE_TAB = "-fx-background-color: #333; -fx-text-fill: white; -fx-cursor: hand; -fx-padding: 8 20;";
 
   @FXML
   private void showCreateTab() {
@@ -96,13 +157,12 @@ public class ProductManagementController {
       double price = Double.parseDouble(priceStr);
       long restaurantId = Long.parseLong(restIdStr);
 
-      CreateProductRequest request =
-          CreateProductRequest.newBuilder()
-              .setName(name)
-              .setDescription(desc)
-              .setPrice(price)
-              .setRestaurantId(restaurantId)
-              .build();
+      CreateProductRequest request = CreateProductRequest.newBuilder()
+          .setName(name)
+          .setDescription(desc)
+          .setPrice(price)
+          .setRestaurantId(restaurantId)
+          .build();
 
       Product response = getStub().createProduct(request);
       showSuccess("Produto criado com ID: " + response.getId());
@@ -123,19 +183,15 @@ public class ProductManagementController {
   @FXML
   private void handleSearch() {
     String idStr = searchIdField.getText().trim();
-    if (idStr.isEmpty()) return;
+    if (idStr.isEmpty())
+      return;
 
     try {
       long id = Long.parseLong(idStr);
       Product product = getStub().getProduct(GetByIdRequest.newBuilder().setId(id).build());
 
-      currentProductId = product.getId();
-      detailNameField.setText(product.getName());
-      detailDescriptionField.setText(product.getDescription());
-      detailPriceField.setText(String.valueOf(product.getPrice()));
-      detailAvailableCheck.setSelected(product.getAvailable());
-
-      detailsPane.setVisible(true);
+      productListView.getSelectionModel().clearSelection();
+      displayProduct(product);
       showSuccess("Produto encontrado.");
     } catch (NumberFormatException e) {
       showError("ID inválido.");
@@ -160,14 +216,13 @@ public class ProductManagementController {
 
     try {
       double price = Double.parseDouble(priceStr);
-      UpdateProductRequest request =
-          UpdateProductRequest.newBuilder()
-              .setId(currentProductId)
-              .setName(name)
-              .setDescription(desc)
-              .setPrice(price)
-              .setAvailable(detailAvailableCheck.isSelected())
-              .build();
+      UpdateProductRequest request = UpdateProductRequest.newBuilder()
+          .setId(currentProductId)
+          .setName(name)
+          .setDescription(desc)
+          .setPrice(price)
+          .setAvailable(detailAvailableCheck.isSelected())
+          .build();
 
       getStub().updateProduct(request);
       showSuccess("Produto atualizado com sucesso!");

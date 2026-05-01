@@ -4,9 +4,9 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Font?>
 
-<VBox alignment="TOP_CENTER" spacing="25.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+<VBox alignment="TOP_CENTER" spacing="15.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="pt.ul.fc.css.tascaeats.client.controller.MainMenuController"
-      style="-fx-background-color: #121212; -fx-padding: 50;">
+      style="-fx-background-color: #121212; -fx-padding: 30;">
 
     <Label text="TascaEats" textFill="#ff5722">
         <font><Font name="System Bold" size="36.0" /></font>
@@ -16,30 +16,30 @@
         <font><Font size="14.0" /></font>
     </Label>
 
-    <Region prefHeight="20" />
+    <Region prefHeight="10" />
 
-    <Button fx:id="goToRegisterUserBtn" text="C — Registar Administradores / Entregadores" onAction="#goToRegisterUser" prefWidth="380"
+    <Button fx:id="goToRegisterUserBtn" text="C -Registar Administradores / Entregadores" onAction="#goToRegisterUser" prefWidth="380"
             style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
 
-    <Button text="D — Gerir Utilizadores" onAction="#goToUserManagement" prefWidth="380"
+    <Button text="D -Gerir Utilizadores" onAction="#goToUserManagement" prefWidth="380"
             style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
 
-    <Button text="F — Gerir Restaurantes" onAction="#goToRestaurantManagement" prefWidth="380"
+    <Button text="F -Gerir Restaurantes" onAction="#goToRestaurantManagement" prefWidth="380"
             style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
 
-    <Button text="G — Gerir Menus" onAction="#goToMenuManagement" prefWidth="380"
+    <Button text="G -Gerir Menus" onAction="#goToMenuManagement" prefWidth="380"
             style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
 
-    <Button text="H — Gerir Produtos" onAction="#goToProductManagement" prefWidth="380"
+    <Button text="H -Gerir Produtos" onAction="#goToProductManagement" prefWidth="380"
             style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
 
-    <Button text="K — Gerir Pagamentos" onAction="#goToPaymentManagement" prefWidth="380"
+    <Button text="K -Gerir Pagamentos" onAction="#goToPaymentManagement" prefWidth="380"
             style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
 
-    <Button text="L — Atualizar Estado de Pedidos" onAction="#goToOrderStatusManagement" prefWidth="380"
+    <Button text="L -Atualizar Estado de Pedidos" onAction="#goToOrderStatusManagement" prefWidth="380"
             style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
 
-    <Button text="M — Atribuir Entregadores" onAction="#goToAssignCourierManagement" prefWidth="380"
+    <Button text="M -Atribuir Entregadores" onAction="#goToAssignCourierManagement" prefWidth="380"
             style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
 
 </VBox>

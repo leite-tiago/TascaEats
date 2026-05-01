@@ -53,6 +53,11 @@ public class MenuService {
   }
 
   @Transactional(readOnly = true)
+  public List<MenuResponse> findAll() {
+    return menuRepository.findAll().stream().map(this::toResponse).toList();
+  }
+
+  @Transactional(readOnly = true)
   public List<MenuResponse> search(String name, Integer minProducts, Double maxAvgPrice) {
     Specification<Menu> spec =
         Specification.where(MenuSpecification.nameContains(name))

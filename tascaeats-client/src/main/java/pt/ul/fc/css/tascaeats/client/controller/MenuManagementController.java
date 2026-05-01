@@ -30,6 +30,7 @@ public class MenuManagementController {
 
   // -- Manage tab --
   @FXML private TextField searchIdField;
+  @FXML private ListView<Long> menuListView;
   @FXML private VBox detailsPane;
   @FXML private Label menuNameLabel;
   @FXML private ListView<String> productsListView;
@@ -46,14 +47,81 @@ public class MenuManagementController {
   @FXML private Button tabCreate;
   @FXML private Button tabManage;
   @FXML private Button tabAssociate;
-
   @FXML private Label statusLabel;
 
-
   private long currentMenuId;
+  private javafx.collections.ObservableList<Long> allMenuIds;
 
   @FXML
   public void initialize() {
+    allMenuIds = javafx.collections.FXCollections.observableArrayList();
+    menuListView.setItems(allMenuIds);
+
+    // Cell factory
+    menuListView.setCellFactory(param -> new javafx.scene.control.ListCell<Long>() {
+      @Override
+      protected void updateItem(Long menuId, boolean empty) {
+        super.updateItem(menuId, empty);
+        if (empty || menuId == null) {
+          setText(null);
+        } else {
+          try {
+            Menu m = getStub().getMenu(GetByIdRequest.newBuilder().setId(menuId).build());
+            setText("ID " + menuId + " " + m.getName());
+            setStyle("-fx-text-fill: white;");
+          } catch (Exception e) {
+            setText("ID " + menuId);
+          }
+        }
+      }
+    });
+
+    // Listener
+    menuListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+      if (newVal != null) {
+        loadMenuDetails(newVal);
+      }
+    });
+
+    loadAllMenus();
+  }
+
+  private void loadAllMenus() {
+    try {
+      allMenuIds.clear();
+      pt.ul.fc.css.tascaeats.grpc.MenuList response = getStub()
+          .listMenus(com.google.protobuf.Empty.newBuilder().build());
+      for (Menu m : response.getMenusList()) {
+        allMenuIds.add(m.getId());
+      }
+    } catch (Exception e) {
+      showError("Erro ao carregar menus: " + e.getMessage());
+    }
+  }
+
+  private void loadMenuDetails(long id) {
+    try {
+      Menu menu = getStub().getMenu(GetByIdRequest.newBuilder().setId(id).build());
+      displayMenu(menu);
+    } catch (Exception e) {
+      showError("Erro ao carregar detalhes: " + e.getMessage());
+    }
+  }
+
+  private void displayMenu(Menu menu) {
+    currentMenuId = menu.getId();
+    menuNameLabel.setText("Menu: " + menu.getName() + " (ID: " + menu.getId() + ")");
+
+    List<String> items = menu.getProductsList().stream()
+        .map(p -> "ID " + p.getId() + " " + p.getName() + " (" + p.getPrice() + "€)")
+        .collect(Collectors.toList());
+
+    if (items.isEmpty()) {
+      items = Collections.singletonList("(sem produtos)");
+    }
+
+    productsListView.setItems(FXCollections.observableArrayList(items));
+    detailsPane.setVisible(true);
   }
 
   private CatalogServiceGrpc.CatalogServiceBlockingStub getStub() {
@@ -62,11 +130,9 @@ public class MenuManagementController {
 
   // ---------- Tab switching ----------
 
-  private static final String ACTIVE_TAB =
-      "-fx-background-color: #ff5722; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor:"
-          + " hand; -fx-padding: 8 20;";
-  private static final String INACTIVE_TAB =
-      "-fx-background-color: #333; -fx-text-fill: white; -fx-cursor: hand; -fx-padding: 8 20;";
+  private static final String ACTIVE_TAB = "-fx-background-color: #ff5722; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor:"
+      + " hand; -fx-padding: 8 20;";
+  private static final String INACTIVE_TAB = "-fx-background-color: #333; -fx-text-fill: white; -fx-cursor: hand; -fx-padding: 8 20;";
 
   @FXML
   private void showCreateTab() {
@@ -139,26 +205,15 @@ public class MenuManagementController {
   @FXML
   private void handleSearch() {
     String idStr = searchIdField.getText().trim();
-    if (idStr.isEmpty()) return;
+    if (idStr.isEmpty())
+      return;
 
     try {
       long id = Long.parseLong(idStr);
       Menu menu = getStub().getMenu(GetByIdRequest.newBuilder().setId(id).build());
 
-      currentMenuId = menu.getId();
-      menuNameLabel.setText("Menu: " + menu.getName() + " (ID: " + menu.getId() + ")");
-
-      List<String> items =
-          menu.getProductsList().stream()
-              .map(p -> "ID " + p.getId() + " — " + p.getName() + " (" + p.getPrice() + "€)")
-              .collect(Collectors.toList());
-
-      if (items.isEmpty()) {
-        items = Collections.singletonList("(sem produtos)");
-      }
-
-      productsListView.setItems(FXCollections.observableArrayList(items));
-      detailsPane.setVisible(true);
+      menuListView.getSelectionModel().clearSelection();
+      displayMenu(menu);
       showSuccess("Menu encontrado com " + menu.getProductsCount() + " produto(s).");
     } catch (NumberFormatException e) {
       showError("ID inválido.");
@@ -180,18 +235,17 @@ public class MenuManagementController {
 
     try {
       long productId = Long.parseLong(pidStr);
-      MenuProductRequest request =
-          MenuProductRequest.newBuilder().setMenuId(currentMenuId).setProductId(productId).build();
+      MenuProductRequest request = MenuProductRequest.newBuilder().setMenuId(currentMenuId).setProductId(productId)
+          .build();
 
       Menu updated = getStub().addProductToMenu(request);
       showSuccess(
           "Produto adicionado! O menu tem agora " + updated.getProductsCount() + " produto(s).");
 
       // Refresh the list
-      List<String> items =
-          updated.getProductsList().stream()
-              .map(p -> "ID " + p.getId() + " — " + p.getName() + " (" + p.getPrice() + "€)")
-              .collect(Collectors.toList());
+      List<String> items = updated.getProductsList().stream()
+          .map(p -> "ID " + p.getId() + " " + p.getName() + " (" + p.getPrice() + "€)")
+          .collect(Collectors.toList());
       productsListView.setItems(FXCollections.observableArrayList(items));
       addProductIdField.clear();
     } catch (NumberFormatException e) {
@@ -217,8 +271,8 @@ public class MenuManagementController {
       long restaurantId = Long.parseLong(restIdStr);
       long menuId = Long.parseLong(menuIdStr);
 
-      AssociateMenuRequest request =
-          AssociateMenuRequest.newBuilder().setRestaurantId(restaurantId).setMenuId(menuId).build();
+      AssociateMenuRequest request = AssociateMenuRequest.newBuilder().setRestaurantId(restaurantId).setMenuId(menuId)
+          .build();
 
       getStub().associateMenuToRestaurant(request);
       showSuccess("Menu #" + menuId + " associado ao restaurante #" + restaurantId + "!");
@@ -247,7 +301,8 @@ public class MenuManagementController {
   // ---------- Helpers ----------
 
   private List<Long> parseIds(String text) {
-    if (text == null || text.isEmpty()) return Collections.emptyList();
+    if (text == null || text.isEmpty())
+      return Collections.emptyList();
     return Arrays.stream(text.split(","))
         .map(String::trim)
         .filter(s -> !s.isEmpty())

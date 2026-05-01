@@ -4,6 +4,7 @@ import com.google.protobuf.Empty;
 import io.grpc.stub.StreamObserver;
 import net.devh.boot.grpc.server.service.GrpcService;
 import pt.ul.fc.css.tascaeats.domain.UserRole;
+import pt.ul.fc.css.tascaeats.grpc.CourierList;
 import pt.ul.fc.css.tascaeats.grpc.GetByIdRequest;
 import pt.ul.fc.css.tascaeats.grpc.RegisterUserRequest;
 import pt.ul.fc.css.tascaeats.grpc.UpdateUserRequest;
@@ -11,6 +12,7 @@ import pt.ul.fc.css.tascaeats.grpc.User;
 import pt.ul.fc.css.tascaeats.grpc.UserServiceGrpc;
 import pt.ul.fc.css.tascaeats.service.UserService;
 import pt.ul.fc.css.tascaeats.web_dto.CreateUserRequest;
+import pt.ul.fc.css.tascaeats.web_dto.UserResponse;
 
 @GrpcService
 public class GrpcUserService extends UserServiceGrpc.UserServiceImplBase {
@@ -91,6 +93,40 @@ public class GrpcUserService extends UserServiceGrpc.UserServiceImplBase {
     try {
       userService.delete(request.getId());
       responseObserver.onNext(Empty.newBuilder().build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void listAvailableCouriers(Empty request, StreamObserver<CourierList> responseObserver) {
+    try {
+      var couriers = userService.search(null, UserRole.COURIER, null, null);
+      var protoList =
+          couriers.stream()
+              .filter(UserResponse::active)
+              .filter(UserResponse::courierAvailable)
+              .map(this::mapToProto)
+              .toList();
+
+      responseObserver.onNext(CourierList.newBuilder().addAllCouriers(protoList).build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void listUsers(Empty request, StreamObserver<pt.ul.fc.css.tascaeats.grpc.UserList> responseObserver) {
+    try {
+      var users = userService.findAll();
+      var protoList = users.stream().map(this::mapToProto).toList();
+
+      responseObserver.onNext(
+          pt.ul.fc.css.tascaeats.grpc.UserList.newBuilder().addAllUsers(protoList).build());
       responseObserver.onCompleted();
     } catch (Exception e) {
       responseObserver.onError(

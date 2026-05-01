@@ -24,6 +24,7 @@ import pt.ul.fc.css.tascaeats.grpc.UserServiceGrpc;
 public class AssignCourierController {
 
   @FXML private TextField orderIdField;
+  @FXML private ListView<Long> orderListView;
   @FXML private VBox orderDetailsPane;
   @FXML private TextField detailOrderIdField;
   @FXML private TextField detailCustomerField;
@@ -41,17 +42,46 @@ public class AssignCourierController {
   @FXML private HBox assignButtonPane;
   @FXML private Label statusLabel;
 
-
   private long currentOrderId;
   private long selectedCourierId;
   private ObservableList<Long> availableCouriers;
+  private ObservableList<Long> allOrderIds;
 
   @FXML
   public void initialize() {
+    allOrderIds = FXCollections.observableArrayList();
+    orderListView.setItems(allOrderIds);
+
     availableCouriers = FXCollections.observableArrayList();
     courierListView.setItems(availableCouriers);
 
-    // Setup courier list cell factory to display courier names
+    // Order list cell factory
+    orderListView.setCellFactory(param -> new ListCell<Long>() {
+      @Override
+      protected void updateItem(Long orderId, boolean empty) {
+        super.updateItem(orderId, empty);
+        if (empty || orderId == null) {
+          setText(null);
+        } else {
+          try {
+            Order o = getOrderStub().getOrder(GetByIdRequest.newBuilder().setId(orderId).build());
+            setText("Pedido #" + orderId + " " + o.getStatus());
+            setStyle("-fx-text-fill: white;");
+          } catch (Exception e) {
+            setText("Pedido #" + orderId);
+          }
+        }
+      }
+    });
+
+    // Order list selection listener
+    orderListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+      if (newVal != null) {
+        loadOrderDetails(newVal);
+      }
+    });
+
+    // Courier list cell factory
     courierListView.setCellFactory(param -> new ListCell<Long>() {
       @Override
       protected void updateItem(Long courierId, boolean empty) {
@@ -61,7 +91,7 @@ public class AssignCourierController {
         } else {
           try {
             User courier = getUserStub().getUser(GetByIdRequest.newBuilder().setId(courierId).build());
-            setText("ID " + courierId + " — " + courier.getName());
+            setText("ID " + courierId + " " + courier.getName());
             setStyle("-fx-text-fill: white;");
           } catch (Exception e) {
             setText("ID " + courierId);
@@ -77,6 +107,51 @@ public class AssignCourierController {
         displayCourierDetails(newVal);
       }
     });
+
+    loadAllOrders();
+  }
+
+  private void loadAllOrders() {
+    try {
+      allOrderIds.clear();
+      pt.ul.fc.css.tascaeats.grpc.OrderList response = getOrderStub()
+          .listOrders(com.google.protobuf.Empty.newBuilder().build());
+      for (Order o : response.getOrdersList()) {
+        allOrderIds.add(o.getId());
+      }
+    } catch (Exception e) {
+      showError("Erro ao carregar pedidos: " + e.getMessage());
+    }
+  }
+
+  private void loadOrderDetails(long id) {
+    try {
+      Order order = getOrderStub().getOrder(GetByIdRequest.newBuilder().setId(id).build());
+      displayOrder(order);
+    } catch (Exception e) {
+      showError("Erro ao carregar detalhes: " + e.getMessage());
+    }
+  }
+
+  private void displayOrder(Order order) {
+    if (order.getStatus().toString().equals("READY") || order.getStatus().toString().equals("IN_DELIVERY")) {
+      currentOrderId = order.getId();
+
+      detailOrderIdField.setText(String.valueOf(order.getId()));
+      detailCustomerField.setText("Cliente ID: " + order.getCustomerId());
+      detailTotalField.setText(String.format("€%.2f", order.getTotalPrice()));
+      detailAddressField.setText(order.getDeliveryAddress());
+      detailStatusField.setText(order.getStatus().toString());
+
+      orderDetailsPane.setVisible(true);
+      loadAvailableCouriers();
+      showSuccess("Pedido carregado! Selecione um entregador.");
+    } else {
+      showError("O pedido deve estar em estado READY ou IN_DELIVERY para atribuir entregador.");
+      orderDetailsPane.setVisible(false);
+      courierSelectionPane.setVisible(false);
+      assignButtonPane.setVisible(false);
+    }
   }
 
   private OrderServiceGrpc.OrderServiceBlockingStub getOrderStub() {
@@ -97,41 +172,12 @@ public class AssignCourierController {
 
     try {
       long orderId = Long.parseLong(idStr);
-      
+
       // Get order
-      Order order = null;
-      try {
-        order = getOrderStub().createOrder(
-            pt.ul.fc.css.tascaeats.grpc.CreateOrderRequest.newBuilder().build()
-        );
-      } catch (Exception e) {
-        // Fallback
-      }
+      Order order = getOrderStub().getOrder(GetByIdRequest.newBuilder().setId(orderId).build());
 
-      if (order == null) {
-        showError("Pedido não encontrado.");
-        return;
-      }
-
-      // Check if order status is READY
-      if (order.getStatus().toString().equals("READY") || order.getStatus().toString().equals("IN_DELIVERY")) {
-        currentOrderId = orderId;
-        
-        detailOrderIdField.setText(String.valueOf(order.getId()));
-        detailCustomerField.setText("Cliente ID: " + order.getCustomerId());
-        detailTotalField.setText(String.format("€%.2f", order.getTotalPrice()));
-        detailAddressField.setText(order.getDeliveryAddress());
-        detailStatusField.setText(order.getStatus().toString());
-
-        orderDetailsPane.setVisible(true);
-        
-        // Load available couriers
-        loadAvailableCouriers();
-        
-        showSuccess("Pedido carregado! Selecione um entregador.");
-      } else {
-        showError("O pedido deve estar em estado READY ou IN_DELIVERY para atribuir entregador.");
-      }
+      orderListView.getSelectionModel().clearSelection();
+      displayOrder(order);
     } catch (NumberFormatException e) {
       showError("ID inválido.");
     } catch (Exception e) {
@@ -142,11 +188,14 @@ public class AssignCourierController {
 
   private void loadAvailableCouriers() {
     try {
-      // Mock: load some couriers (IDs 2-5 as example couriers)
-      // In production, this would query all active couriers
       availableCouriers.clear();
-      availableCouriers.addAll(2L, 3L, 4L, 5L);
-      
+      pt.ul.fc.css.tascaeats.grpc.CourierList response = getUserStub()
+          .listAvailableCouriers(com.google.protobuf.Empty.newBuilder().build());
+
+      for (pt.ul.fc.css.tascaeats.grpc.User courier : response.getCouriersList()) {
+        availableCouriers.add(courier.getId());
+      }
+
       courierSelectionPane.setVisible(true);
       assignButtonPane.setVisible(true);
       

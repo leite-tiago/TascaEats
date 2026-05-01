@@ -9,6 +9,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
@@ -23,6 +24,7 @@ import pt.ul.fc.css.tascaeats.grpc.PayOrderRequest;
 public class PaymentManagementController {
 
   @FXML private TextField orderIdField;
+  @FXML private ListView<Long> orderListView;
   @FXML private VBox orderDetailsPane;
   @FXML private TextField detailOrderIdField;
   @FXML private TextField detailCustomerIdField;
@@ -48,18 +50,44 @@ public class PaymentManagementController {
   @FXML private HBox processButtonPane;
   @FXML private Label statusLabel;
 
-
   private long currentOrderId;
+  private javafx.collections.ObservableList<Long> allOrderIds;
 
   @FXML
   public void initialize() {
+    allOrderIds = javafx.collections.FXCollections.observableArrayList();
+    orderListView.setItems(allOrderIds);
 
-    
     // Setup card flags
     cardFlagCombo.setItems(FXCollections.observableArrayList(
-        "VISA", "MASTERCARD", "AMERICAN_EXPRESS", "DISCOVER"
-    ));
+        "VISA", "MASTERCARD", "AMERICAN_EXPRESS", "DISCOVER"));
     cardFlagCombo.getSelectionModel().selectFirst();
+
+    // Cell factory
+    orderListView.setCellFactory(param -> new javafx.scene.control.ListCell<Long>() {
+      @Override
+      protected void updateItem(Long orderId, boolean empty) {
+        super.updateItem(orderId, empty);
+        if (empty || orderId == null) {
+          setText(null);
+        } else {
+          try {
+            Order o = getStub().getOrder(GetByIdRequest.newBuilder().setId(orderId).build());
+            setText("Pedido #" + orderId + " " + o.getStatus());
+            setStyle("-fx-text-fill: white;");
+          } catch (Exception e) {
+            setText("Pedido #" + orderId);
+          }
+        }
+      }
+    });
+
+    // Listener
+    orderListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+      if (newVal != null) {
+        loadOrderDetails(newVal);
+      }
+    });
 
     // Setup radio button listeners
     radioCash.selectedProperty().addListener((obs, oldVal, newVal) -> {
@@ -81,6 +109,51 @@ public class PaymentManagementController {
     });
 
     radioCash.setSelected(true);
+
+    loadAllOrders();
+  }
+
+  private void loadAllOrders() {
+    try {
+      allOrderIds.clear();
+      pt.ul.fc.css.tascaeats.grpc.OrderList response = getStub()
+          .listOrders(com.google.protobuf.Empty.newBuilder().build());
+      for (Order o : response.getOrdersList()) {
+        allOrderIds.add(o.getId());
+      }
+    } catch (Exception e) {
+      showError("Erro ao carregar pedidos: " + e.getMessage());
+    }
+  }
+
+  private void loadOrderDetails(long id) {
+    try {
+      Order order = getStub().getOrder(GetByIdRequest.newBuilder().setId(id).build());
+      displayOrder(order);
+    } catch (Exception e) {
+      showError("Erro ao carregar detalhes: " + e.getMessage());
+    }
+  }
+
+  private void displayOrder(Order order) {
+    currentOrderId = order.getId();
+    detailOrderIdField.setText(String.valueOf(order.getId()));
+    detailCustomerIdField.setText(String.valueOf(order.getCustomerId()));
+    detailTotalField.setText(String.format("%.2f", order.getTotalPrice()));
+    detailAddressField.setText(order.getDeliveryAddress());
+    detailStatusField.setText(order.getStatus().toString());
+
+    boolean isPaid = order.getStatus() != pt.ul.fc.css.tascaeats.grpc.OrderStatus.PENDING;
+
+    orderDetailsPane.setVisible(true);
+    paymentTypePane.setVisible(!isPaid);
+    processButtonPane.setVisible(!isPaid);
+
+    if (isPaid) {
+      showSuccess("Este pedido já se encontra pago ou em processamento.");
+    } else {
+      showSuccess("Pedido carregado com sucesso!");
+    }
   }
 
   private OrderServiceGrpc.OrderServiceBlockingStub getStub() {
@@ -96,31 +169,12 @@ public class PaymentManagementController {
     }
 
     try {
-      long orderId = Long.parseLong(idStr);
-      Order order = getStub().createOrder(
-          pt.ul.fc.css.tascaeats.grpc.CreateOrderRequest.newBuilder().build()
-      );
-      
-      // Actually load the order
-      try {
-        order = getStub().createOrder(
-            pt.ul.fc.css.tascaeats.grpc.CreateOrderRequest.newBuilder().build()
-        );
-      } catch (Exception e) {
-        // Try alternative approach via gRPC if available
-      }
+      long id = Long.parseLong(idStr);
+      // Get order
+      Order order = getStub().getOrder(GetByIdRequest.newBuilder().setId(id).build());
 
-      currentOrderId = orderId;
-      detailOrderIdField.setText(String.valueOf(order.getId()));
-      detailCustomerIdField.setText(String.valueOf(order.getCustomerId()));
-      detailTotalField.setText(String.format("%.2f", order.getTotalPrice()));
-      detailAddressField.setText(order.getDeliveryAddress());
-      detailStatusField.setText(order.getStatus().toString());
-
-      orderDetailsPane.setVisible(true);
-      paymentTypePane.setVisible(true);
-      processButtonPane.setVisible(true);
-      showSuccess("Pedido carregado com sucesso!");
+      orderListView.getSelectionModel().clearSelection();
+      displayOrder(order);
     } catch (NumberFormatException e) {
       showError("ID inválido.");
     } catch (Exception e) {

@@ -65,6 +65,23 @@ public class GrpcRestaurantService extends RestaurantServiceGrpc.RestaurantServi
     }
   }
 
+  @Override
+  public void listRestaurants(
+      com.google.protobuf.Empty request,
+      StreamObserver<pt.ul.fc.css.tascaeats.grpc.RestaurantList> responseObserver) {
+    try {
+      var restaurants = restaurantService.findAll();
+      var protoList = restaurants.stream().map(this::mapToProto).toList();
+
+      responseObserver.onNext(
+          pt.ul.fc.css.tascaeats.grpc.RestaurantList.newBuilder().addAllRestaurants(protoList).build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
   private Restaurant mapToProto(pt.ul.fc.css.tascaeats.web_dto.RestaurantResponse res) {
     return Restaurant.newBuilder()
         .setId(res.id())

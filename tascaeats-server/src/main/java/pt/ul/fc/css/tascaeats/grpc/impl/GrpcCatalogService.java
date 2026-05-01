@@ -147,6 +147,38 @@ public class GrpcCatalogService extends CatalogServiceGrpc.CatalogServiceImplBas
     }
   }
 
+  @Override
+  public void listMenus(
+      com.google.protobuf.Empty request,
+      StreamObserver<pt.ul.fc.css.tascaeats.grpc.MenuList> responseObserver) {
+    try {
+      var menus = menuService.findAll();
+      var protoList = menus.stream().map(this::mapToProto).toList();
+      responseObserver.onNext(
+          pt.ul.fc.css.tascaeats.grpc.MenuList.newBuilder().addAllMenus(protoList).build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void listProducts(
+      com.google.protobuf.Empty request,
+      StreamObserver<pt.ul.fc.css.tascaeats.grpc.ProductList> responseObserver) {
+    try {
+      var products = productService.findAll();
+      var protoList = products.stream().map(this::mapToProto).toList();
+      responseObserver.onNext(
+          pt.ul.fc.css.tascaeats.grpc.ProductList.newBuilder().addAllProducts(protoList).build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
   private Menu mapToProto(pt.ul.fc.css.tascaeats.web_dto.MenuResponse res) {
     return Menu.newBuilder()
         .setId(res.id())

@@ -52,6 +52,12 @@ public class RestaurantService {
     return toResponse(restaurant);
   }
 
+  /** Lista todos os restaurantes. */
+  @Transactional(readOnly = true)
+  public List<RestaurantResponse> findAll() {
+    return restaurantRepository.findAll().stream().map(this::toResponse).toList();
+  }
+
   /**
    * Atualiza o estado do restaurante (aberto/fechado).
    *

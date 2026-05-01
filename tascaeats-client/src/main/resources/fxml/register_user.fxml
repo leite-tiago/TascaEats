@@ -5,9 +5,9 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Font?>
 
-<VBox alignment="TOP_CENTER" spacing="20.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+<VBox alignment="TOP_CENTER" spacing="15.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="pt.ul.fc.css.tascaeats.client.controller.RegisterUserController"
-      style="-fx-background-color: #121212; -fx-padding: 40;">
+      style="-fx-background-color: #121212; -fx-padding: 20;">
 
     <!-- Header -->
     <HBox spacing="10" alignment="CENTER_LEFT">

@@ -61,6 +61,12 @@ public class ProductService {
     return toResponse(product);
   }
 
+  /** Lista todos os produtos. */
+  @Transactional(readOnly = true)
+  public List<ProductResponse> findAll() {
+    return productRepository.findAll().stream().map(this::toResponse).toList();
+  }
+
   /**
    * Lista os produtos visíveis de um restaurante.
    *

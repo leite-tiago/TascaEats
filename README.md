@@ -1,6 +1,6 @@
-# TascaEats — Delivery de Comida 🍽️
+# TascaEats -Delivery de Comida 🍽️
 
-**Construção de Sistemas de Software — Fase 1 & Fase 2**
+**Construção de Sistemas de Software -Fase 1 & Fase 2**
 Faculdade de Ciências da Universidade de Lisboa · Engenharia Informática · 2025/2026
 
 ---
@@ -20,8 +20,8 @@ Faculdade de Ciências da Universidade de Lisboa · Engenharia Informática · 2
 | Vídeo                                             | Link           |
 |---------------------------------------------------|----------------|
 | Demonstração completa dos Casos de Uso da Fase 1  | [ver vídeo](https://youtu.be/qX6VBcA2L3c) |
-| Interface Web (Thymeleaf) — Fase 2                | TODO           |
-| Interface Nativa (JavaFX/gRPC) — Fase 2           | TODO           |
+| Interface Web (Thymeleaf) -Fase 2                | TODO           |
+| Interface Nativa (JavaFX/gRPC) -Fase 2           | TODO           |
 
 ---
 
@@ -33,8 +33,8 @@ Na **Fase 1**, o foco foi o desenvolvimento do backend como um sistema monolíti
 
 Na **Fase 2**, o foco é a **revisão do backend** e o **desenvolvimento de duas interfaces gráficas**:
 
-- **Interface Web (Thymeleaf)** — Renderização server-side para consultas e operações de cliente.
-- **Interface Nativa (JavaFX + gRPC)** — Aplicação desktop para inserção e gestão de dados administrativos.
+- **Interface Web (Thymeleaf)** -Renderização server-side para consultas e operações de cliente.
+- **Interface Nativa (JavaFX + gRPC)** -Aplicação desktop para inserção e gestão de dados administrativos.
 
 ### Novidades da Fase 2
 
@@ -85,7 +85,7 @@ tascaeats/
 
 ---
 
-## Casos de Uso — Distribuição por Interface
+## Casos de Uso -Distribuição por Interface
 
 ### Interface Web (Thymeleaf)
 
@@ -153,20 +153,20 @@ Todos os casos de uso da Fase 1 continuam disponíveis via API REST:
 
 ## Regras de Negócio
 
-1. **Cancelamento restritivo** — Só é possível cancelar pedidos no estado `CREATED` ou `PAID`.
-2. **Soft-delete de produtos** — Produtos com histórico de pedidos são desativados (não eliminados).
+1. **Cancelamento restritivo** -Só é possível cancelar pedidos no estado `CREATED` ou `PAID`.
+2. **Soft-delete de produtos** -Produtos com histórico de pedidos são desativados (não eliminados).
 3. **Restaurante fechado** → Não aceita pedidos.
 4. **Produto indisponível** → Não pode ser adicionado a pedidos.
-5. **Pagamento antes de preparação** — O pedido não avança para `PREPARING` sem pagamento.
-6. **Pagamento único** — Um pedido só pode ter um pagamento.
-7. **Valor correto** — O valor pago deve corresponder ao total do pedido.
-8. **E-mail único** — Não pode existir mais do que um utilizador com o mesmo e-mail.
-9. **Permissões por role** — `CUSTOMER` cria pedidos, `RESTAURANT_ADMIN` gere restaurantes, `COURIER` entrega.
+5. **Pagamento antes de preparação** -O pedido não avança para `PREPARING` sem pagamento.
+6. **Pagamento único** -Um pedido só pode ter um pagamento.
+7. **Valor correto** -O valor pago deve corresponder ao total do pedido.
+8. **E-mail único** -Não pode existir mais do que um utilizador com o mesmo e-mail.
+9. **Permissões por role** -`CUSTOMER` cria pedidos, `RESTAURANT_ADMIN` gere restaurantes, `COURIER` entrega.
 10. **Utilizadores inativos** → Não fazem login nem criam pedidos.
-11. **Atribuição automática de entregador** — O sistema seleciona um entregador disponível.
-12. **Menus partilhados** — Alterações num menu refletem-se em todos os restaurantes que o partilham.
-13. **Múltiplas moradas** — O cliente pode ter várias moradas e escolher uma para cada pedido.
-14. **Pedidos multi-restaurante** — Um pedido pode conter produtos de diferentes restaurantes.
+11. **Atribuição automática de entregador** -O sistema seleciona um entregador disponível.
+12. **Menus partilhados** -Alterações num menu refletem-se em todos os restaurantes que o partilham.
+13. **Múltiplas moradas** -O cliente pode ter várias moradas e escolher uma para cada pedido.
+14. **Pedidos multi-restaurante** -Um pedido pode conter produtos de diferentes restaurantes.
 
 ---
 
@@ -176,13 +176,13 @@ Testes de integração (`@SpringBootTest`) com base H2 em memória:
 
 | Classe de Teste            | Serviço Testado      | Casos de Uso Cobertos                                    |
 |----------------------------|----------------------|----------------------------------------------------------|
-| `AuthServiceTest`          | `AuthService`        | A — Login mock                                           |
-| `UserServiceTest`          | `UserService`        | B, C, D — Registo e gestão de utilizadores               |
-| `RestaurantServiceTest`    | `RestaurantService`  | E, F — Busca e gestão de restaurantes                    |
-| `ProductServiceTest`       | `ProductService`     | H, I — Gestão de cardápio e busca de produtos            |
-| `OrderServiceTest`         | `OrderService`       | J, L, N — Criação, atualização e cancelamento de pedidos |
-| `PaymentServiceTest`       | `PaymentService`     | K — Processamento de pagamentos                          |
-| `DeliveryServiceTest`      | `DeliveryService`    | M — Atribuição de entregador                             |
+| `AuthServiceTest`          | `AuthService`        | A -Login mock                                           |
+| `UserServiceTest`          | `UserService`        | B, C, D -Registo e gestão de utilizadores               |
+| `RestaurantServiceTest`    | `RestaurantService`  | E, F -Busca e gestão de restaurantes                    |
+| `ProductServiceTest`       | `ProductService`     | H, I -Gestão de cardápio e busca de produtos            |
+| `OrderServiceTest`         | `OrderService`       | J, L, N -Criação, atualização e cancelamento de pedidos |
+| `PaymentServiceTest`       | `PaymentService`     | K -Processamento de pagamentos                          |
+| `DeliveryServiceTest`      | `DeliveryService`    | M -Atribuição de entregador                             |
 
 Para correr os testes:
 
@@ -210,8 +210,8 @@ mvn test -pl tascaeats-server
 ### Diagrama de Classes
 
 O diagrama de classes do domínio está disponível na pasta [`docs/`](docs/):
-- [`diagrama_classes.png`](docs/diagrama_classes.png) — Diagrama visual
-- [`diagrama_classes.mmd`](docs/diagrama_classes.mmd) — Fonte Mermaid
+- [`diagrama_classes.png`](docs/diagrama_classes.png) -Diagrama visual
+- [`diagrama_classes.mmd`](docs/diagrama_classes.mmd) -Fonte Mermaid
 
 ---
 
@@ -264,14 +264,14 @@ Isto abre a aplicação JavaFX com o **Painel de Gestão**, onde é possível:
 
 | Ecrã                              | Funcionalidade                                  |
 |-----------------------------------|--------------------------------------------------|
-| C — Registar Admins / Entregadores | Criar utilizadores com role Admin ou Courier     |
-| D — Gerir Utilizadores            | Procurar, atualizar e desativar utilizadores      |
-| F — Gerir Restaurantes            | Criar restaurantes e alterar estado (abrir/fechar)|
-| G — Gerir Menus                   | Criar menus, adicionar produtos, associar a restaurantes |
-| H — Gerir Produtos                | Criar e gerir produtos por restaurante           |
-| K — Pagamentos                    | Registar pagamento de pedidos                    |
-| L — Estado do Pedido              | Atualizar estado (PREPARING → READY → ...)       |
-| M — Atribuir Entregador           | Associar entregador a um pedido                  |
+| C -Registar Admins / Entregadores | Criar utilizadores com role Admin ou Courier     |
+| D -Gerir Utilizadores            | Procurar, atualizar e desativar utilizadores      |
+| F -Gerir Restaurantes            | Criar restaurantes e alterar estado (abrir/fechar)|
+| G -Gerir Menus                   | Criar menus, adicionar produtos, associar a restaurantes |
+| H -Gerir Produtos                | Criar e gerir produtos por restaurante           |
+| K -Pagamentos                    | Registar pagamento de pedidos                    |
+| L -Estado do Pedido              | Atualizar estado (PREPARING → READY → ...)       |
+| M -Atribuir Entregador           | Associar entregador a um pedido                  |
 
 ### 5. Aceder à Base de Dados
 

@@ -7,6 +7,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
@@ -21,6 +22,7 @@ import pt.ul.fc.css.tascaeats.grpc.UpdateOrderStatusRequest;
 public class OrderStatusController {
 
   @FXML private TextField orderIdField;
+  @FXML private ListView<Long> orderListView;
   @FXML private VBox orderDetailsPane;
   @FXML private TextField detailOrderIdField;
   @FXML private TextField detailCustomerIdField;
@@ -35,16 +37,89 @@ public class OrderStatusController {
   @FXML private HBox updateButtonPane;
   @FXML private Label statusLabel;
 
-
   private long currentOrderId;
   private OrderStatus currentStatus;
+  private javafx.collections.ObservableList<Long> allOrderIds;
 
   @FXML
   public void initialize() {
+    allOrderIds = javafx.collections.FXCollections.observableArrayList();
+    orderListView.setItems(allOrderIds);
+
     // Setup status options
     newStatusCombo.setItems(FXCollections.observableArrayList(
-        "PENDING", "PREPARING", "READY", "IN_DELIVERY", "DELIVERED", "CANCELLED"
-    ));
+        "PENDING", "PAID", "PREPARING", "READY", "IN_DELIVERY", "DELIVERED", "CANCELLED"));
+
+    // Cell factory
+    orderListView.setCellFactory(param -> new javafx.scene.control.ListCell<Long>() {
+      @Override
+      protected void updateItem(Long orderId, boolean empty) {
+        super.updateItem(orderId, empty);
+        if (empty || orderId == null) {
+          setText(null);
+        } else {
+          try {
+            Order o = getStub().getOrder(GetByIdRequest.newBuilder().setId(orderId).build());
+            setText("Pedido #" + orderId + " " + o.getStatus());
+            setStyle("-fx-text-fill: white;");
+          } catch (Exception e) {
+            setText("Pedido #" + orderId);
+          }
+        }
+      }
+    });
+
+    // Listener
+    orderListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+      if (newVal != null) {
+        loadOrderDetails(newVal);
+      }
+    });
+
+    loadAllOrders();
+  }
+
+  private void loadAllOrders() {
+    try {
+      allOrderIds.clear();
+      pt.ul.fc.css.tascaeats.grpc.OrderList response = getStub()
+          .listOrders(com.google.protobuf.Empty.newBuilder().build());
+      for (Order o : response.getOrdersList()) {
+        allOrderIds.add(o.getId());
+      }
+    } catch (Exception e) {
+      showError("Erro ao carregar pedidos: " + e.getMessage());
+    }
+  }
+
+  private void loadOrderDetails(long id) {
+    try {
+      Order order = getStub().getOrder(GetByIdRequest.newBuilder().setId(id).build());
+      displayOrder(order);
+    } catch (Exception e) {
+      showError("Erro ao carregar detalhes: " + e.getMessage());
+    }
+  }
+
+  private void displayOrder(Order order) {
+    currentOrderId = order.getId();
+    currentStatus = order.getStatus();
+
+    detailOrderIdField.setText(String.valueOf(order.getId()));
+    detailCustomerIdField.setText("Cliente ID: " + order.getCustomerId());
+    detailTotalField.setText(String.format("%.2f", order.getTotalPrice()) + " €");
+    detailAddressField.setText(order.getDeliveryAddress());
+
+    detailItemsArea.setText("DETALHES DO PEDIDO #" + order.getId() + "\n" +
+        "--------------------------\n" +
+        "Total: " + String.format("%.2f", order.getTotalPrice()) + "€\n" +
+        "Estado: " + order.getStatus());
+
+    currentStatusField.setText(order.getStatus().toString());
+
+    orderDetailsPane.setVisible(true);
+    statusUpdatePane.setVisible(true);
+    updateButtonPane.setVisible(true);
   }
 
   private OrderServiceGrpc.OrderServiceBlockingStub getStub() {
@@ -61,39 +136,12 @@ public class OrderStatusController {
 
     try {
       long orderId = Long.parseLong(idStr);
-      
-      // Try to get order (mock approach if needed)
-      Order order = null;
-      try {
-        order = getStub().createOrder(
-            pt.ul.fc.css.tascaeats.grpc.CreateOrderRequest.newBuilder().build()
-        );
-      } catch (Exception e) {
-        // Fallback
-      }
 
-      if (order == null) {
-        showError("Pedido não encontrado.");
-        return;
-      }
+      // Get order
+      Order order = getStub().getOrder(GetByIdRequest.newBuilder().setId(orderId).build());
 
-      currentOrderId = orderId;
-      currentStatus = order.getStatus();
-      
-      detailOrderIdField.setText(String.valueOf(order.getId()));
-      detailCustomerIdField.setText(String.valueOf(order.getCustomerId()));
-      detailTotalField.setText(String.format("%.2f", order.getTotalPrice()));
-      detailAddressField.setText(order.getDeliveryAddress());
-      
-      // Mock items display
-      detailItemsArea.setText("Items do pedido (ID: " + orderId + ")\n" +
-                              "Total: €" + String.format("%.2f", order.getTotalPrice()));
-
-      currentStatusField.setText(order.getStatus().toString());
-      
-      orderDetailsPane.setVisible(true);
-      statusUpdatePane.setVisible(true);
-      updateButtonPane.setVisible(true);
+      orderListView.getSelectionModel().clearSelection();
+      displayOrder(order);
       showSuccess("Pedido carregado com sucesso!");
     } catch (NumberFormatException e) {
       showError("ID inválido.");
