@@ -1,7 +1,6 @@
 package pt.ul.fc.css.tascaeats.client.controller;
 
-import io.grpc.ManagedChannel;
-import io.grpc.ManagedChannelBuilder;
+import pt.ul.fc.css.tascaeats.client.GrpcClient;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -47,9 +46,7 @@ public class ProductManagementController {
 
   @FXML
   public void initialize() {
-    ManagedChannel channel =
-        ManagedChannelBuilder.forAddress("localhost", 9090).usePlaintext().build();
-    catalogStub = CatalogServiceGrpc.newBlockingStub(channel);
+    catalogStub = GrpcClient.getInstance().getCatalogServiceStub();
   }
 
   // ---------- Tab switching ----------

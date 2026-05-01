@@ -1,7 +1,6 @@
 package pt.ul.fc.css.tascaeats.client.controller;
 
-import io.grpc.ManagedChannel;
-import io.grpc.ManagedChannelBuilder;
+import pt.ul.fc.css.tascaeats.client.GrpcClient;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
@@ -28,10 +27,7 @@ public class RegisterUserController {
         FXCollections.observableArrayList("Administrador Restaurante", "Entregador"));
     roleCombo.getSelectionModel().selectFirst();
 
-    // Conecta ao servidor gRPC na porta 9090 (padrão do starter)
-    ManagedChannel channel =
-        ManagedChannelBuilder.forAddress("localhost", 9090).usePlaintext().build();
-    userServiceStub = UserServiceGrpc.newBlockingStub(channel);
+    userServiceStub = GrpcClient.getInstance().getUserServiceStub();
   }
 
   @FXML

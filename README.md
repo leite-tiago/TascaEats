@@ -253,8 +253,10 @@ Abrir no browser:
 ### 4. Executar o Cliente JavaFX (Interface Nativa)
 
 > **Nota:** O servidor Docker deve estar a correr antes de lançar o cliente.
+> **Importante:** Antes de executar o cliente pela primeira vez (ou após modificar o código da API/Protobuf), certifique-se de que o projeto principal está compilado na sua cache local do Maven executando `mvn clean install -DskipTests` na raiz do projeto.
 
 ```bash
+mvn clean install -DskipTests
 mvn javafx:run -pl tascaeats-client
 ```
 
