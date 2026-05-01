@@ -3,12 +3,15 @@ package pt.ul.fc.css.tascaeats.client.controller;
 import pt.ul.fc.css.tascaeats.client.GrpcClient;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import pt.ul.fc.css.tascaeats.grpc.RegisterUserRequest;
+import pt.ul.fc.css.tascaeats.grpc.User;
 import pt.ul.fc.css.tascaeats.grpc.UserRole;
 import pt.ul.fc.css.tascaeats.grpc.UserServiceGrpc;
+import pt.ul.fc.css.tascaeats.grpc.UpdateUserRequest;
+import pt.ul.fc.css.tascaeats.client.Session;
 
 public class RegisterUserController {
 
@@ -18,6 +21,10 @@ public class RegisterUserController {
   @FXML private TextField cityField;
   @FXML private ComboBox<String> roleCombo;
   @FXML private Label statusLabel;
+  @FXML private Button actionButton;
+  @FXML private Label titleLabel;
+
+  public static boolean isEditMode = false;
 
 
 
@@ -26,6 +33,24 @@ public class RegisterUserController {
     roleCombo.setItems(
         FXCollections.observableArrayList("Administrador Restaurante", "Entregador"));
     roleCombo.getSelectionModel().selectFirst();
+
+    if (isEditMode) {
+      User user = Session.getInstance().getLoggedUser();
+      if (user != null) {
+        titleLabel.setText("O Meu Perfil");
+        nameField.setText(user.getName());
+        emailField.setText(user.getEmail());
+        addressField.setText(user.getAddress());
+        cityField.setText(user.getCity());
+        roleCombo.setValue(user.getRole() == UserRole.RESTAURANT_ADMIN ? "Administrador Restaurante" : "Entregador");
+        roleCombo.setDisable(true); // Não permite mudar o próprio papel por segurança neste ecrã
+        actionButton.setText("Atualizar Perfil");
+      }
+    } else {
+        titleLabel.setText("Registo de Utilizador");
+        actionButton.setText("Registar");
+        roleCombo.setDisable(false);
+    }
   }
 
   private UserServiceGrpc.UserServiceBlockingStub getStub() {
@@ -51,26 +76,42 @@ public class RegisterUserController {
               ? UserRole.RESTAURANT_ADMIN
               : UserRole.COURIER;
 
-      RegisterUserRequest request =
-          RegisterUserRequest.newBuilder()
-              .setName(name)
-              .setEmail(email)
-              .setAddress(address)
-              .setCity(city)
-              .setRole(role)
-              .build();
+      if (isEditMode) {
+          UpdateUserRequest request = UpdateUserRequest.newBuilder()
+                  .setId(Session.getInstance().getLoggedUser().getId())
+                  .setName(name)
+                  .setEmail(email)
+                  .setAddress(address)
+                  .setCity(city)
+                  .setRole(role)
+                  .build();
+          
+          User updatedUser = getStub().updateUser(request);
+          Session.getInstance().setLoggedUser(updatedUser);
+          statusLabel.setText("Perfil atualizado com sucesso!");
+          statusLabel.setStyle("-fx-text-fill: #4CAF50;");
+      } else {
+          pt.ul.fc.css.tascaeats.grpc.RegisterUserRequest request =
+              pt.ul.fc.css.tascaeats.grpc.RegisterUserRequest.newBuilder()
+                  .setName(name)
+                  .setEmail(email)
+                  .setAddress(address)
+                  .setCity(city)
+                  .setRole(role)
+                  .build();
 
-      var response = getStub().registerAdminOrCourier(request);
-      statusLabel.setText("Sucesso! " + role + " criado com ID: " + response.getId());
-      statusLabel.setStyle("-fx-text-fill: #4CAF50;");
+          var response = getStub().registerAdminOrCourier(request);
+          statusLabel.setText("Sucesso! " + role + " criado com ID: " + response.getId());
+          statusLabel.setStyle("-fx-text-fill: #4CAF50;");
 
-      // Limpa campos
-      nameField.clear();
-      emailField.clear();
-      addressField.clear();
-      cityField.clear();
+          // Limpa campos
+          nameField.clear();
+          emailField.clear();
+          addressField.clear();
+          cityField.clear();
+      }
     } catch (Exception e) {
-      statusLabel.setText("Erro na comunicação gRPC: " + e.getMessage());
+      statusLabel.setText("Erro: " + e.getMessage());
       statusLabel.setStyle("-fx-text-fill: #F44336;");
     }
   }

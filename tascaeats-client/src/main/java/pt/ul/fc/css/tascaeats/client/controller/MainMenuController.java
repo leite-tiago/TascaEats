@@ -12,6 +12,7 @@ public class MainMenuController {
 
   @FXML
   private void goToRegisterUser() {
+    RegisterUserController.isEditMode = false;
     navigateTo("/fxml/register_user.fxml");
   }
 
@@ -53,6 +54,12 @@ public class MainMenuController {
   @FXML
   private void goToAdvancedSearch() {
     navigateTo("/fxml/advanced_search.fxml");
+  }
+
+  @FXML
+  private void goToProfile() {
+    RegisterUserController.isEditMode = true;
+    navigateTo("/fxml/register_user.fxml");
   }
 
   @FXML

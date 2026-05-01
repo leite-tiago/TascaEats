@@ -14,7 +14,7 @@
         <Button text="← Voltar" onAction="#handleBack"
                 style="-fx-background-color: transparent; -fx-text-fill: #a0a0a0; -fx-cursor: hand;"/>
         <Region HBox.hgrow="ALWAYS" />
-        <Label text="Registo de Administradores e Entregadores" textFill="#ff5722">
+        <Label fx:id="titleLabel" text="Registo de Administradores e Entregadores" textFill="#ff5722">
             <font><Font name="System Bold" size="24.0" /></font>
         </Label>
         <Region HBox.hgrow="ALWAYS" />
@@ -47,7 +47,7 @@
                   style="-fx-background-color: #1e1e1e; -fx-text-fill: white;"/>
     </GridPane>
 
-    <Button text="Registar Utilizador" onAction="#handleRegister" prefWidth="200"
+    <Button fx:id="actionButton" text="Registar Utilizador" onAction="#handleRegister" prefWidth="200"
             style="-fx-background-color: #ff5722; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10; -fx-cursor: hand;"/>
 
 
