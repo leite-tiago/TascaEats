@@ -48,12 +48,12 @@ public class PaymentManagementController {
   @FXML private HBox processButtonPane;
   @FXML private Label statusLabel;
 
-  private OrderServiceGrpc.OrderServiceBlockingStub orderServiceStub;
+
   private long currentOrderId;
 
   @FXML
   public void initialize() {
-    orderServiceStub = GrpcClient.getInstance().getOrderServiceStub();
+
     
     // Setup card flags
     cardFlagCombo.setItems(FXCollections.observableArrayList(
@@ -83,6 +83,10 @@ public class PaymentManagementController {
     radioCash.setSelected(true);
   }
 
+  private OrderServiceGrpc.OrderServiceBlockingStub getStub() {
+    return GrpcClient.getInstance().getOrderServiceStub();
+  }
+
   @FXML
   private void handleLoadOrder() {
     String idStr = orderIdField.getText().trim();
@@ -93,13 +97,13 @@ public class PaymentManagementController {
 
     try {
       long orderId = Long.parseLong(idStr);
-      Order order = orderServiceStub.createOrder(
+      Order order = getStub().createOrder(
           pt.ul.fc.css.tascaeats.grpc.CreateOrderRequest.newBuilder().build()
       );
       
       // Actually load the order
       try {
-        order = orderServiceStub.createOrder(
+        order = getStub().createOrder(
             pt.ul.fc.css.tascaeats.grpc.CreateOrderRequest.newBuilder().build()
         );
       } catch (Exception e) {
@@ -169,7 +173,7 @@ public class PaymentManagementController {
           .setPaymentData("{}") // Placeholder
           .build();
 
-      orderServiceStub.payOrder(paymentReq);
+      getStub().payOrder(paymentReq);
       
       showSuccess("Pagamento processado com sucesso! (Tipo: " + paymentType + ")");
       

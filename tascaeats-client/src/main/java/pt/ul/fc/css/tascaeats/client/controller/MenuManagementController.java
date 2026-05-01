@@ -49,12 +49,15 @@ public class MenuManagementController {
 
   @FXML private Label statusLabel;
 
-  private CatalogServiceGrpc.CatalogServiceBlockingStub catalogStub;
+
   private long currentMenuId;
 
   @FXML
   public void initialize() {
-    catalogStub = GrpcClient.getInstance().getCatalogServiceStub();
+  }
+
+  private CatalogServiceGrpc.CatalogServiceBlockingStub getStub() {
+    return GrpcClient.getInstance().getCatalogServiceStub();
   }
 
   // ---------- Tab switching ----------
@@ -114,7 +117,7 @@ public class MenuManagementController {
       CreateMenuRequest.Builder builder = CreateMenuRequest.newBuilder().setName(name);
       productIds.forEach(builder::addProductIds);
 
-      Menu response = catalogStub.createMenu(builder.build());
+      Menu response = getStub().createMenu(builder.build());
       showSuccess(
           "Menu criado com ID: "
               + response.getId()
@@ -140,7 +143,7 @@ public class MenuManagementController {
 
     try {
       long id = Long.parseLong(idStr);
-      Menu menu = catalogStub.getMenu(GetByIdRequest.newBuilder().setId(id).build());
+      Menu menu = getStub().getMenu(GetByIdRequest.newBuilder().setId(id).build());
 
       currentMenuId = menu.getId();
       menuNameLabel.setText("Menu: " + menu.getName() + " (ID: " + menu.getId() + ")");
@@ -180,7 +183,7 @@ public class MenuManagementController {
       MenuProductRequest request =
           MenuProductRequest.newBuilder().setMenuId(currentMenuId).setProductId(productId).build();
 
-      Menu updated = catalogStub.addProductToMenu(request);
+      Menu updated = getStub().addProductToMenu(request);
       showSuccess(
           "Produto adicionado! O menu tem agora " + updated.getProductsCount() + " produto(s).");
 
@@ -217,7 +220,7 @@ public class MenuManagementController {
       AssociateMenuRequest request =
           AssociateMenuRequest.newBuilder().setRestaurantId(restaurantId).setMenuId(menuId).build();
 
-      catalogStub.associateMenuToRestaurant(request);
+      getStub().associateMenuToRestaurant(request);
       showSuccess("Menu #" + menuId + " associado ao restaurante #" + restaurantId + "!");
       assocRestaurantIdField.clear();
       assocMenuIdField.clear();

@@ -28,13 +28,16 @@ public class UserManagementController {
   @FXML private CheckBox activeCheck;
   @FXML private Label statusLabel;
 
-  private UserServiceGrpc.UserServiceBlockingStub userServiceStub;
+
   private long currentUserId;
   private pt.ul.fc.css.tascaeats.grpc.UserRole currentUserRole;
 
   @FXML
   public void initialize() {
-    userServiceStub = GrpcClient.getInstance().getUserServiceStub();
+  }
+
+  private UserServiceGrpc.UserServiceBlockingStub getStub() {
+    return GrpcClient.getInstance().getUserServiceStub();
   }
 
   @FXML
@@ -44,7 +47,7 @@ public class UserManagementController {
 
     try {
       long id = Long.parseLong(idStr);
-      User user = userServiceStub.getUser(GetByIdRequest.newBuilder().setId(id).build());
+      User user = getStub().getUser(GetByIdRequest.newBuilder().setId(id).build());
 
       currentUserId = user.getId();
       currentUserRole = user.getRole();
@@ -84,7 +87,7 @@ public class UserManagementController {
               .setRole(currentUserRole)
               .build();
 
-      userServiceStub.updateUser(request);
+      getStub().updateUser(request);
       statusLabel.setText("Utilizador atualizado com sucesso!");
       statusLabel.setStyle("-fx-text-fill: #4CAF50;");
     } catch (Exception e) {
@@ -96,7 +99,7 @@ public class UserManagementController {
   @FXML
   private void handleDeactivate() {
     try {
-      userServiceStub.deactivateUser(GetByIdRequest.newBuilder().setId(currentUserId).build());
+      getStub().deactivateUser(GetByIdRequest.newBuilder().setId(currentUserId).build());
       statusLabel.setText("Utilizador desativado com sucesso!");
       statusLabel.setStyle("-fx-text-fill: #ff5722;");
       activeCheck.setSelected(false);

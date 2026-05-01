@@ -28,15 +28,11 @@ public class GrpcClient {
         .usePlaintext()
         .build();
 
-    // Cria os stubs reutilizáveis com timeout de 5 segundos para evitar bloqueios infinitos na UI
-    this.userServiceStub = UserServiceGrpc.newBlockingStub(channel)
-        .withDeadlineAfter(5, TimeUnit.SECONDS);
-    this.restaurantServiceStub = RestaurantServiceGrpc.newBlockingStub(channel)
-        .withDeadlineAfter(5, TimeUnit.SECONDS);
-    this.catalogServiceStub = CatalogServiceGrpc.newBlockingStub(channel)
-        .withDeadlineAfter(5, TimeUnit.SECONDS);
-    this.orderServiceStub = OrderServiceGrpc.newBlockingStub(channel)
-      .withDeadlineAfter(5, TimeUnit.SECONDS);
+    // Cria os stubs base
+    this.userServiceStub = UserServiceGrpc.newBlockingStub(channel);
+    this.restaurantServiceStub = RestaurantServiceGrpc.newBlockingStub(channel);
+    this.catalogServiceStub = CatalogServiceGrpc.newBlockingStub(channel);
+    this.orderServiceStub = OrderServiceGrpc.newBlockingStub(channel);
   }
 
   public static synchronized GrpcClient getInstance() {

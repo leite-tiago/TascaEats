@@ -19,15 +19,17 @@ public class RegisterUserController {
   @FXML private ComboBox<String> roleCombo;
   @FXML private Label statusLabel;
 
-  private UserServiceGrpc.UserServiceBlockingStub userServiceStub;
+
 
   @FXML
   public void initialize() {
     roleCombo.setItems(
         FXCollections.observableArrayList("Administrador Restaurante", "Entregador"));
     roleCombo.getSelectionModel().selectFirst();
+  }
 
-    userServiceStub = GrpcClient.getInstance().getUserServiceStub();
+  private UserServiceGrpc.UserServiceBlockingStub getStub() {
+    return GrpcClient.getInstance().getUserServiceStub();
   }
 
   @FXML
@@ -58,7 +60,7 @@ public class RegisterUserController {
               .setRole(role)
               .build();
 
-      var response = userServiceStub.registerAdminOrCourier(request);
+      var response = getStub().registerAdminOrCourier(request);
       statusLabel.setText("Sucesso! " + role + " criado com ID: " + response.getId());
       statusLabel.setStyle("-fx-text-fill: #4CAF50;");
 

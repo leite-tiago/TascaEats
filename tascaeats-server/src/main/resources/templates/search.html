@@ -200,7 +200,7 @@
     const session = getSession();
     if (!session) { window.location.href = '/login'; }
 
-    let activeRestaurantId = null;
+
  
     /* ── Init ─────────────────────────────────────── */
     (async function () {
@@ -223,6 +223,9 @@
             opt.textContent = r.name;
             select.appendChild(opt);
           });
+          
+          // Add change listener for better UX
+          select.addEventListener('change', () => searchProducts());
         }
 
         // Handle URL parameters AFTER dropdown is populated
@@ -319,7 +322,7 @@
       addParam(params, 'category', document.getElementById('pCategory').value);
       addParam(params, 'minOrders', document.getElementById('pMinOrders').value);
 
-      const rId = document.getElementById('pRestaurant').value || activeRestaurantId;
+      const rId = document.getElementById('pRestaurant').value;
       if (rId) params.append('restaurantId', rId);
 
       const avail = document.getElementById('pAvailable').value;
@@ -329,7 +332,6 @@
     }
 
     async function searchProductsByRestaurant(restaurantId) {
-      activeRestaurantId = restaurantId;
       document.getElementById('pRestaurant').value = restaurantId;
       searchProducts();
     }

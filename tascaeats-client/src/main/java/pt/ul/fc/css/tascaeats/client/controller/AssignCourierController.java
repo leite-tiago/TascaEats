@@ -41,17 +41,13 @@ public class AssignCourierController {
   @FXML private HBox assignButtonPane;
   @FXML private Label statusLabel;
 
-  private OrderServiceGrpc.OrderServiceBlockingStub orderServiceStub;
-  private UserServiceGrpc.UserServiceBlockingStub userServiceStub;
+
   private long currentOrderId;
   private long selectedCourierId;
   private ObservableList<Long> availableCouriers;
 
   @FXML
   public void initialize() {
-    orderServiceStub = GrpcClient.getInstance().getOrderServiceStub();
-    userServiceStub = GrpcClient.getInstance().getUserServiceStub();
-    
     availableCouriers = FXCollections.observableArrayList();
     courierListView.setItems(availableCouriers);
 
@@ -64,7 +60,7 @@ public class AssignCourierController {
           setText(null);
         } else {
           try {
-            User courier = userServiceStub.getUser(GetByIdRequest.newBuilder().setId(courierId).build());
+            User courier = getUserStub().getUser(GetByIdRequest.newBuilder().setId(courierId).build());
             setText("ID " + courierId + " — " + courier.getName());
             setStyle("-fx-text-fill: white;");
           } catch (Exception e) {
@@ -83,6 +79,14 @@ public class AssignCourierController {
     });
   }
 
+  private OrderServiceGrpc.OrderServiceBlockingStub getOrderStub() {
+    return GrpcClient.getInstance().getOrderServiceStub();
+  }
+
+  private UserServiceGrpc.UserServiceBlockingStub getUserStub() {
+    return GrpcClient.getInstance().getUserServiceStub();
+  }
+
   @FXML
   private void handleLoadOrder() {
     String idStr = orderIdField.getText().trim();
@@ -97,7 +101,7 @@ public class AssignCourierController {
       // Get order
       Order order = null;
       try {
-        order = orderServiceStub.createOrder(
+        order = getOrderStub().createOrder(
             pt.ul.fc.css.tascaeats.grpc.CreateOrderRequest.newBuilder().build()
         );
       } catch (Exception e) {
@@ -156,7 +160,7 @@ public class AssignCourierController {
 
   private void displayCourierDetails(Long courierId) {
     try {
-      User courier = userServiceStub.getUser(GetByIdRequest.newBuilder().setId(courierId).build());
+      User courier = getUserStub().getUser(GetByIdRequest.newBuilder().setId(courierId).build());
       
       selectedCourierId = courierId;
       courierNameField.setText(courier.getName());
@@ -181,7 +185,7 @@ public class AssignCourierController {
           .setCourierId(selectedCourierId)
           .build();
 
-      orderServiceStub.assignCourier(request);
+      getOrderStub().assignCourier(request);
       
       showSuccess("Entregador " + courierNameField.getText() + " atribuído com sucesso!");
       

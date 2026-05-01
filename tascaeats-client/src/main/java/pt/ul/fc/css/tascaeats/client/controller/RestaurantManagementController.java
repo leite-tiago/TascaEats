@@ -45,12 +45,15 @@ public class RestaurantManagementController {
 
   @FXML private Label statusLabel;
 
-  private RestaurantServiceGrpc.RestaurantServiceBlockingStub restaurantStub;
+
   private long currentRestaurantId;
 
   @FXML
   public void initialize() {
-    restaurantStub = GrpcClient.getInstance().getRestaurantServiceStub();
+  }
+
+  private RestaurantServiceGrpc.RestaurantServiceBlockingStub getStub() {
+    return GrpcClient.getInstance().getRestaurantServiceStub();
   }
 
   // ---------- Tab switching ----------
@@ -109,7 +112,7 @@ public class RestaurantManagementController {
               .setAdminId(adminId)
               .build();
 
-      Restaurant response = restaurantStub.createRestaurant(request);
+      Restaurant response = getStub().createRestaurant(request);
       showSuccess("Restaurante criado com ID: " + response.getId());
 
       createNameField.clear();
@@ -134,7 +137,7 @@ public class RestaurantManagementController {
     try {
       long id = Long.parseLong(idStr);
       Restaurant restaurant =
-          restaurantStub.getRestaurant(GetByIdRequest.newBuilder().setId(id).build());
+          getStub().getRestaurant(GetByIdRequest.newBuilder().setId(id).build());
 
       currentRestaurantId = restaurant.getId();
       detailIdField.setText(String.valueOf(restaurant.getId()));
@@ -173,7 +176,7 @@ public class RestaurantManagementController {
     try {
       UpdateStatusRequest request =
           UpdateStatusRequest.newBuilder().setId(currentRestaurantId).setOpen(open).build();
-      Restaurant updated = restaurantStub.updateRestaurantStatus(request);
+      Restaurant updated = getStub().updateRestaurantStatus(request);
       updateStatusDisplay(updated.getIsOpen());
       showSuccess("Estado atualizado para: " + (open ? "ABERTO" : "FECHADO"));
     } catch (Exception e) {

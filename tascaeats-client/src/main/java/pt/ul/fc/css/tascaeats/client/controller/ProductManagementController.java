@@ -41,12 +41,15 @@ public class ProductManagementController {
 
   @FXML private Label statusLabel;
 
-  private CatalogServiceGrpc.CatalogServiceBlockingStub catalogStub;
+
   private long currentProductId;
 
   @FXML
   public void initialize() {
-    catalogStub = GrpcClient.getInstance().getCatalogServiceStub();
+  }
+
+  private CatalogServiceGrpc.CatalogServiceBlockingStub getStub() {
+    return GrpcClient.getInstance().getCatalogServiceStub();
   }
 
   // ---------- Tab switching ----------
@@ -101,7 +104,7 @@ public class ProductManagementController {
               .setRestaurantId(restaurantId)
               .build();
 
-      Product response = catalogStub.createProduct(request);
+      Product response = getStub().createProduct(request);
       showSuccess("Produto criado com ID: " + response.getId());
 
       createNameField.clear();
@@ -124,7 +127,7 @@ public class ProductManagementController {
 
     try {
       long id = Long.parseLong(idStr);
-      Product product = catalogStub.getProduct(GetByIdRequest.newBuilder().setId(id).build());
+      Product product = getStub().getProduct(GetByIdRequest.newBuilder().setId(id).build());
 
       currentProductId = product.getId();
       detailNameField.setText(product.getName());
@@ -166,7 +169,7 @@ public class ProductManagementController {
               .setAvailable(detailAvailableCheck.isSelected())
               .build();
 
-      catalogStub.updateProduct(request);
+      getStub().updateProduct(request);
       showSuccess("Produto atualizado com sucesso!");
     } catch (NumberFormatException e) {
       showError("Preço inválido.");
@@ -180,7 +183,7 @@ public class ProductManagementController {
   @FXML
   private void handleDelete() {
     try {
-      catalogStub.deleteProduct(GetByIdRequest.newBuilder().setId(currentProductId).build());
+      getStub().deleteProduct(GetByIdRequest.newBuilder().setId(currentProductId).build());
       showSuccess("Produto removido (soft-delete).");
       detailsPane.setVisible(false);
       searchIdField.clear();

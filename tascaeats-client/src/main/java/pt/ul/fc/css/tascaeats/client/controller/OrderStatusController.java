@@ -35,18 +35,20 @@ public class OrderStatusController {
   @FXML private HBox updateButtonPane;
   @FXML private Label statusLabel;
 
-  private OrderServiceGrpc.OrderServiceBlockingStub orderServiceStub;
+
   private long currentOrderId;
   private OrderStatus currentStatus;
 
   @FXML
   public void initialize() {
-    orderServiceStub = GrpcClient.getInstance().getOrderServiceStub();
-    
     // Setup status options
     newStatusCombo.setItems(FXCollections.observableArrayList(
         "PENDING", "PREPARING", "READY", "IN_DELIVERY", "DELIVERED", "CANCELLED"
     ));
+  }
+
+  private OrderServiceGrpc.OrderServiceBlockingStub getStub() {
+    return GrpcClient.getInstance().getOrderServiceStub();
   }
 
   @FXML
@@ -63,7 +65,7 @@ public class OrderStatusController {
       // Try to get order (mock approach if needed)
       Order order = null;
       try {
-        order = orderServiceStub.createOrder(
+        order = getStub().createOrder(
             pt.ul.fc.css.tascaeats.grpc.CreateOrderRequest.newBuilder().build()
         );
       } catch (Exception e) {
@@ -119,7 +121,7 @@ public class OrderStatusController {
           .setStatus(newStatus)
           .build();
 
-      Order updated = orderServiceStub.updateOrderStatus(request);
+      Order updated = getStub().updateOrderStatus(request);
       
       currentStatusField.setText(updated.getStatus().toString());
       showSuccess("Estado do pedido atualizado para: " + newStatus);
@@ -131,7 +133,7 @@ public class OrderStatusController {
   @FXML
   private void handleCancelOrder() {
     try {
-      orderServiceStub.cancelOrder(GetByIdRequest.newBuilder().setId(currentOrderId).build());
+      getStub().cancelOrder(GetByIdRequest.newBuilder().setId(currentOrderId).build());
       
       currentStatusField.setText("CANCELLED");
       showSuccess("Pedido cancelado com sucesso!");

@@ -9,17 +9,16 @@
       fx:controller="pt.ul.fc.css.tascaeats.client.controller.RegisterUserController"
       style="-fx-background-color: #121212; -fx-padding: 40;">
 
-    <Label text="TascaEats" textFill="#ff5722">
-        <font>
-            <Font name="System Bold" size="32.0" />
-        </font>
-    </Label>
-
-    <Label text="Registo de Administradores e Entregadores" textFill="#a0a0a0">
-        <font>
-            <Font size="16.0" />
-        </font>
-    </Label>
+    <!-- Header -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button text="← Voltar" onAction="#handleBack"
+                style="-fx-background-color: transparent; -fx-text-fill: #a0a0a0; -fx-cursor: hand;"/>
+        <Region HBox.hgrow="ALWAYS" />
+        <Label text="Registo de Administradores e Entregadores" textFill="#ff5722">
+            <font><Font name="System Bold" size="24.0" /></font>
+        </Label>
+        <Region HBox.hgrow="ALWAYS" />
+    </HBox>
 
     <GridPane vgap="15" hgap="10" alignment="CENTER">
         <columnConstraints>
@@ -51,8 +50,7 @@
     <Button text="Registar Utilizador" onAction="#handleRegister" prefWidth="200"
             style="-fx-background-color: #ff5722; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10; -fx-cursor: hand;"/>
 
-    <Button text="← Voltar ao Menu" onAction="#handleBack"
-            style="-fx-background-color: transparent; -fx-text-fill: #a0a0a0; -fx-border-color: #a0a0a0; -fx-border-radius: 4; -fx-cursor: hand;"/>
+
 
     <Label fx:id="statusLabel" text="" textFill="WHITE" />
 
