@@ -6,6 +6,7 @@ import java.util.concurrent.TimeUnit;
 import pt.ul.fc.css.tascaeats.grpc.CatalogServiceGrpc;
 import pt.ul.fc.css.tascaeats.grpc.RestaurantServiceGrpc;
 import pt.ul.fc.css.tascaeats.grpc.UserServiceGrpc;
+import pt.ul.fc.css.tascaeats.grpc.OrderServiceGrpc;
 
 /**
  * Gestor central de ligações gRPC para o cliente JavaFX.
@@ -19,6 +20,7 @@ public class GrpcClient {
   private final UserServiceGrpc.UserServiceBlockingStub userServiceStub;
   private final RestaurantServiceGrpc.RestaurantServiceBlockingStub restaurantServiceStub;
   private final CatalogServiceGrpc.CatalogServiceBlockingStub catalogServiceStub;
+  private final OrderServiceGrpc.OrderServiceBlockingStub orderServiceStub;
 
   private GrpcClient() {
     // Cria um canal único para toda a aplicação
@@ -33,6 +35,8 @@ public class GrpcClient {
         .withDeadlineAfter(5, TimeUnit.SECONDS);
     this.catalogServiceStub = CatalogServiceGrpc.newBlockingStub(channel)
         .withDeadlineAfter(5, TimeUnit.SECONDS);
+    this.orderServiceStub = OrderServiceGrpc.newBlockingStub(channel)
+      .withDeadlineAfter(5, TimeUnit.SECONDS);
   }
 
   public static synchronized GrpcClient getInstance() {
@@ -52,6 +56,10 @@ public class GrpcClient {
 
   public CatalogServiceGrpc.CatalogServiceBlockingStub getCatalogServiceStub() {
     return catalogServiceStub;
+  }
+
+  public OrderServiceGrpc.OrderServiceBlockingStub getOrderServiceStub() {
+    return orderServiceStub;
   }
 
   public void shutdown() {
