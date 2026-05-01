@@ -214,11 +214,33 @@ public class GrpcCatalogService extends CatalogServiceGrpc.CatalogServiceImplBas
       }
 
       var products =
-          productService.search(name, minPrice, maxPrice, category, available, minOrders, from, to);
+          productService.search(
+              name, minPrice, maxPrice, category, available, minOrders, from, to, null);
       var protoList = products.stream().map(this::mapToProto).toList();
 
       responseObserver.onNext(
           pt.ul.fc.css.tascaeats.grpc.ProductList.newBuilder().addAllProducts(protoList).build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void searchMenus(
+      pt.ul.fc.css.tascaeats.grpc.SearchMenusRequest request,
+      io.grpc.stub.StreamObserver<pt.ul.fc.css.tascaeats.grpc.MenuList> responseObserver) {
+    try {
+      String name = request.hasName() ? request.getName() : null;
+      Integer minProducts = request.hasMinProducts() ? request.getMinProducts() : null;
+      Double maxAvgPrice = request.hasMaxAvgPrice() ? request.getMaxAvgPrice() : null;
+
+      var menus = menuService.search(name, minProducts, maxAvgPrice);
+      var protoList = menus.stream().map(this::mapToProto).toList();
+
+      responseObserver.onNext(
+          pt.ul.fc.css.tascaeats.grpc.MenuList.newBuilder().addAllMenus(protoList).build());
       responseObserver.onCompleted();
     } catch (Exception e) {
       responseObserver.onError(

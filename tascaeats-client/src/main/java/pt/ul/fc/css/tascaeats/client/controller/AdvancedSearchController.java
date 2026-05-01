@@ -46,6 +46,15 @@ public class AdvancedSearchController {
   @FXML private TableColumn<Product, Double> colProdPrice;
   @FXML private TableColumn<Product, Boolean> colProdAvailable;
 
+  // Menus Tab
+  @FXML private TextField menuNameField;
+  @FXML private TextField menuMinProductsField;
+  @FXML private TextField menuMaxAvgPriceField;
+  @FXML private TableView<pt.ul.fc.css.tascaeats.grpc.Menu> menuTable;
+  @FXML private TableColumn<pt.ul.fc.css.tascaeats.grpc.Menu, Long> colMenuId;
+  @FXML private TableColumn<pt.ul.fc.css.tascaeats.grpc.Menu, String> colMenuName;
+  @FXML private TableColumn<pt.ul.fc.css.tascaeats.grpc.Menu, Integer> colMenuProducts;
+
   @FXML private Label statusLabel;
 
   private GrpcClient grpcClient;
@@ -74,6 +83,14 @@ public class AdvancedSearchController {
     colProdName.setCellValueFactory(new PropertyValueFactory<>("name"));
     colProdPrice.setCellValueFactory(new PropertyValueFactory<>("price"));
     colProdAvailable.setCellValueFactory(new PropertyValueFactory<>("available"));
+
+    // Setup Menus table
+    colMenuId.setCellValueFactory(new PropertyValueFactory<>("id"));
+    colMenuName.setCellValueFactory(new PropertyValueFactory<>("name"));
+    colMenuProducts.setCellValueFactory(
+        cellData ->
+            new javafx.beans.property.SimpleIntegerProperty(cellData.getValue().getProductsCount())
+                .asObject());
   }
 
   @FXML
@@ -129,6 +146,24 @@ public class AdvancedSearchController {
       ProductList response = grpcClient.getCatalogServiceStub().searchProducts(builder.build());
       prodTable.setItems(FXCollections.observableArrayList(response.getProductsList()));
       showSuccess("Produtos encontrados: " + response.getProductsCount());
+    } catch (Exception e) {
+      showError("Erro: " + e.getMessage());
+    }
+  }
+
+  @FXML
+  private void searchMenus() {
+    try {
+      SearchMenusRequest.Builder builder = SearchMenusRequest.newBuilder();
+      if (!menuNameField.getText().isEmpty()) builder.setName(menuNameField.getText());
+      if (!menuMinProductsField.getText().isEmpty())
+        builder.setMinProducts(Integer.parseInt(menuMinProductsField.getText()));
+      if (!menuMaxAvgPriceField.getText().isEmpty())
+        builder.setMaxAvgPrice(Double.parseDouble(menuMaxAvgPriceField.getText()));
+
+      MenuList response = grpcClient.getCatalogServiceStub().searchMenus(builder.build());
+      menuTable.setItems(FXCollections.observableArrayList(response.getMenusList()));
+      showSuccess("Menus encontrados: " + response.getMenusCount());
     } catch (Exception e) {
       showError("Erro: " + e.getMessage());
     }

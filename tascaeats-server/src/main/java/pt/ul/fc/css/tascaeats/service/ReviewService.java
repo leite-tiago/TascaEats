@@ -74,6 +74,13 @@ public class ReviewService {
     return toResponse(review);
   }
 
+  @Transactional(readOnly = true)
+  public java.util.List<ReviewResponse> getReviewsByRestaurant(Long restaurantId) {
+    return reviewRepository.findByRestaurantId(restaurantId).stream()
+        .map(this::toResponse)
+        .toList();
+  }
+
   private ReviewResponse toResponse(Review review) {
     return new ReviewResponse(
         review.getId(),

@@ -117,7 +117,6 @@ service RestaurantService {
   rpc ListRestaurants(google.protobuf.Empty) returns (RestaurantList);
   rpc SearchRestaurants(SearchRestaurantsRequest) returns (RestaurantList);
 }
-}
 
 message RestaurantList {
   repeated Restaurant restaurants = 1;
@@ -135,7 +134,7 @@ service CatalogService {
   rpc DeleteProduct(GetByIdRequest) returns (google.protobuf.Empty);
   rpc AssociateMenuToRestaurant(AssociateMenuRequest) returns (google.protobuf.Empty);
   rpc SearchProducts(SearchProductsRequest) returns (ProductList);
-}
+  rpc SearchMenus(SearchMenusRequest) returns (MenuList);
 }
 
 message MenuList {
@@ -261,6 +260,8 @@ message CreateReviewRequest {
   int64 order_id = 1;
   int32 rating = 2;
   string comment = 3;
+  int64 customer_id = 4;
+  int64 restaurant_id = 5;
 }
 
 message SearchUsersRequest {
@@ -289,4 +290,10 @@ message SearchProductsRequest {
   optional int32 min_orders = 6;
   optional string from_date = 7;
   optional string to_date = 8;
+}
+
+message SearchMenusRequest {
+  optional string name = 1;
+  optional int32 min_products = 2;
+  optional double max_avg_price = 3;
 }

@@ -24,7 +24,12 @@ public class GrpcReviewService extends ReviewServiceGrpc.ReviewServiceImplBase {
   public void createReview(CreateReviewRequest request, StreamObserver<Review> responseObserver) {
     try {
       ReviewRequest domainReq =
-          new ReviewRequest(request.getOrderId(), request.getRating(), request.getComment());
+          new ReviewRequest(
+              request.getRating(),
+              request.getComment(),
+              request.getCustomerId(),
+              request.getRestaurantId(),
+              request.getOrderId());
       var result = reviewService.createReview(domainReq);
       responseObserver.onNext(mapToProto(result));
       responseObserver.onCompleted();

@@ -108,6 +108,32 @@
                 </TableView>
             </VBox>
         </Tab>
+
+        <!-- ====== Menus Tab ====== -->
+        <Tab text="Menus Partilhados">
+            <VBox spacing="10" style="-fx-padding: 15;">
+                <GridPane hgap="10" vgap="10">
+                    <Label text="Nome do Menu:" textFill="WHITE" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <TextField fx:id="menuNameField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Min Produtos:" textFill="WHITE" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                    <TextField fx:id="menuMinProductsField" prefWidth="60" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+
+                    <Label text="Preço Médio Máx:" textFill="WHITE" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <TextField fx:id="menuMaxAvgPriceField" prefWidth="60" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                    <Button text="Filtrar" onAction="#searchMenus" style="-fx-background-color: #ff5722; -fx-text-fill: white;"
+                            GridPane.rowIndex="1" GridPane.columnIndex="4"/>
+                </GridPane>
+                <TableView fx:id="menuTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colMenuId" text="ID" prefWidth="50"/>
+                        <TableColumn fx:id="colMenuName" text="Nome" prefWidth="200"/>
+                        <TableColumn fx:id="colMenuProducts" text="Nº Produtos" prefWidth="100"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </Tab>
     </TabPane>
 
     <Label fx:id="statusLabel" text="" textFill="WHITE" />
