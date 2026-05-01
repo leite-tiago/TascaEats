@@ -193,6 +193,7 @@ public class ProductService {
         p.isAvailable(),
         p.getCategory() != null ? p.getCategory().name() : null,
         p.getRestaurant().getId(),
-        p.getRestaurant().getName());
+        p.getRestaurant().getName(),
+        p.getRestaurant().getStatus());
   }
 }

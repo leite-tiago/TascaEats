@@ -377,11 +377,11 @@
         <p style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:8px;">${esc(p.description)}</p>
         <div class="card-meta">
           <span>${p.available ? '✅ Disponível' : '❌ Esgotado'}</span>
-          <span>${esc(p.restaurantName)}</span>
+          <span>${esc(p.restaurantName)} ${p.restaurantStatus !== 'OPEN' ? '<span style="color:#f44336; font-weight:bold;">(FECHADO)</span>' : ''}</span>
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm"
-                  ${!p.available ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}
+                  ${(!p.available || p.restaurantStatus !== 'OPEN') ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}
                   onclick="handleAddToCart(${p.id}, '${esc(p.name)}', ${p.price}, ${p.restaurantId}, '${esc(p.restaurantName)}')">
             🛒 Adicionar
           </button>
@@ -419,6 +419,8 @@
           const products = m.products || [];
           const restaurantIds = m.restaurantIds || [];
           const totalPrice = products.reduce((sum, p) => sum + p.price, 0);
+          const allOpen = products.every(p => p.restaurantStatus === 'OPEN');
+          const hasProducts = products.length > 0;
 
           // Lista de produtos como tags
           const prodTags = products.map(p => `<div class="menu-item-tag">${esc(p.name)}</div>`).join('');
@@ -438,10 +440,13 @@
 
           <div class="card-meta">
             <p>Disponível em ${restaurantIds.length} restaurante(s)</p>
+            ${!allOpen ? '<p style="color:#f44336; font-size:0.8rem; font-weight:bold;">⚠️ Alguns restaurantes estão FECHADOS</p>' : ''}
           </div>
 
           <div class="card-actions" style="margin-top:20px;">
-            <button class="btn btn-primary btn-block" onclick="handleAddFullMenu(${m.id})">
+            <button class="btn btn-primary btn-block" 
+                    ${(!allOpen || !hasProducts) ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}
+                    onclick="handleAddFullMenu(${m.id})">
               🛒 Adicionar Menu
             </button>
           </div>
