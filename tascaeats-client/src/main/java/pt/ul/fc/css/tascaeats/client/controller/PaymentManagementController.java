@@ -1,12 +1,9 @@
 package pt.ul.fc.css.tascaeats.client.controller;
 
-import pt.ul.fc.css.tascaeats.client.GrpcClient;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
@@ -16,6 +13,7 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import pt.ul.fc.css.tascaeats.client.GrpcClient;
 import pt.ul.fc.css.tascaeats.grpc.GetByIdRequest;
 import pt.ul.fc.css.tascaeats.grpc.Order;
 import pt.ul.fc.css.tascaeats.grpc.OrderServiceGrpc;
@@ -59,54 +57,70 @@ public class PaymentManagementController {
     orderListView.setItems(allOrderIds);
 
     // Setup card flags
-    cardFlagCombo.setItems(FXCollections.observableArrayList(
-        "VISA", "MASTERCARD", "AMERICAN_EXPRESS", "DISCOVER"));
+    cardFlagCombo.setItems(
+        FXCollections.observableArrayList("VISA", "MASTERCARD", "AMERICAN_EXPRESS", "DISCOVER"));
     cardFlagCombo.getSelectionModel().selectFirst();
 
     // Cell factory
-    orderListView.setCellFactory(param -> new javafx.scene.control.ListCell<Long>() {
-      @Override
-      protected void updateItem(Long orderId, boolean empty) {
-        super.updateItem(orderId, empty);
-        if (empty || orderId == null) {
-          setText(null);
-        } else {
-          try {
-            Order o = getStub().getOrder(GetByIdRequest.newBuilder().setId(orderId).build());
-            setText("Pedido #" + orderId + " " + o.getStatus());
-            setStyle("-fx-text-fill: white;");
-          } catch (Exception e) {
-            setText("Pedido #" + orderId);
-          }
-        }
-      }
-    });
+    orderListView.setCellFactory(
+        param ->
+            new javafx.scene.control.ListCell<Long>() {
+              @Override
+              protected void updateItem(Long orderId, boolean empty) {
+                super.updateItem(orderId, empty);
+                if (empty || orderId == null) {
+                  setText(null);
+                } else {
+                  try {
+                    Order o =
+                        getStub().getOrder(GetByIdRequest.newBuilder().setId(orderId).build());
+                    setText("Pedido #" + orderId + " " + o.getStatus());
+                    setStyle("-fx-text-fill: white;");
+                  } catch (Exception e) {
+                    setText("Pedido #" + orderId);
+                  }
+                }
+              }
+            });
 
     // Listener
-    orderListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
-      if (newVal != null) {
-        loadOrderDetails(newVal);
-      }
-    });
+    orderListView
+        .getSelectionModel()
+        .selectedItemProperty()
+        .addListener(
+            (obs, oldVal, newVal) -> {
+              if (newVal != null) {
+                loadOrderDetails(newVal);
+              }
+            });
 
     // Setup radio button listeners
-    radioCash.selectedProperty().addListener((obs, oldVal, newVal) -> {
-      cashPane.setVisible(newVal);
-      mbwayPane.setVisible(false);
-      multibancoPane.setVisible(false);
-    });
+    radioCash
+        .selectedProperty()
+        .addListener(
+            (obs, oldVal, newVal) -> {
+              cashPane.setVisible(newVal);
+              mbwayPane.setVisible(false);
+              multibancoPane.setVisible(false);
+            });
 
-    radioMbway.selectedProperty().addListener((obs, oldVal, newVal) -> {
-      mbwayPane.setVisible(newVal);
-      cashPane.setVisible(false);
-      multibancoPane.setVisible(false);
-    });
+    radioMbway
+        .selectedProperty()
+        .addListener(
+            (obs, oldVal, newVal) -> {
+              mbwayPane.setVisible(newVal);
+              cashPane.setVisible(false);
+              multibancoPane.setVisible(false);
+            });
 
-    radioMultibanco.selectedProperty().addListener((obs, oldVal, newVal) -> {
-      multibancoPane.setVisible(newVal);
-      cashPane.setVisible(false);
-      mbwayPane.setVisible(false);
-    });
+    radioMultibanco
+        .selectedProperty()
+        .addListener(
+            (obs, oldVal, newVal) -> {
+              multibancoPane.setVisible(newVal);
+              cashPane.setVisible(false);
+              mbwayPane.setVisible(false);
+            });
 
     radioCash.setSelected(true);
 
@@ -116,8 +130,8 @@ public class PaymentManagementController {
   private void loadAllOrders() {
     try {
       allOrderIds.clear();
-      pt.ul.fc.css.tascaeats.grpc.OrderList response = getStub()
-          .listOrders(com.google.protobuf.Empty.newBuilder().build());
+      pt.ul.fc.css.tascaeats.grpc.OrderList response =
+          getStub().listOrders(com.google.protobuf.Empty.newBuilder().build());
       for (Order o : response.getOrdersList()) {
         allOrderIds.add(o.getId());
       }
@@ -221,16 +235,17 @@ public class PaymentManagementController {
     }
 
     try {
-      PayOrderRequest paymentReq = PayOrderRequest.newBuilder()
-          .setOrderId(currentOrderId)
-          .setPaymentType(paymentType)
-          .setPaymentData("{}") // Placeholder
-          .build();
+      PayOrderRequest.Builder builder =
+          PayOrderRequest.newBuilder().setOrderId(currentOrderId).setPaymentType(paymentType);
 
-      getStub().payOrder(paymentReq);
-      
+      if (phoneNumber != null) builder.setMbwayPhone(phoneNumber);
+      if (cardFlag != null) builder.setCardFlag(cardFlag);
+      if (changeAmount != null) builder.setCashChange(changeAmount.doubleValue());
+
+      getStub().payOrder(builder.build());
+
       showSuccess("Pagamento processado com sucesso! (Tipo: " + paymentType + ")");
-      
+
       // Clear fields
       orderIdField.clear();
       changeField.clear();

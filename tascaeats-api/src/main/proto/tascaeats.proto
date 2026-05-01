@@ -76,6 +76,19 @@ message Order {
   double total_price = 5;
 }
 
+message Review {
+  int64 id = 1;
+  int64 order_id = 2;
+  int64 customer_id = 3;
+  int64 restaurant_id = 4;
+  int32 rating = 5;
+  string comment = 6;
+}
+
+message ReviewList {
+  repeated Review reviews = 1;
+}
+
 // --- Service Definitions ---
 
 service UserService {
@@ -86,6 +99,7 @@ service UserService {
   rpc DeactivateUser(GetByIdRequest) returns (google.protobuf.Empty);
   rpc ListAvailableCouriers(google.protobuf.Empty) returns (CourierList);
   rpc ListUsers(google.protobuf.Empty) returns (UserList);
+  rpc SearchUsers(SearchUsersRequest) returns (UserList);
 }
 
 message CourierList {
@@ -101,6 +115,8 @@ service RestaurantService {
   rpc UpdateRestaurantStatus(UpdateStatusRequest) returns (Restaurant);
   rpc GetRestaurant(GetByIdRequest) returns (Restaurant);
   rpc ListRestaurants(google.protobuf.Empty) returns (RestaurantList);
+  rpc SearchRestaurants(SearchRestaurantsRequest) returns (RestaurantList);
+}
 }
 
 message RestaurantList {
@@ -118,6 +134,8 @@ service CatalogService {
   rpc UpdateProduct(UpdateProductRequest) returns (Product);
   rpc DeleteProduct(GetByIdRequest) returns (google.protobuf.Empty);
   rpc AssociateMenuToRestaurant(AssociateMenuRequest) returns (google.protobuf.Empty);
+  rpc SearchProducts(SearchProductsRequest) returns (ProductList);
+}
 }
 
 message MenuList {
@@ -136,6 +154,11 @@ service OrderService {
   rpc UpdateOrderStatus(UpdateOrderStatusRequest) returns (Order);
   rpc AssignCourier(AssignCourierRequest) returns (google.protobuf.Empty);
   rpc CancelOrder(GetByIdRequest) returns (google.protobuf.Empty);
+}
+
+service ReviewService {
+  rpc CreateReview(CreateReviewRequest) returns (Review);
+  rpc ListRestaurantReviews(GetByIdRequest) returns (ReviewList);
 }
 
 message OrderList {
@@ -219,7 +242,9 @@ message CreateOrderRequest {
 message PayOrderRequest {
   int64 order_id = 1;
   string payment_type = 2; // "CASH", "MBWAY", "MULTIBANCO"
-  string payment_data = 3; // JSON or specific field depending on type
+  double cash_change = 3;
+  string mbway_phone = 4;
+  string card_flag = 5;
 }
 
 message UpdateOrderStatusRequest {
@@ -230,4 +255,38 @@ message UpdateOrderStatusRequest {
 message AssignCourierRequest {
   int64 order_id = 1;
   int64 courier_id = 2;
+}
+
+message CreateReviewRequest {
+  int64 order_id = 1;
+  int32 rating = 2;
+  string comment = 3;
+}
+
+message SearchUsersRequest {
+  optional string name = 1;
+  optional UserRole role = 2;
+  optional int32 min_orders = 3;
+  optional int32 min_deliveries = 4;
+}
+
+message SearchRestaurantsRequest {
+  optional string name = 1;
+  optional string address = 2;
+  optional string cuisine_type = 3;
+  optional bool open = 4;
+  optional int32 min_reviews = 5;
+  optional int32 min_orders = 6;
+  optional double max_avg_price = 7;
+}
+
+message SearchProductsRequest {
+  optional string name = 1;
+  optional double min_price = 2;
+  optional double max_price = 3;
+  optional string category = 4;
+  optional bool available = 5;
+  optional int32 min_orders = 6;
+  optional string from_date = 7;
+  optional string to_date = 8;
 }

@@ -84,17 +84,14 @@ public class GrpcOrderService extends OrderServiceGrpc.OrderServiceImplBase {
   public void payOrder(
       PayOrderRequest request, StreamObserver<com.google.protobuf.Empty> responseObserver) {
     try {
-      // Simplified payment request mapping
-      // In a real scenario, paymentData would be parsed
       var order = orderService.getOrderById(request.getOrderId());
       CreatePaymentRequest domainReq =
           new CreatePaymentRequest(
               request.getPaymentType(),
               order.totalPrice(),
-              "Visa", // Mock card flag
-              "912345678", // Mock phone
-              java.math.BigDecimal.ZERO // Mock change
-              );
+              request.getCardFlag(),
+              request.getMbwayPhone(),
+              java.math.BigDecimal.valueOf(request.getCashChange()));
 
       paymentService.processPayment(request.getOrderId(), domainReq);
       responseObserver.onNext(com.google.protobuf.Empty.newBuilder().build());

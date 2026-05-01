@@ -7,6 +7,7 @@ import pt.ul.fc.css.tascaeats.grpc.CreateRestaurantRequest;
 import pt.ul.fc.css.tascaeats.grpc.GetByIdRequest;
 import pt.ul.fc.css.tascaeats.grpc.Restaurant;
 import pt.ul.fc.css.tascaeats.grpc.RestaurantServiceGrpc;
+import pt.ul.fc.css.tascaeats.grpc.SearchRestaurantsRequest;
 import pt.ul.fc.css.tascaeats.grpc.UpdateStatusRequest;
 import pt.ul.fc.css.tascaeats.service.RestaurantService;
 
@@ -74,7 +75,39 @@ public class GrpcRestaurantService extends RestaurantServiceGrpc.RestaurantServi
       var protoList = restaurants.stream().map(this::mapToProto).toList();
 
       responseObserver.onNext(
-          pt.ul.fc.css.tascaeats.grpc.RestaurantList.newBuilder().addAllRestaurants(protoList).build());
+          pt.ul.fc.css.tascaeats.grpc.RestaurantList.newBuilder()
+              .addAllRestaurants(protoList)
+              .build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void searchRestaurants(
+      SearchRestaurantsRequest request,
+      StreamObserver<pt.ul.fc.css.tascaeats.grpc.RestaurantList> responseObserver) {
+    try {
+      String name = request.hasName() ? request.getName() : null;
+      String address = request.hasAddress() ? request.getAddress() : null;
+      String cuisineType = request.hasCuisineType() ? request.getCuisineType() : null;
+      Boolean open = request.hasOpen() ? request.getOpen() : null;
+      Integer minReviews = request.hasMinReviews() ? request.getMinReviews() : null;
+      Integer minOrders = request.hasMinOrders() ? request.getMinOrders() : null;
+      java.math.BigDecimal maxAvgPrice =
+          request.hasMaxAvgPrice() ? java.math.BigDecimal.valueOf(request.getMaxAvgPrice()) : null;
+
+      var restaurants =
+          restaurantService.search(
+              name, address, cuisineType, open, minReviews, minOrders, maxAvgPrice);
+      var protoList = restaurants.stream().map(this::mapToProto).toList();
+
+      responseObserver.onNext(
+          pt.ul.fc.css.tascaeats.grpc.RestaurantList.newBuilder()
+              .addAllRestaurants(protoList)
+              .build());
       responseObserver.onCompleted();
     } catch (Exception e) {
       responseObserver.onError(

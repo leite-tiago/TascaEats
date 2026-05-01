@@ -7,6 +7,7 @@ import pt.ul.fc.css.tascaeats.domain.UserRole;
 import pt.ul.fc.css.tascaeats.grpc.CourierList;
 import pt.ul.fc.css.tascaeats.grpc.GetByIdRequest;
 import pt.ul.fc.css.tascaeats.grpc.RegisterUserRequest;
+import pt.ul.fc.css.tascaeats.grpc.SearchUsersRequest;
 import pt.ul.fc.css.tascaeats.grpc.UpdateUserRequest;
 import pt.ul.fc.css.tascaeats.grpc.User;
 import pt.ul.fc.css.tascaeats.grpc.UserServiceGrpc;
@@ -120,9 +121,32 @@ public class GrpcUserService extends UserServiceGrpc.UserServiceImplBase {
   }
 
   @Override
-  public void listUsers(Empty request, StreamObserver<pt.ul.fc.css.tascaeats.grpc.UserList> responseObserver) {
+  public void listUsers(
+      Empty request, StreamObserver<pt.ul.fc.css.tascaeats.grpc.UserList> responseObserver) {
     try {
       var users = userService.findAll();
+      var protoList = users.stream().map(this::mapToProto).toList();
+
+      responseObserver.onNext(
+          pt.ul.fc.css.tascaeats.grpc.UserList.newBuilder().addAllUsers(protoList).build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void searchUsers(
+      SearchUsersRequest request,
+      StreamObserver<pt.ul.fc.css.tascaeats.grpc.UserList> responseObserver) {
+    try {
+      String name = request.hasName() ? request.getName() : null;
+      UserRole role = request.hasRole() ? mapRole(request.getRole()) : null;
+      Integer minOrders = request.hasMinOrders() ? request.getMinOrders() : null;
+      Integer minDeliveries = request.hasMinDeliveries() ? request.getMinDeliveries() : null;
+
+      var users = userService.search(name, role, minOrders, minDeliveries);
       var protoList = users.stream().map(this::mapToProto).toList();
 
       responseObserver.onNext(

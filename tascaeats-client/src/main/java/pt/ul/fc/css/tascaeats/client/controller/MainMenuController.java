@@ -50,6 +50,11 @@ public class MainMenuController {
     navigateTo("/fxml/assign_courier_management.fxml");
   }
 
+  @FXML
+  private void goToAdvancedSearch() {
+    navigateTo("/fxml/advanced_search.fxml");
+  }
+
   private void navigateTo(String fxmlPath) {
     try {
       Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));

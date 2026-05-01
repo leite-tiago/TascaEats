@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="TOP_CENTER" spacing="15.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ul.fc.css.tascaeats.client.controller.AdvancedSearchController"
+      style="-fx-background-color: #121212; -fx-padding: 20;">
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button text="← Voltar" onAction="#handleBack"
+                style="-fx-background-color: transparent; -fx-text-fill: #a0a0a0; -fx-cursor: hand;"/>
+        <Region HBox.hgrow="ALWAYS" />
+        <Label text="Filtros Avançados &amp; Estatísticas" textFill="#ff5722">
+            <font><Font name="System Bold" size="22.0" /></font>
+        </Label>
+        <Region HBox.hgrow="ALWAYS" />
+    </HBox>
+
+    <TabPane fx:id="searchTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS" style="-fx-background-color: #1e1e1e;">
+        <!-- ====== Users Tab ====== -->
+        <Tab text="Utilizadores">
+            <VBox spacing="10" style="-fx-padding: 15;">
+                <GridPane hgap="10" vgap="10">
+                    <Label text="Nome:" textFill="WHITE" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <TextField fx:id="userNameField" promptText="Contém..." GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Role:" textFill="WHITE" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                    <ComboBox fx:id="userRoleCombo" promptText="Todos" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+
+                    <Label text="Min Pedidos:" textFill="WHITE" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <TextField fx:id="userMinOrdersField" prefWidth="60" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                    <Label text="Min Entregas:" textFill="WHITE" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                    <TextField fx:id="userMinDeliveriesField" prefWidth="60" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+
+                    <Button text="Filtrar" onAction="#searchUsers" style="-fx-background-color: #ff5722; -fx-text-fill: white;"
+                            GridPane.rowIndex="1" GridPane.columnIndex="4"/>
+                </GridPane>
+                <TableView fx:id="userTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colUserId" text="ID" prefWidth="50"/>
+                        <TableColumn fx:id="colUserName" text="Nome" prefWidth="150"/>
+                        <TableColumn fx:id="colUserEmail" text="Email" prefWidth="150"/>
+                        <TableColumn fx:id="colUserRole" text="Role" prefWidth="100"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </Tab>
+
+        <!-- ====== Restaurants Tab ====== -->
+        <Tab text="Restaurantes">
+            <VBox spacing="10" style="-fx-padding: 15;">
+                <GridPane hgap="10" vgap="10">
+                    <Label text="Nome:" textFill="WHITE" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <TextField fx:id="restNameField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Cozinha:" textFill="WHITE" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                    <TextField fx:id="restCuisineField" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+
+                    <Label text="Preço Máx Médio:" textFill="WHITE" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <TextField fx:id="restMaxPriceField" prefWidth="80" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                    <CheckBox fx:id="restOpenCheck" text="Apenas Abertos" textFill="WHITE" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+
+                    <Button text="Filtrar" onAction="#searchRestaurants" style="-fx-background-color: #ff5722; -fx-text-fill: white;"
+                            GridPane.rowIndex="1" GridPane.columnIndex="4"/>
+                </GridPane>
+                <TableView fx:id="restTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colRestId" text="ID" prefWidth="50"/>
+                        <TableColumn fx:id="colRestName" text="Nome" prefWidth="150"/>
+                        <TableColumn fx:id="colRestCity" text="Cidade" prefWidth="100"/>
+                        <TableColumn fx:id="colRestCuisine" text="Cozinha" prefWidth="100"/>
+                        <TableColumn fx:id="colRestOpen" text="Aberto" prefWidth="70"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </Tab>
+
+        <!-- ====== Products Tab ====== -->
+        <Tab text="Produtos">
+            <VBox spacing="10" style="-fx-padding: 15;">
+                <GridPane hgap="10" vgap="10">
+                    <Label text="Nome:" textFill="WHITE" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <TextField fx:id="prodNameField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Preço Min/Max:" textFill="WHITE" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                    <HBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="3">
+                        <TextField fx:id="prodMinPriceField" prefWidth="60" promptText="Min"/>
+                        <TextField fx:id="prodMaxPriceField" prefWidth="60" promptText="Max"/>
+                    </HBox>
+
+                    <Label text="Min Pedidos:" textFill="WHITE" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <TextField fx:id="prodMinOrdersField" prefWidth="60" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                    <Button text="Filtrar" onAction="#searchProducts" style="-fx-background-color: #ff5722; -fx-text-fill: white;"
+                            GridPane.rowIndex="1" GridPane.columnIndex="4"/>
+                </GridPane>
+                <TableView fx:id="prodTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colProdId" text="ID" prefWidth="50"/>
+                        <TableColumn fx:id="colProdName" text="Nome" prefWidth="150"/>
+                        <TableColumn fx:id="colProdPrice" text="Preço" prefWidth="80"/>
+                        <TableColumn fx:id="colProdAvailable" text="Disponível" prefWidth="80"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </Tab>
+    </TabPane>
+
+    <Label fx:id="statusLabel" text="" textFill="WHITE" />
+</VBox>

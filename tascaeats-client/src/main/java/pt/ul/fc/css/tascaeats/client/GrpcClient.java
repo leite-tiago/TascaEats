@@ -4,13 +4,14 @@ import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import java.util.concurrent.TimeUnit;
 import pt.ul.fc.css.tascaeats.grpc.CatalogServiceGrpc;
-import pt.ul.fc.css.tascaeats.grpc.RestaurantServiceGrpc;
-import pt.ul.fc.css.tascaeats.grpc.UserServiceGrpc;
 import pt.ul.fc.css.tascaeats.grpc.OrderServiceGrpc;
+import pt.ul.fc.css.tascaeats.grpc.RestaurantServiceGrpc;
+import pt.ul.fc.css.tascaeats.grpc.ReviewServiceGrpc;
+import pt.ul.fc.css.tascaeats.grpc.UserServiceGrpc;
 
 /**
- * Gestor central de ligações gRPC para o cliente JavaFX.
- * Evita a criação múltipla de canais e garante que os recursos são libertados corretamente.
+ * Gestor central de ligações gRPC para o cliente JavaFX. Evita a criação múltipla de canais e
+ * garante que os recursos são libertados corretamente.
  */
 public class GrpcClient {
 
@@ -21,18 +22,18 @@ public class GrpcClient {
   private final RestaurantServiceGrpc.RestaurantServiceBlockingStub restaurantServiceStub;
   private final CatalogServiceGrpc.CatalogServiceBlockingStub catalogServiceStub;
   private final OrderServiceGrpc.OrderServiceBlockingStub orderServiceStub;
+  private final ReviewServiceGrpc.ReviewServiceBlockingStub reviewServiceStub;
 
   private GrpcClient() {
     // Cria um canal único para toda a aplicação
-    this.channel = ManagedChannelBuilder.forAddress("localhost", 9090)
-        .usePlaintext()
-        .build();
+    this.channel = ManagedChannelBuilder.forAddress("localhost", 9090).usePlaintext().build();
 
     // Cria os stubs base
     this.userServiceStub = UserServiceGrpc.newBlockingStub(channel);
     this.restaurantServiceStub = RestaurantServiceGrpc.newBlockingStub(channel);
     this.catalogServiceStub = CatalogServiceGrpc.newBlockingStub(channel);
     this.orderServiceStub = OrderServiceGrpc.newBlockingStub(channel);
+    this.reviewServiceStub = ReviewServiceGrpc.newBlockingStub(channel);
   }
 
   public static synchronized GrpcClient getInstance() {
@@ -56,6 +57,10 @@ public class GrpcClient {
 
   public OrderServiceGrpc.OrderServiceBlockingStub getOrderServiceStub() {
     return orderServiceStub;
+  }
+
+  public ReviewServiceGrpc.ReviewServiceBlockingStub getReviewServiceStub() {
+    return reviewServiceStub;
   }
 
   public void shutdown() {

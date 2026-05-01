@@ -9,6 +9,7 @@ import pt.ul.fc.css.tascaeats.grpc.CreateMenuRequest;
 import pt.ul.fc.css.tascaeats.grpc.CreateProductRequest;
 import pt.ul.fc.css.tascaeats.grpc.Menu;
 import pt.ul.fc.css.tascaeats.grpc.Product;
+import pt.ul.fc.css.tascaeats.grpc.SearchProductsRequest;
 import pt.ul.fc.css.tascaeats.service.MenuService;
 import pt.ul.fc.css.tascaeats.service.ProductService;
 import pt.ul.fc.css.tascaeats.web_dto.MenuRequest;
@@ -47,8 +48,7 @@ public class GrpcCatalogService extends CatalogServiceGrpc.CatalogServiceImplBas
               request.getDescription(),
               java.math.BigDecimal.valueOf(request.getPrice()),
               true, // available by default
-              request.getCategory()
-              );
+              request.getCategory());
       var result = productService.addToRestaurant(request.getRestaurantId(), domainReq);
       responseObserver.onNext(mapToProto(result));
       responseObserver.onCompleted();
@@ -170,6 +170,53 @@ public class GrpcCatalogService extends CatalogServiceGrpc.CatalogServiceImplBas
     try {
       var products = productService.findAll();
       var protoList = products.stream().map(this::mapToProto).toList();
+      responseObserver.onNext(
+          pt.ul.fc.css.tascaeats.grpc.ProductList.newBuilder().addAllProducts(protoList).build());
+      responseObserver.onCompleted();
+    } catch (Exception e) {
+      responseObserver.onError(
+          io.grpc.Status.INTERNAL.withDescription(e.getMessage()).asException());
+    }
+  }
+
+  @Override
+  public void searchProducts(
+      SearchProductsRequest request,
+      StreamObserver<pt.ul.fc.css.tascaeats.grpc.ProductList> responseObserver) {
+    try {
+      String name = request.hasName() ? request.getName() : null;
+      java.math.BigDecimal minPrice =
+          request.hasMinPrice() ? java.math.BigDecimal.valueOf(request.getMinPrice()) : null;
+      java.math.BigDecimal maxPrice =
+          request.hasMaxPrice() ? java.math.BigDecimal.valueOf(request.getMaxPrice()) : null;
+      pt.ul.fc.css.tascaeats.domain.ProductCategory category = null;
+      if (request.hasCategory() && !request.getCategory().isEmpty()) {
+        try {
+          category = pt.ul.fc.css.tascaeats.domain.ProductCategory.valueOf(request.getCategory());
+        } catch (IllegalArgumentException ignored) {
+        }
+      }
+      Boolean available = request.hasAvailable() ? request.getAvailable() : null;
+      Integer minOrders = request.hasMinOrders() ? request.getMinOrders() : null;
+      java.time.LocalDateTime from = null;
+      if (request.hasFromDate() && !request.getFromDate().isEmpty()) {
+        try {
+          from = java.time.LocalDateTime.parse(request.getFromDate());
+        } catch (Exception ignored) {
+        }
+      }
+      java.time.LocalDateTime to = null;
+      if (request.hasToDate() && !request.getToDate().isEmpty()) {
+        try {
+          to = java.time.LocalDateTime.parse(request.getToDate());
+        } catch (Exception ignored) {
+        }
+      }
+
+      var products =
+          productService.search(name, minPrice, maxPrice, category, available, minOrders, from, to);
+      var protoList = products.stream().map(this::mapToProto).toList();
+
       responseObserver.onNext(
           pt.ul.fc.css.tascaeats.grpc.ProductList.newBuilder().addAllProducts(protoList).build());
       responseObserver.onCompleted();
