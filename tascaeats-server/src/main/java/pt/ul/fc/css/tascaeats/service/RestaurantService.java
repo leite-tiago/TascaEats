@@ -123,6 +123,10 @@ public class RestaurantService {
 
   private RestaurantResponse toResponse(Restaurant r) {
     Long menuId = (r.getCurrentMenu() != null) ? r.getCurrentMenu().getId() : null;
+    List<pt.ul.fc.css.tascaeats.domain.Review> reviews = r.getReviews();
+    double avgRating = reviews.stream().mapToInt(pt.ul.fc.css.tascaeats.domain.Review::getRating).average().orElse(0.0);
+    int reviewCount = reviews.size();
+
     return new RestaurantResponse(
         r.getId(),
         r.getName(),
@@ -133,6 +137,8 @@ public class RestaurantService {
         r.getCuisineType(),
         r.isOpen(),
         r.getAdmin().getId(),
-        menuId);
+        menuId,
+        avgRating,
+        reviewCount);
   }
 }

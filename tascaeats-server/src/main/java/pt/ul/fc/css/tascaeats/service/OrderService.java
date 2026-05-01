@@ -42,6 +42,7 @@ public class OrderService {
   private final AddressRepository addressRepository;
   private final AppUserRepository appUserRepository;
   private final DeliveryService deliveryService;
+  private final pt.ul.fc.css.tascaeats.repository.ReviewRepository reviewRepository;
 
   public OrderService(
       OrderRepository orderRepository,
@@ -49,13 +50,15 @@ public class OrderService {
       ProductService productService,
       AddressRepository addressRepository,
       AppUserRepository appUserRepository,
-      DeliveryService deliveryService) {
+      DeliveryService deliveryService,
+      pt.ul.fc.css.tascaeats.repository.ReviewRepository reviewRepository) {
     this.orderRepository = orderRepository;
     this.userService = userService;
     this.productService = productService;
     this.addressRepository = addressRepository;
     this.appUserRepository = appUserRepository;
     this.deliveryService = deliveryService;
+    this.reviewRepository = reviewRepository;
   }
 
   public OrderResponse createOrder(CreateOrderRequest req) {
@@ -238,6 +241,9 @@ public class OrderService {
         addressDto,
         o.getStatus(),
         o.getCustomer().getId(),
-        items);
+        items,
+        reviewRepository.findByOrderId(o.getId()).stream()
+            .map(r -> r.getRestaurant().getId())
+            .toList());
   }
 }

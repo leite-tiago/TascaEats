@@ -16,4 +16,7 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
   // Procura todas as reviews de uma dada encomenda (order)
   List<Review> findByOrderId(Long orderId);
+
+  // Procura uma review específica para uma encomenda e restaurante
+  java.util.Optional<Review> findByOrderIdAndRestaurantId(Long orderId, Long restaurantId);
 }

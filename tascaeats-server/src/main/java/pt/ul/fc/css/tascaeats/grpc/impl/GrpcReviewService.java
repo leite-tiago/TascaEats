@@ -61,6 +61,8 @@ public class GrpcReviewService extends ReviewServiceGrpc.ReviewServiceImplBase {
         .setRestaurantId(res.restaurantId())
         .setRating(res.rating())
         .setComment(res.comment())
+        .setCustomerName(res.customerName())
+        .setCreatedAt(res.createdAt().toString())
         .build();
   }
 }

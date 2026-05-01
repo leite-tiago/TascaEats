@@ -47,6 +47,11 @@ public class RestaurantManagementController {
   @FXML private Button tabManage;
   @FXML private Label statusLabel;
 
+  // -- Reviews --
+  @FXML private VBox reviewsPane;
+  @FXML private ListView<pt.ul.fc.css.tascaeats.grpc.Review> reviewsListView;
+  private javafx.collections.ObservableList<pt.ul.fc.css.tascaeats.grpc.Review> restaurantReviews;
+
   private long currentRestaurantId;
   private javafx.collections.ObservableList<Long> allRestaurantIds;
 
@@ -54,6 +59,33 @@ public class RestaurantManagementController {
   public void initialize() {
     allRestaurantIds = javafx.collections.FXCollections.observableArrayList();
     restaurantListView.setItems(allRestaurantIds);
+
+    restaurantReviews = javafx.collections.FXCollections.observableArrayList();
+    reviewsListView.setItems(restaurantReviews);
+
+    reviewsListView.setCellFactory(param -> new javafx.scene.control.ListCell<pt.ul.fc.css.tascaeats.grpc.Review>() {
+      @Override
+      protected void updateItem(pt.ul.fc.css.tascaeats.grpc.Review rev, boolean empty) {
+        super.updateItem(rev, empty);
+        if (empty || rev == null) {
+          setText(null);
+          setGraphic(null);
+        } else {
+          javafx.scene.text.TextFlow flow = new javafx.scene.text.TextFlow();
+          javafx.scene.text.Text filledText = new javafx.scene.text.Text("★".repeat(rev.getRating()));
+          filledText.setFill(javafx.scene.paint.Color.web("#f1c40f")); // Yellow
+          javafx.scene.text.Text emptyText = new javafx.scene.text.Text("☆".repeat(5 - rev.getRating()));
+          emptyText.setFill(javafx.scene.paint.Color.web("#6a6a80")); // Grayish
+          javafx.scene.text.Text restText = new javafx.scene.text.Text(" - " + rev.getCustomerName() + "\n\"" + rev.getComment() + "\"\n" + rev.getCreatedAt());
+          restText.setFill(javafx.scene.paint.Color.WHITE);
+          
+          flow.getChildren().addAll(filledText, emptyText, restText);
+          setGraphic(flow);
+          setText(null);
+          setStyle("-fx-padding: 8;");
+        }
+      }
+    });
 
     // Cell factory to show name
     restaurantListView.setCellFactory(param -> new javafx.scene.control.ListCell<Long>() {
@@ -101,8 +133,22 @@ public class RestaurantManagementController {
     try {
       Restaurant restaurant = getStub().getRestaurant(GetByIdRequest.newBuilder().setId(id).build());
       displayRestaurant(restaurant);
+      loadReviews(id);
     } catch (Exception e) {
       showError("Erro ao carregar detalhes: " + e.getMessage());
+    }
+  }
+
+  private void loadReviews(long id) {
+    try {
+      restaurantReviews.clear();
+      var response = GrpcClient.getInstance().getReviewServiceStub()
+          .listRestaurantReviews(GetByIdRequest.newBuilder().setId(id).build());
+      restaurantReviews.addAll(response.getReviewsList());
+      reviewsPane.setVisible(true);
+    } catch (Exception e) {
+      System.err.println("Erro ao carregar reviews: " + e.getMessage());
+      reviewsPane.setVisible(false);
     }
   }
 
@@ -114,7 +160,7 @@ public class RestaurantManagementController {
     detailAddressField.setText(restaurant.getAddress());
     detailCityField.setText(restaurant.getCity());
 
-    updateStatusDisplay(restaurant.getIsOpen());
+    updateStatusDisplay(restaurant.getIsOpen(), restaurant.getAverageRating(), restaurant.getReviewCount());
 
     detailsPane.setVisible(true);
     statusActionsPane.setVisible(true);
@@ -136,6 +182,7 @@ public class RestaurantManagementController {
     tabManage.setStyle(
         "-fx-background-color: #333; -fx-text-fill: white; -fx-cursor: hand; -fx-padding: 8 20;");
     statusLabel.setText("");
+    reviewsPane.setVisible(false);
     
     // Pre-fill admin ID from session if empty
     if (createAdminIdField.getText().isEmpty() && Session.getInstance().isLoggedIn()) {
@@ -153,6 +200,7 @@ public class RestaurantManagementController {
     tabCreate.setStyle(
         "-fx-background-color: #333; -fx-text-fill: white; -fx-cursor: hand; -fx-padding: 8 20;");
     statusLabel.setText("");
+    reviewsPane.setVisible(false);
   }
 
   // ---------- Create Restaurant ----------
@@ -220,6 +268,7 @@ public class RestaurantManagementController {
       showError("Erro: " + e.getMessage());
       detailsPane.setVisible(false);
       statusActionsPane.setVisible(false);
+      reviewsPane.setVisible(false);
     }
   }
 
@@ -239,7 +288,7 @@ public class RestaurantManagementController {
     try {
       UpdateStatusRequest request = UpdateStatusRequest.newBuilder().setId(currentRestaurantId).setOpen(open).build();
       Restaurant updated = getStub().updateRestaurantStatus(request);
-      updateStatusDisplay(updated.getIsOpen());
+      updateStatusDisplay(updated.getIsOpen(), updated.getAverageRating(), updated.getReviewCount());
       showSuccess("Estado atualizado para: " + (open ? "ABERTO" : "FECHADO"));
     } catch (Exception e) {
       showError("Erro ao atualizar estado: " + e.getMessage());
@@ -261,14 +310,30 @@ public class RestaurantManagementController {
 
   // ---------- Helpers ----------
 
-  private void updateStatusDisplay(boolean isOpen) {
-    if (isOpen) {
-      detailStatusLabel.setText("🟢 ABERTO");
-      detailStatusLabel.setStyle("-fx-text-fill: #4CAF50; -fx-font-weight: bold;");
-    } else {
-      detailStatusLabel.setText("🔴 FECHADO");
-      detailStatusLabel.setStyle("-fx-text-fill: #F44336; -fx-font-weight: bold;");
-    }
+  private void updateStatusDisplay(boolean isOpen, double avgRating, int reviewCount) {
+    int fullStars = (int) Math.round(avgRating);
+    
+    javafx.scene.text.TextFlow flow = new javafx.scene.text.TextFlow();
+    
+    javafx.scene.text.Text statusPrefix = new javafx.scene.text.Text(isOpen ? "🟢 ABERTO" : "🔴 FECHADO");
+    statusPrefix.setFill(javafx.scene.paint.Color.web(isOpen ? "#4CAF50" : "#F44336"));
+    statusPrefix.setStyle("-fx-font-weight: bold;");
+    
+    javafx.scene.text.Text separator = new javafx.scene.text.Text("  |  Rating: ");
+    separator.setFill(javafx.scene.paint.Color.WHITE);
+    
+    javafx.scene.text.Text filledStars = new javafx.scene.text.Text("★".repeat(fullStars));
+    filledStars.setFill(javafx.scene.paint.Color.web("#f1c40f"));
+    
+    javafx.scene.text.Text emptyStars = new javafx.scene.text.Text("☆".repeat(5 - fullStars));
+    emptyStars.setFill(javafx.scene.paint.Color.web("#6a6a80"));
+    
+    javafx.scene.text.Text suffix = new javafx.scene.text.Text(String.format(" (%.1f) [%d reviews]", avgRating, reviewCount));
+    suffix.setFill(javafx.scene.paint.Color.WHITE);
+    
+    flow.getChildren().addAll(statusPrefix, separator, filledStars, emptyStars, suffix);
+    detailStatusLabel.setGraphic(flow);
+    detailStatusLabel.setText(null);
   }
 
   private void showError(String msg) {

@@ -12,4 +12,5 @@ public record OrderResponse(
     AddressDto deliveryAddress,
     OrderStatus status,
     Long customerId,
-    List<OrderItemResponse> items) {}
+    List<OrderItemResponse> items,
+    List<Long> reviewedRestaurantIds) {}

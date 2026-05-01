@@ -798,6 +798,11 @@ a:hover {
   margin-bottom: 20px;
 }
 
+.star-empty {
+  color: var(--text-muted) !important;
+  opacity: 0.5;
+}
+
 .menu-card .card-name {
   font-size: 1.25rem;
   color: #fff;

@@ -59,6 +59,10 @@ public class ReviewService {
       throw new BusinessException("O pedido não contém produtos deste restaurante.");
     }
 
+    if (reviewRepository.findByOrderIdAndRestaurantId(req.orderId(), req.restaurantId()).isPresent()) {
+      throw new BusinessException("Este restaurante já foi avaliado nesta encomenda.");
+    }
+
     Review review = new Review(req.rating(), req.comment(), customer, restaurant, order);
     review = reviewRepository.save(review);
 
@@ -88,6 +92,7 @@ public class ReviewService {
         review.getComment(),
         review.getCreatedAt(),
         review.getCustomer().getId(),
+        review.getCustomer().getName(),
         review.getRestaurant().getId(),
         review.getOrder().getId());
   }

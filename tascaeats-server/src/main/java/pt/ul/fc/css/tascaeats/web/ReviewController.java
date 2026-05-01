@@ -32,4 +32,9 @@ public class ReviewController {
   public ReviewResponse getReviewById(@PathVariable Long id) {
     return reviewService.getReviewById(id);
   }
+
+  @GetMapping("/restaurant/{restaurantId}")
+  public java.util.List<ReviewResponse> getReviewsByRestaurant(@PathVariable Long restaurantId) {
+    return reviewService.getReviewsByRestaurant(restaurantId);
+  }
 }

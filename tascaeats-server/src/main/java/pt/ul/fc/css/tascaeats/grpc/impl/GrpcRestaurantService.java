@@ -124,6 +124,8 @@ public class GrpcRestaurantService extends RestaurantServiceGrpc.RestaurantServi
         .setCity(res.city())
         .setCuisineType(res.cuisineType() != null ? res.cuisineType() : "")
         .setIsOpen(res.isOpen())
+        .setAverageRating(res.averageRating())
+        .setReviewCount(res.reviewCount())
         .build();
   }
 }

@@ -12,4 +12,6 @@ public record RestaurantResponse(
     String cuisineType,
     boolean isOpen,
     Long adminId,
-    Long currentMenuId) {}
+    Long currentMenuId,
+    double averageRating,
+    int reviewCount) {}

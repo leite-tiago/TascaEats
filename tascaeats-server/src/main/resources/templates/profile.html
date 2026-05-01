@@ -240,7 +240,28 @@
           <div class="cart-item-controls">
             ${cancellable ? `<button class="btn btn-secondary btn-sm" style="color:var(--danger);" onclick="handleCancel(${o.id})">Cancelar</button>` : ''}
             <button class="btn btn-secondary btn-sm" onclick="toggleOrderDetails(${o.id})">Ver Detalhes</button>
-            ${o.status === 'DELIVERED' ? `<button class="btn btn-primary btn-sm" onclick="openReviewModal(${o.id}, '${esc(o.items[0].restaurantName)}', ${o.items[0].restaurantId})">Avaliar</button>` : ''}
+          </div>
+          <div style="width:100%; display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+            ${o.status === 'DELIVERED' ? 
+              (() => {
+                const uniqueRestaurants = [];
+                const seen = new Set();
+                o.items.forEach(item => {
+                  if (!seen.has(item.restaurantId)) {
+                    seen.add(item.restaurantId);
+                    uniqueRestaurants.push({ id: item.restaurantId, name: item.restaurantName });
+                  }
+                });
+                return uniqueRestaurants.map(rest => {
+                  const reviewed = o.reviewedRestaurantIds && o.reviewedRestaurantIds.includes(rest.id);
+                  if (reviewed) {
+                    return `<span style="font-size:0.75rem; color:var(--success); background:rgba(76,175,80,0.1); padding:4px 8px; border-radius:4px;">✅ ${esc(rest.name)} avaliado</span>`;
+                  } else {
+                    return `<button class="btn btn-primary btn-sm" onclick="openReviewModal(${o.id}, '${esc(rest.name)}', ${rest.id})">Avaliar ${esc(rest.name)}</button>`;
+                  }
+                }).join('');
+              })() : ''
+            }
           </div>
           <div id="details-${o.id}" style="display:none; width:100%; margin-top:12px; padding:16px; background:rgba(0,0,0,0.2); border-radius:var(--radius-md); border:1px solid var(--border-glass); font-size:0.85rem;">
             <div style="font-weight:700; margin-bottom:10px; color:var(--text-primary); border-bottom:1px solid var(--border-glass); padding-bottom:6px;">Produtos</div>
@@ -297,7 +318,13 @@
       document.getElementById('ratingValue').value = val;
       const stars = document.getElementById('starRating').children;
       for (let i = 0; i < 5; i++) {
-        stars[i].textContent = i < val ? '★' : '☆';
+        if (i < val) {
+          stars[i].textContent = '★';
+          stars[i].classList.remove('star-empty');
+        } else {
+          stars[i].textContent = '☆';
+          stars[i].classList.add('star-empty');
+        }
       }
     }
 

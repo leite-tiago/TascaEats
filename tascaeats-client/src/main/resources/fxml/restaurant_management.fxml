@@ -119,6 +119,13 @@
                     <Button text="Fechar Restaurante" onAction="#handleClose" prefWidth="160"
                             style="-fx-background-color: #F44336; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"/>
                 </HBox>
+
+                <VBox fx:id="reviewsPane" spacing="10" visible="false" VBox.vgrow="ALWAYS" style="-fx-padding: 20 0 0 0;">
+                    <Separator style="-fx-background-color: #333;"/>
+                    <Label text="Avaliações dos Clientes" textFill="#ff5722" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+                    <ListView fx:id="reviewsListView" VBox.vgrow="ALWAYS" 
+                              style="-fx-control-inner-background: #1e1e1e; -fx-border-color: #333; -fx-text-fill: white;"/>
+                </VBox>
             </VBox>
         </HBox>
     </VBox>

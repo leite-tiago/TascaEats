@@ -8,5 +8,6 @@ public record ReviewResponse(
     String comment,
     LocalDateTime createdAt,
     Long customerId,
+    String customerName,
     Long restaurantId,
     Long orderId) {}

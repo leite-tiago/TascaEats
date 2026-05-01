@@ -46,6 +46,8 @@ message Restaurant {
   string city = 5;
   string cuisine_type = 6;
   bool is_open = 7;
+  double average_rating = 8;
+  int32 review_count = 9;
 }
 
 message Product {
@@ -83,6 +85,8 @@ message Review {
   int64 restaurant_id = 4;
   int32 rating = 5;
   string comment = 6;
+  string customer_name = 7;
+  string created_at = 8;
 }
 
 message ReviewList {
