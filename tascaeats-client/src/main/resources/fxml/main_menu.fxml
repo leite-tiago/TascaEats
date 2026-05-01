@@ -33,4 +33,13 @@
     <Button text="H — Gerir Produtos" onAction="#goToProductManagement" prefWidth="380"
             style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
 
+    <Button text="K — Gerir Pagamentos" onAction="#goToPaymentManagement" prefWidth="380"
+            style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
+
+    <Button text="L — Atualizar Estado de Pedidos" onAction="#goToOrderStatusManagement" prefWidth="380"
+            style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
+
+    <Button text="M — Atribuir Entregadores" onAction="#goToAssignCourierManagement" prefWidth="380"
+            style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #ff5722; -fx-border-radius: 4; -fx-padding: 12; -fx-cursor: hand; -fx-font-size: 13;"/>
+
 </VBox>
