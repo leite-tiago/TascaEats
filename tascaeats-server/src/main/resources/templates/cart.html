@@ -22,7 +22,7 @@
           <a href="/cart" class="active">🛒 Carrinho</a>
           <span class="cart-count" id="cart-count" style="display:none;">0</span>
         </li>
-        <li><a href="/profile">👤 Perfil</a></li>
+        <li><a href="/profile">📦 Encomendas</a></li>
         <li><button class="btn-logout" id="logoutBtn">Sair</button></li>
       </ul>
     </div>
@@ -169,19 +169,25 @@
         const subtotal = item.price * item.quantity;
         total += subtotal;
 
+        const itemId = item.isMenu ? item.menuId : item.productId;
+        const itemName = item.isMenu ? `📋 ${item.name}` : item.name;
+        const itemMeta = item.isMenu 
+          ? `<div style="font-size:0.75rem; color:var(--text-secondary);">${item.products.map(p => p.name).join(', ')}</div>`
+          : `<span class="cart-item-restaurant">${esc(item.restaurantName)}</span>`;
+
         // Cart item row
         const row = document.createElement('div');
         row.className = 'cart-item';
         row.innerHTML = `
         <div class="cart-item-info">
-          <span class="cart-item-name">${esc(item.name)}</span>
-          <span class="cart-item-restaurant">${esc(item.restaurantName)}</span>
+          <span class="cart-item-name">${esc(itemName)}</span>
+          ${itemMeta}
           <span class="cart-item-price">${subtotal.toFixed(2)} €</span>
         </div>
         <div class="cart-item-controls">
-          <button class="qty-btn" onclick="changeQty(${item.productId}, -1)">−</button>
+          <button class="qty-btn" onclick="changeQty(${itemId}, -1, ${item.isMenu})">−</button>
           <span style="min-width:24px; text-align:center; font-weight:600;">${item.quantity}</span>
-          <button class="qty-btn" onclick="changeQty(${item.productId}, 1)">+</button>
+          <button class="qty-btn" onclick="changeQty(${itemId}, 1, ${item.isMenu})">+</button>
         </div>
       `;
         itemsEl.appendChild(row);
@@ -189,15 +195,15 @@
         // Summary row
         const srow = document.createElement('div');
         srow.className = 'summary-row';
-        srow.innerHTML = `<span>${esc(item.name)} × ${item.quantity}</span><span>${subtotal.toFixed(2)} €</span>`;
+        srow.innerHTML = `<span>${esc(itemName)} × ${item.quantity}</span><span>${subtotal.toFixed(2)} €</span>`;
         summaryEl.appendChild(srow);
       });
 
       totalEl.textContent = total.toFixed(2) + ' €';
     }
 
-    function changeQty(productId, delta) {
-      updateCartItemQty(productId, delta);
+    function changeQty(id, delta, isMenu) {
+      updateCartItemQty(id, delta, isMenu);
       renderCart();
     }
 
@@ -276,11 +282,34 @@
       btn.innerHTML = '<span class="spinner"></span>';
 
       try {
-        // 1. Create order
+        // 1. Expand cart items (flatten menus)
+        const flattenedItems = [];
+        cart.forEach(item => {
+          if (item.isMenu) {
+            item.products.forEach(p => {
+              // Verificamos se já existe esse produto no array (de outro restaurante ou individual)
+              const existing = flattenedItems.find(fi => fi.productId === (p.id || p.productId));
+              if (existing) {
+                existing.quantity += item.quantity;
+              } else {
+                flattenedItems.push({ productId: p.id || p.productId, quantity: item.quantity });
+              }
+            });
+          } else {
+            const existing = flattenedItems.find(fi => fi.productId === item.productId);
+            if (existing) {
+              existing.quantity += item.quantity;
+            } else {
+              flattenedItems.push({ productId: item.productId, quantity: item.quantity });
+            }
+          }
+        });
+
+        // 2. Create order
         const orderReq = {
           customerId: session.userId,
           deliveryAddressId: parseInt(addressId),
-          items: cart.map(i => ({ productId: i.productId, quantity: i.quantity }))
+          items: flattenedItems
         };
         const order = await apiPost('/api/orders', orderReq);
         showToast('Pedido #' + order.id + ' criado com sucesso!', 'success');

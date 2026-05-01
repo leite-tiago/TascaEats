@@ -43,8 +43,8 @@ public class RestaurantSpecification {
       if (cuisineType == null || cuisineType.isBlank()) {
         return criteriaBuilder.conjunction();
       }
-      return criteriaBuilder.equal(
-          criteriaBuilder.lower(root.get("cuisineType")), cuisineType.toLowerCase());
+      return criteriaBuilder.like(
+          criteriaBuilder.lower(root.get("cuisineType")), "%" + cuisineType.toLowerCase() + "%");
     };
   }
 

@@ -47,4 +47,9 @@ public class RestaurantController {
       @PathVariable Long id, @RequestBody UpdateRestaurantStatusRequest request) {
     return restaurantService.updateStatus(id, request.status());
   }
+
+  @GetMapping("/{id}")
+  public RestaurantResponse getById(@PathVariable Long id) {
+    return restaurantService.findById(id);
+  }
 }

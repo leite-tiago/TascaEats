@@ -60,29 +60,53 @@ function saveCart(cart) {
 
 function addToCart(product) {
   const cart = getCart();
-  const idx = cart.findIndex(i => i.productId === product.productId);
+  const idx = cart.findIndex(i => !i.isMenu && i.productId === product.productId);
   if (idx >= 0) {
     cart[idx].quantity += 1;
   } else {
-    cart.push({ ...product, quantity: 1 });
+    cart.push({ ...product, quantity: 1, isMenu: false });
   }
   saveCart(cart);
   showToast(`${product.name} adicionado ao carrinho`, 'success');
 }
 
-function removeFromCart(productId) {
+function addMenuToCart(menu) {
+  const cart = getCart();
+  // Usamos o menuId como chave única para o bundle
+  const idx = cart.findIndex(i => i.isMenu && i.menuId === menu.id);
+  if (idx >= 0) {
+    cart[idx].quantity += 1;
+  } else {
+    cart.push({
+      isMenu: true,
+      menuId: menu.id,
+      name: menu.name,
+      price: menu.products.reduce((sum, p) => sum + p.price, 0),
+      quantity: 1,
+      products: menu.products // Guardamos os produtos para o checkout
+    });
+  }
+  saveCart(cart);
+  showToast(`${menu.name} adicionado ao carrinho`, 'success');
+}
+
+function removeFromCart(id, isMenu = false) {
   let cart = getCart();
-  cart = cart.filter(i => i.productId !== productId);
+  if (isMenu) {
+    cart = cart.filter(i => !(i.isMenu && i.menuId === id));
+  } else {
+    cart = cart.filter(i => !( !i.isMenu && i.productId === id));
+  }
   saveCart(cart);
 }
 
-function updateCartItemQty(productId, delta) {
+function updateCartItemQty(id, delta, isMenu = false) {
   const cart = getCart();
-  const item = cart.find(i => i.productId === productId);
+  const item = cart.find(i => isMenu ? (i.isMenu && i.menuId === id) : (!i.isMenu && i.productId === id));
   if (item) {
     item.quantity += delta;
     if (item.quantity <= 0) {
-      removeFromCart(productId);
+      removeFromCart(id, isMenu);
       return;
     }
   }

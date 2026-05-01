@@ -118,10 +118,14 @@ public class MenuService {
                         p.getDescription(),
                         p.getPrice(),
                         p.isAvailable(),
+                        p.getCategory() != null ? p.getCategory().name() : null,
                         p.getRestaurant().getId(),
                         p.getRestaurant().getName()))
             .toList();
 
-    return new MenuResponse(menu.getId(), menu.getName(), productResponses);
+    List<Long> restaurantIds =
+        restaurantRepository.findByMenuId(menu.getId()).stream().map(Restaurant::getId).toList();
+
+    return new MenuResponse(menu.getId(), menu.getName(), productResponses, restaurantIds);
   }
 }

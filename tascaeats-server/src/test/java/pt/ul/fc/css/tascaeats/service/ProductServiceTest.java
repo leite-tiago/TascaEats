@@ -48,7 +48,7 @@ class ProductServiceTest {
   @Test
   void addToRestaurant_succeeds() {
     CreateProductRequest req =
-        new CreateProductRequest("Francesinha", "Prato típico", new BigDecimal("12.50"), true);
+        new CreateProductRequest("Francesinha", "Prato típico", new BigDecimal("12.50"), true, null);
 
     ProductResponse resp = productService.addToRestaurant(restaurant.getId(), req);
 
@@ -61,7 +61,7 @@ class ProductServiceTest {
 
   @Test
   void addToRestaurant_nonExistentRestaurant_throwsNotFoundException() {
-    CreateProductRequest req = new CreateProductRequest("X", "Y", BigDecimal.TEN, true);
+    CreateProductRequest req = new CreateProductRequest("X", "Y", BigDecimal.TEN, true, null);
     assertThrows(NotFoundException.class, () -> productService.addToRestaurant(99999L, req));
   }
 
@@ -70,11 +70,11 @@ class ProductServiceTest {
   @Test
   void listByRestaurant_returnsOnlyVisibleProducts() {
     productService.addToRestaurant(
-        restaurant.getId(), new CreateProductRequest("A", "Desc A", BigDecimal.ONE, true));
+        restaurant.getId(), new CreateProductRequest("A", "Desc A", BigDecimal.ONE, true, null));
 
     ProductResponse deletable =
         productService.addToRestaurant(
-            restaurant.getId(), new CreateProductRequest("B", "Desc B", BigDecimal.TEN, true));
+            restaurant.getId(), new CreateProductRequest("B", "Desc B", BigDecimal.TEN, true, null));
 
     // Soft-delete product B
     productService.softDelete(deletable.id());
@@ -96,10 +96,10 @@ class ProductServiceTest {
     ProductResponse created =
         productService.addToRestaurant(
             restaurant.getId(),
-            new CreateProductRequest("Old", "Old desc", new BigDecimal("5.00"), true));
+            new CreateProductRequest("Old", "Old desc", new BigDecimal("5.00"), true, null));
 
     UpdateProductRequest upd =
-        new UpdateProductRequest("New", "New desc", new BigDecimal("7.50"), false);
+        new UpdateProductRequest("New", "New desc", new BigDecimal("7.50"), false, null);
 
     ProductResponse updated = productService.update(created.id(), upd);
 
@@ -111,7 +111,7 @@ class ProductServiceTest {
 
   @Test
   void update_nonExistent_throwsNotFoundException() {
-    UpdateProductRequest upd = new UpdateProductRequest("X", "Y", BigDecimal.ONE, true);
+    UpdateProductRequest upd = new UpdateProductRequest("X", "Y", BigDecimal.ONE, true, null);
     assertThrows(NotFoundException.class, () -> productService.update(99999L, upd));
   }
 
@@ -121,7 +121,7 @@ class ProductServiceTest {
   void softDelete_setsDeletedAndUnavailable() {
     ProductResponse created =
         productService.addToRestaurant(
-            restaurant.getId(), new CreateProductRequest("ToRemove", "Desc", BigDecimal.TEN, true));
+            restaurant.getId(), new CreateProductRequest("ToRemove", "Desc", BigDecimal.TEN, true, null));
 
     productService.softDelete(created.id());
 
@@ -134,12 +134,12 @@ class ProductServiceTest {
   void softDelete_cannotUpdateDeletedProduct() {
     ProductResponse created =
         productService.addToRestaurant(
-            restaurant.getId(), new CreateProductRequest("Del", "D", BigDecimal.ONE, true));
+            restaurant.getId(), new CreateProductRequest("Del", "D", BigDecimal.ONE, true, null));
 
     productService.softDelete(created.id());
 
     // loadProduct looks for non-deleted products
-    UpdateProductRequest upd = new UpdateProductRequest("X", "Y", BigDecimal.ONE, true);
+    UpdateProductRequest upd = new UpdateProductRequest("X", "Y", BigDecimal.ONE, true, null);
     assertThrows(NotFoundException.class, () -> productService.update(created.id(), upd));
   }
 }

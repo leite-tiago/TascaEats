@@ -36,7 +36,7 @@ public class Menu {
   private String name;
 
   /** Produtos deste menu. */
-  @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @ManyToMany
   @JoinTable(
       name = "menu_products",
       joinColumns = @JoinColumn(name = "menu_id"),

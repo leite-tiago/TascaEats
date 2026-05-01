@@ -23,4 +23,7 @@ public interface RestaurantRepository
           + "WHERE LOWER(r.name) LIKE LOWER(CONCAT('%', :name, '%')) "
           + "AND LOWER(r.city) LIKE LOWER(CONCAT('%', :city, '%'))")
   List<Restaurant> search(@Param("name") String name, @Param("city") String city);
+
+  @Query("SELECT r FROM Restaurant r WHERE r.currentMenu.id = :menuId")
+  List<Restaurant> findByMenuId(@Param("menuId") Long menuId);
 }

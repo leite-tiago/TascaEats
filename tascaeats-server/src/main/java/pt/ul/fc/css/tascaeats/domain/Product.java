@@ -66,10 +66,15 @@ public class Product {
   }
 
   public Product(String name, String description, BigDecimal price, Restaurant restaurant) {
+    this(name, description, price, restaurant, ProductCategory.OTHER);
+  }
+
+  public Product(String name, String description, BigDecimal price, Restaurant restaurant, ProductCategory category) {
     this.name = name;
     this.description = description;
     this.price = price;
     this.restaurant = restaurant;
+    this.category = category;
     this.available = true;
     this.deleted = false;
   }
@@ -148,5 +153,18 @@ public class Product {
 
   public void incrementPopularity() {
     this.popularity++;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) return true;
+    if (o == null || getClass() != o.getClass()) return false;
+    Product product = (Product) o;
+    return id != null && id.equals(product.id);
+  }
+
+  @Override
+  public int hashCode() {
+    return id != null ? id.hashCode() : 0;
   }
 }

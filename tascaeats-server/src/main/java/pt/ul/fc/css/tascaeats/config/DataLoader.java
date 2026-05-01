@@ -9,6 +9,7 @@ import pt.ul.fc.css.tascaeats.domain.AppUser;
 import pt.ul.fc.css.tascaeats.domain.Menu;
 import pt.ul.fc.css.tascaeats.domain.Product;
 import pt.ul.fc.css.tascaeats.domain.Restaurant;
+import pt.ul.fc.css.tascaeats.domain.ProductCategory;
 import pt.ul.fc.css.tascaeats.domain.RestaurantStatus;
 import pt.ul.fc.css.tascaeats.domain.UserRole;
 import pt.ul.fc.css.tascaeats.repository.AppUserRepository;
@@ -78,32 +79,32 @@ public class DataLoader {
 
       // ── Produtos ──────────────────────────────────────────
       // Tasca do Zé
-      productRepo.save(new Product("Francesinha", "Francesinha tradicional", new BigDecimal("12.50"), rest1));
-      productRepo.save(new Product("Bacalhau à Brás", "Bacalhau desfiado", new BigDecimal("15.00"), rest1));
-      productRepo.save(new Product("Bifana", "Bifana no pão", new BigDecimal("4.50"), rest1));
-      Product esgotado = new Product("Polvo à Lagareiro", "Polvo grelhado", new BigDecimal("22.00"), rest1);
+      productRepo.save(new Product("Francesinha", "Francesinha tradicional", new BigDecimal("12.50"), rest1, ProductCategory.MAIN_COURSE));
+      productRepo.save(new Product("Bacalhau à Brás", "Bacalhau desfiado", new BigDecimal("15.00"), rest1, ProductCategory.MAIN_COURSE));
+      productRepo.save(new Product("Bifana", "Bifana no pão", new BigDecimal("4.50"), rest1, ProductCategory.SNACK));
+      Product esgotado = new Product("Polvo à Lagareiro", "Polvo grelhado", new BigDecimal("22.00"), rest1, ProductCategory.MAIN_COURSE);
       esgotado.setAvailable(false);
       productRepo.save(esgotado);
-
+ 
       // Cantina do Porto
-      productRepo.save(new Product("Tripas à Moda do Porto", "Tripas tradicionais", new BigDecimal("11.00"), rest2));
-      productRepo.save(new Product("Cachorrinho", "Cachorro quente à moda do Porto", new BigDecimal("5.50"), rest2));
-      productRepo.save(new Product("Pastel de Nata", "Pastel de nata artesanal", new BigDecimal("1.50"), rest2));
-
+      productRepo.save(new Product("Tripas à Moda do Porto", "Tripas tradicionais", new BigDecimal("11.00"), rest2, ProductCategory.MAIN_COURSE));
+      productRepo.save(new Product("Cachorrinho", "Cachorro quente à moda do Porto", new BigDecimal("5.50"), rest2, ProductCategory.SNACK));
+      productRepo.save(new Product("Pastel de Nata", "Pastel de nata artesanal", new BigDecimal("1.50"), rest2, ProductCategory.DESSERT));
+ 
       // Pizza Place
-      Product p1 = productRepo.save(new Product("Margherita", "Tomate, mozzarella e manjericão", new BigDecimal("10.00"), rest3));
-      Product p2 = productRepo.save(new Product("Pepperoni", "Tomate, mozzarella e pepperoni", new BigDecimal("12.00"), rest3));
-      Product p3 = productRepo.save(new Product("Coca-Cola", "Lata 33cl", new BigDecimal("1.80"), rest3));
-
+      Product p1 = productRepo.save(new Product("Margherita", "Tomate, mozzarella e manjericão", new BigDecimal("10.00"), rest3, ProductCategory.MAIN_COURSE));
+      Product p2 = productRepo.save(new Product("Pepperoni", "Tomate, mozzarella e pepperoni", new BigDecimal("12.00"), rest3, ProductCategory.MAIN_COURSE));
+      Product p3 = productRepo.save(new Product("Coca-Cola", "Lata 33cl", new BigDecimal("1.80"), rest3, ProductCategory.DRINK));
+ 
       // Sushi House
-      productRepo.save(new Product("Combinado 16 peças", "Mix de sushi e sashimi", new BigDecimal("18.00"), rest4));
-      productRepo.save(new Product("Gyoza de Porco", "5 peças", new BigDecimal("5.00"), rest4));
-
+      productRepo.save(new Product("Combinado 16 peças", "Mix de sushi e sashimi", new BigDecimal("18.00"), rest4, ProductCategory.MAIN_COURSE));
+      productRepo.save(new Product("Gyoza de Porco", "5 peças", new BigDecimal("5.00"), rest4, ProductCategory.STARTER));
+ 
       // Burger Joint
-      Product b1 = productRepo.save(new Product("Classic Burger", "Carne, queijo e alface", new BigDecimal("8.50"), rest5));
-      Product b2 = productRepo.save(new Product("Cheese Lover", "Double cheese burger", new BigDecimal("10.50"), rest5));
-      Product b3 = productRepo.save(new Product("Batatas Fritas", "Dose individual", new BigDecimal("2.50"), rest5));
-
+      Product b1 = productRepo.save(new Product("Classic Burger", "Carne, queijo e alface", new BigDecimal("8.50"), rest5, ProductCategory.MAIN_COURSE));
+      Product b2 = productRepo.save(new Product("Cheese Lover", "Double cheese burger", new BigDecimal("10.50"), rest5, ProductCategory.MAIN_COURSE));
+      Product b3 = productRepo.save(new Product("Batatas Fritas", "Dose individual", new BigDecimal("2.50"), rest5, ProductCategory.SNACK));
+ 
       // ── Menus ─────────────────────────────────────────────
       Menu menuFastFood = new Menu("Menu Fast Food");
       menuFastFood.addProduct(p3); // Coca-Cola

@@ -4,7 +4,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pt.ul.fc.css.tascaeats.domain.Product;
+import pt.ul.fc.css.tascaeats.domain.ProductCategory;
 import pt.ul.fc.css.tascaeats.domain.Restaurant;
+import pt.ul.fc.css.tascaeats.repository.MenuRepository;
 import pt.ul.fc.css.tascaeats.repository.ProductRepository;
 import pt.ul.fc.css.tascaeats.services.NotFoundException;
 import pt.ul.fc.css.tascaeats.web_dto.CreateProductRequest;
@@ -26,10 +28,15 @@ public class ProductService {
 
   private final ProductRepository productRepository;
   private final RestaurantService restaurantService;
+  private final MenuRepository menuRepo;
 
-  public ProductService(ProductRepository productRepository, RestaurantService restaurantService) {
+  public ProductService(
+      ProductRepository productRepository,
+      RestaurantService restaurantService,
+      MenuRepository menuRepo) {
     this.productRepository = productRepository;
     this.restaurantService = restaurantService;
+    this.menuRepo = menuRepo;
   }
 
   /**
@@ -42,7 +49,12 @@ public class ProductService {
   public ProductResponse addToRestaurant(Long restaurantId, CreateProductRequest req) {
     Restaurant restaurant = restaurantService.loadRestaurant(restaurantId);
 
-    Product product = new Product(req.name(), req.description(), req.price(), restaurant);
+    ProductCategory cat = ProductCategory.OTHER;
+    if (req.category() != null) {
+      try { cat = ProductCategory.valueOf(req.category()); } catch (Exception e) {}
+    }
+
+    Product product = new Product(req.name(), req.description(), req.price(), restaurant, cat);
     product.setAvailable(req.available());
 
     product = productRepository.save(product);
@@ -57,10 +69,28 @@ public class ProductService {
    */
   @Transactional(readOnly = true)
   public List<ProductResponse> listByRestaurant(Long restaurantId) {
-    // Garante que o restaurante existe
-    restaurantService.loadRestaurant(restaurantId);
+    Restaurant restaurant = restaurantService.loadRestaurant(restaurantId);
 
-    return productRepository.findVisibleByRestaurant(restaurantId).stream()
+    List<Product> products = productRepository.findVisibleByRestaurant(restaurantId);
+
+    // Adiciona produtos do menu atual, se existir
+    if (restaurant.getCurrentMenu() != null) {
+      for (Product p : restaurant.getCurrentMenu().getProducts()) {
+        if (!p.isDeleted() && !products.contains(p)) {
+          products.add(p);
+        }
+      }
+    }
+
+    return products.stream().map(this::toResponse).toList();
+  }
+
+  @Transactional(readOnly = true)
+  public List<ProductResponse> listByMenu(Long menuId) {
+    return menuRepo.findById(menuId)
+        .orElseThrow(() -> new NotFoundException("Menu não encontrado"))
+        .getProducts().stream()
+        .filter(p -> !p.isDeleted())
         .map(this::toResponse)
         .toList();
   }
@@ -80,8 +110,9 @@ public class ProductService {
       Boolean available,
       Integer minOrders,
       java.time.LocalDateTime from,
-      java.time.LocalDateTime to) {
-
+      java.time.LocalDateTime to,
+      Long restaurantId) {
+ 
     org.springframework.data.jpa.domain.Specification<Product> spec =
         org.springframework.data.jpa.domain.Specification.where(
                 pt.ul.fc.css.tascaeats.repository.specification.ProductSpecification.nameContains(
@@ -97,7 +128,10 @@ public class ProductService {
                     available))
             .and(
                 pt.ul.fc.css.tascaeats.repository.specification.ProductSpecification
-                    .hasMinOrdersInPeriod(minOrders, from, to));
+                    .hasMinOrdersInPeriod(minOrders, from, to))
+            .and(
+                pt.ul.fc.css.tascaeats.repository.specification.ProductSpecification.belongsToRestaurant(
+                    restaurantId));
 
     return productRepository.findAll(spec).stream().map(this::toResponse).toList();
   }
@@ -116,6 +150,9 @@ public class ProductService {
     product.setDescription(req.description());
     product.setPrice(req.price());
     product.setAvailable(req.available());
+    if (req.category() != null) {
+      try { product.setCategory(ProductCategory.valueOf(req.category())); } catch (Exception e) {}
+    }
 
     product = productRepository.save(product);
     return toResponse(product);
@@ -148,6 +185,7 @@ public class ProductService {
         p.getDescription(),
         p.getPrice(),
         p.isAvailable(),
+        p.getCategory() != null ? p.getCategory().name() : null,
         p.getRestaurant().getId(),
         p.getRestaurant().getName());
   }

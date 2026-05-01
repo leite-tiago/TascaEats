@@ -41,6 +41,11 @@ public class ProductController {
     return productService.listByRestaurant(restaurantId);
   }
 
+  @GetMapping("/menu/{menuId}")
+  public List<ProductResponse> listByMenu(@PathVariable Long menuId) {
+    return productService.listByMenu(menuId);
+  }
+
   @GetMapping("/search")
   public List<ProductResponse> search(
       @org.springframework.web.bind.annotation.RequestParam(required = false) String name,
@@ -60,6 +65,7 @@ public class ProductController {
           @org.springframework.format.annotation.DateTimeFormat(
               iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME)
           java.time.LocalDateTime to,
+      @org.springframework.web.bind.annotation.RequestParam(required = false) Long restaurantId,
       HttpSession session) {
 
     if (available != null) {
@@ -72,7 +78,7 @@ public class ProductController {
     }
 
     return productService.search(
-        name, minPrice, maxPrice, category, available, minOrders, from, to);
+        name, minPrice, maxPrice, category, available, minOrders, from, to, restaurantId);
   }
 
   @PutMapping("/{id}")

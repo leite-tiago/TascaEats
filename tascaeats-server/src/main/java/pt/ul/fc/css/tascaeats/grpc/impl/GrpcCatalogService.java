@@ -46,7 +46,8 @@ public class GrpcCatalogService extends CatalogServiceGrpc.CatalogServiceImplBas
               request.getName(),
               request.getDescription(),
               java.math.BigDecimal.valueOf(request.getPrice()),
-              true // available by default
+              true, // available by default
+              request.getCategory()
               );
       var result = productService.addToRestaurant(request.getRestaurantId(), domainReq);
       responseObserver.onNext(mapToProto(result));
@@ -121,7 +122,8 @@ public class GrpcCatalogService extends CatalogServiceGrpc.CatalogServiceImplBas
               request.getName(),
               request.getDescription(),
               java.math.BigDecimal.valueOf(request.getPrice()),
-              request.getAvailable());
+              request.getAvailable(),
+              request.getCategory());
       var result = productService.update(request.getId(), domainReq);
       responseObserver.onNext(mapToProto(result));
       responseObserver.onCompleted();
@@ -160,7 +162,7 @@ public class GrpcCatalogService extends CatalogServiceGrpc.CatalogServiceImplBas
         .setDescription(res.description())
         .setPrice(res.price().doubleValue())
         .setAvailable(res.available())
-        .setCategory("") // TODO: Map category if needed
+        .setCategory(res.category() != null ? res.category() : "")
         .build();
   }
 }

@@ -99,4 +99,14 @@ public class ProductSpecification {
       return criteriaBuilder.greaterThanOrEqualTo(subquery, (long) minOrders);
     };
   }
+
+  // Filtrar produtos de um restaurante específico
+  public static Specification<Product> belongsToRestaurant(Long restaurantId) {
+    return (root, query, criteriaBuilder) -> {
+      if (restaurantId == null) {
+        return criteriaBuilder.conjunction();
+      }
+      return criteriaBuilder.equal(root.get("restaurant").get("id"), restaurantId);
+    };
+  }
 }
