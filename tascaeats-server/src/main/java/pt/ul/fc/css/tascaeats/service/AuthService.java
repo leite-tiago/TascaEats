@@ -10,7 +10,9 @@ import pt.ul.fc.css.tascaeats.web_dto.LoginResponse;
 /**
  * Serviço de autenticação (mock).
  *
- * <p>Caso de uso A: "Login com autenticação — qualquer palavra-passe será aceite contanto que o
+ * <p>
+ * Caso de uso A: "Login com autenticação -qualquer palavra-passe será aceite
+ * contanto que o
  * utilizador seja válido."
  */
 @Service
@@ -24,20 +26,20 @@ public class AuthService {
   }
 
   /**
-   * Autenticação mock: aceita qualquer password desde que o e-mail corresponda a um utilizador
+   * Autenticação mock: aceita qualquer password desde que o e-mail corresponda a
+   * um utilizador
    * ativo existente.
    *
-   * @param email e-mail do utilizador
-   * @param password password (ignorada — mock)
+   * @param email    e-mail do utilizador
+   * @param password password (ignorada -mock)
    * @return dados de login do utilizador
    * @throws NotFoundException se o e-mail não existir
    */
   public LoginResponse loginMock(String email, String password) {
-    AppUser user =
-        appUserRepository
-            .findByEmail(email)
-            .orElseThrow(
-                () -> new NotFoundException("Utilizador não encontrado com o email: " + email));
+    AppUser user = appUserRepository
+        .findByEmail(email)
+        .orElseThrow(
+            () -> new NotFoundException("Utilizador não encontrado com o email: " + email));
 
     if (!user.isActive()) {
       throw new pt.ul.fc.css.tascaeats.services.BusinessException(

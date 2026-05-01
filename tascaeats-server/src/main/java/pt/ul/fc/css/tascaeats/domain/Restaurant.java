@@ -20,8 +20,11 @@ import java.util.List;
 /**
  * Restaurante z.
  *
- * <p>"O sistema permite a um administrador criar e gerir um ou mais restaurantes, definindo o nome,
- * o NIF e a morada do estabelecimento. O restaurante possui um cardápio composto por vários
+ * <p>
+ * "O sistema permite a um administrador criar e gerir um ou mais restaurantes,
+ * definindo o nome,
+ * o NIF e a morada do estabelecimento. O restaurante possui um cardápio
+ * composto por vários
  * produtos. O restaurante pode também abrir e fechar para receber pedidos."
  */
 @Entity
@@ -32,7 +35,8 @@ public class Restaurant {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @Version private Long version;
+  @Version
+  private Long version;
 
   @Column(nullable = false)
   private String name;
@@ -50,14 +54,15 @@ public class Restaurant {
   @Column(nullable = false)
   private RestaurantStatus status = RestaurantStatus.CLOSED;
 
-  @Column private String cuisineType;
+  @Column
+  private String cuisineType;
 
   /** Administrador responsável por este restaurante. */
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "admin_id", nullable = false)
   private AppUser admin;
 
-  /** Cardápio do restaurante — lista de produtos. */
+  /** Cardápio do restaurante -lista de produtos. */
   @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<Product> products = new ArrayList<>();
 
@@ -173,7 +178,8 @@ public class Restaurant {
   /**
    * Verifica se o restaurante está aberto para receber pedidos.
    *
-   * <p>"Não é possível fazer pedido a restaurantes fechados."
+   * <p>
+   * "Não é possível fazer pedido a restaurantes fechados."
    *
    * @return {@code true} se o status é OPEN
    */

@@ -13,7 +13,7 @@ public class MainApp extends Application {
     FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/login.fxml"));
     Parent root = loader.load();
 
-    primaryStage.setTitle("TascaEats — Login");
+    primaryStage.setTitle("TascaEats -Login");
     primaryStage.setScene(new Scene(root, 400, 450));
     primaryStage.show();
   }

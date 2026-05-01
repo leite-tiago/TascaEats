@@ -8,7 +8,8 @@ import javafx.stage.Stage;
 
 public class MainMenuController {
 
-  @FXML private Button goToRegisterUserBtn;
+  @FXML
+  private Button goToRegisterUserBtn;
 
   @FXML
   private void goToRegisterUser() {
@@ -69,7 +70,7 @@ public class MainMenuController {
       Parent root = FXMLLoader.load(getClass().getResource("/fxml/login.fxml"));
       Stage stage = (Stage) goToRegisterUserBtn.getScene().getWindow();
       stage.setScene(new javafx.scene.Scene(root, 400, 450));
-      stage.setTitle("TascaEats — Login");
+      stage.setTitle("TascaEats -Login");
       stage.centerOnScreen();
     } catch (Exception e) {
       e.printStackTrace();

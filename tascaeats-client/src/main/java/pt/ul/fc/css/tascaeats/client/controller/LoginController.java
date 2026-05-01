@@ -77,7 +77,7 @@ public class LoginController {
             
             Stage stage = (Stage) loginButton.getScene().getWindow();
             stage.setScene(new Scene(root, 650, 600));
-            stage.setTitle("TascaEats — Painel de Gestão (Nativo)");
+            stage.setTitle("TascaEats -Painel de Gestão (Nativo)");
             stage.centerOnScreen();
             stage.show();
         } catch (IOException e) {

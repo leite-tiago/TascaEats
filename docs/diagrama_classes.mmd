@@ -50,9 +50,10 @@ classDiagram
             -Long version
             -int rating
             -String comment
-            -LocalDateTime reviewDate
-            -AppUser client
+            -LocalDateTime createdAt
+            -AppUser customer
             -Restaurant restaurant
+            -Order order
         }
 
 
@@ -283,8 +284,9 @@ classDiagram
     %% Relações domain
     AppUser --> UserRole : role
     AppUser "1" --> "*" Address : addresses
-    Review "*" --> "1" AppUser : client
+    Review "*" --> "1" AppUser : customer
     Review "*" --> "1" Restaurant : restaurant
+    Review "*" --> "1" Order : order
     Restaurant --> RestaurantStatus : status
     Restaurant "1" --> "1" AppUser : admin
     Restaurant "*" --> "1" Menu : currentMenu
@@ -368,7 +370,8 @@ classDiagram
         class ReviewRepository {
             <<interface>>
             +findByRestaurantId(Long) List~Review~
-            +findByClientId(Long) List~Review~
+            +findByCustomerId(Long) List~Review~
+            +findByOrderIdAndRestaurantId(Long, Long) Optional~Review~
         }
 
         class JpaRepository {
@@ -432,6 +435,7 @@ classDiagram
         class OrderService {
             <<Service>>
             -OrderRepository orderRepository
+            -ReviewRepository reviewRepository
             -UserService userService
             -RestaurantService restaurantService
             -ProductService productService
@@ -473,7 +477,10 @@ classDiagram
         class ReviewService {
             <<Service>>
             -ReviewRepository reviewRepository
-            +createReview(CreateReviewRequest) ReviewResponse
+            -UserService userService
+            -RestaurantService restaurantService
+            -OrderService orderService
+            +createReview(ReviewRequest) ReviewResponse
             +getReviewsByRestaurant(Long) List~ReviewResponse~
         }
 
@@ -507,6 +514,7 @@ classDiagram
     DeliveryService --> DeliveryRepository
     ReviewService --> ReviewRepository
     MenuService --> MenuRepository
+    OrderService --> ReviewRepository
 
     %% Dependências service → service
     RestaurantService --> UserService
@@ -517,6 +525,9 @@ classDiagram
     PaymentService --> OrderService
     DeliveryService --> OrderService
     DeliveryService --> UserService
+    ReviewService --> OrderService
+    ReviewService --> RestaurantService
+    ReviewService --> UserService
 
     %% ═══════════════════════════════════════
     %% PACKAGE: web
@@ -596,14 +607,14 @@ classDiagram
         class ReviewController {
             <<RestController>>
             -ReviewService reviewService
-            +createReview(CreateReviewRequest) ReviewResponse
+            +createReview(ReviewRequest) ReviewResponse
             +getRestaurantReviews(Long) List~ReviewResponse~
         }
 
         class MenuController {
             <<RestController>>
             -MenuService menuService
-            +createMenu(CreateMenuRequest) MenuResponse
+            +createMenu(MenuRequest) MenuResponse
             +getMenuById(Long) MenuResponse
         }
 
@@ -779,6 +790,7 @@ classDiagram
             +Long customerId
             +Long restaurantId
             +List~OrderItemResponse~ items
+            +List~Long~ reviewedRestaurantIds
         }
 
         class OrderItemResponse {
@@ -835,30 +847,29 @@ classDiagram
             +LocalDateTime deliveryTime
         }
 
-        class CreateReviewRequest {
+        class ReviewRequest {
             <<record>>
-            +Long clientId
+            +Long customerId
             +Long restaurantId
+            +Long orderId
             +int rating
             +String comment
         }
-
+        
         class ReviewResponse {
             <<record>>
             +Long id
             +int rating
             +String comment
-            +LocalDateTime reviewDate
+            +LocalDateTime createdAt
+            +Long customerId
+            +String customerName
+            +Long restaurantId
+            +Long orderId
         }
 
-        class CreateMenuRequest {
+        class MenuRequest {
             <<record>>
-            +String name
-        }
-
-        class UpdateMenuRequest {
-            <<record>>
-            +Long id
             +String name
         }
 
@@ -990,7 +1001,7 @@ classDiagram
     %% ESTILOS POR PACKAGE
     %% ═══════════════════════════════════════
 
-    %% DOMAIN — Azul
+    %% DOMAIN -Azul
     style AppUser fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
     style UserRole fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
     style Restaurant fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
@@ -1004,7 +1015,7 @@ classDiagram
     style Delivery fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
     style DeliveryStatus fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
 
-    %% REPOSITORY — Roxo
+    %% REPOSITORY -Roxo
     style AppUserRepository fill:#ede9fe,stroke:#8b5cf6,color:#3b1f7a
     style RestaurantRepository fill:#ede9fe,stroke:#8b5cf6,color:#3b1f7a
     style ProductRepository fill:#ede9fe,stroke:#8b5cf6,color:#3b1f7a
@@ -1013,7 +1024,7 @@ classDiagram
     style DeliveryRepository fill:#ede9fe,stroke:#8b5cf6,color:#3b1f7a
     style JpaRepository fill:#ede9fe,stroke:#8b5cf6,color:#3b1f7a
 
-    %% SERVICE — Laranja
+    %% SERVICE -Laranja
     style AuthService fill:#ffedd5,stroke:#f97316,color:#7c2d12
     style UserService fill:#ffedd5,stroke:#f97316,color:#7c2d12
     style RestaurantService fill:#ffedd5,stroke:#f97316,color:#7c2d12
@@ -1024,7 +1035,7 @@ classDiagram
     style BusinessException fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
     style NotFoundException fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
 
-    %% WEB — Verde-azulado
+    %% WEB -Verde-azulado
     style AuthController fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
     style UserController fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
     style RestaurantController fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
@@ -1036,7 +1047,7 @@ classDiagram
     style ApiErrorResponse fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
     style HttpSession fill:#e5e7eb,stroke:#6b7280,color:#1f2937
 
-    %% WEB.DTO — Rosa
+    %% WEB.DTO -Rosa
     style LoginRequest fill:#fce7f3,stroke:#ec4899,color:#831843
     style LoginResponse fill:#fce7f3,stroke:#ec4899,color:#831843
     style CreateUserRequest fill:#fce7f3,stroke:#ec4899,color:#831843
@@ -1060,10 +1071,10 @@ classDiagram
     style UpdateDeliveryTimeRequest fill:#fce7f3,stroke:#ec4899,color:#831843
     style DeliveryResponse fill:#fce7f3,stroke:#ec4899,color:#831843
 
-    %% CONFIG — Verde
+    %% CONFIG -Verde
     style OpenApiConfig fill:#d4edda,stroke:#28a745,color:#000
 
-    %% GRPC — Amarelo
+    %% GRPC -Amarelo
     style AuthServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
     style UserServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
     style RestaurantServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
@@ -1073,5 +1084,5 @@ classDiagram
     style PaymentServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
     style DeliveryServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
 
-    %% WEB_MVC — Cor-de-rosa pálido
+    %% WEB_MVC -Cor-de-rosa pálido
     style FrontendController fill:#fdf4ff,stroke:#d946ef,color:#4a044e
