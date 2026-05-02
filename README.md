@@ -20,8 +20,7 @@ Faculdade de Ciências da Universidade de Lisboa · Engenharia Informática · 2
 | Vídeo                                             | Link           |
 |---------------------------------------------------|----------------|
 | Demonstração completa dos Casos de Uso da Fase 1  | [ver vídeo](https://youtu.be/qX6VBcA2L3c) |
-| Interface Web (Thymeleaf) -Fase 2                | TODO           |
-| Interface Nativa (JavaFX/gRPC) -Fase 2           | TODO           |
+| Demonstração completa dos Casos de Uso da Fase 2  | [ver vídeo](https://youtu.be/iMTtWbE4Zqc) |
 
 ---
 
