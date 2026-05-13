@@ -1,40 +1,110 @@
 services:
+  # Base de Dados do Monólito
   pgserver:
-    image: postgres:18.3-alpine3.23
+    image: postgres:15.1-alpine
     container_name: pgserver
     volumes:
-      - postgres-data:/var/lib/postgresql/
-    expose:
-      - 5432
-    ports:
-      - 5432:5432
-    networks:
-      - dbnet
+      - postgres-monolith-data:/var/lib/postgresql/data
     environment:
       - POSTGRES_USER=user
       - POSTGRES_PASSWORD=password
       - POSTGRES_DB=postgres
+    networks:
+      - tasca-net
     restart: unless-stopped
 
-  # APP*****************************************
+  # Base de Dados do Microserviço de Entregas
+  pgdelivery:
+    image: postgres:15.1-alpine
+    container_name: pgdelivery
+    volumes:
+      - postgres-delivery-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=delivery_db
+    networks:
+      - tasca-net
+    restart: unless-stopped
+
+  # Kafka Infrastructure
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - tasca-net
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - tasca-net
+
+  # Monólito
   springbootapp:
-    image: myapp:latest
+    image: tascaeats-monolith:latest
     build:
       context: .
-    container_name: java_app
+      dockerfile: Dockerfile
+    container_name: java_monolith
     restart: unless-stopped
     depends_on:
       - pgserver
+      - kafka
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://pgserver:5432/postgres
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
     networks:
-      - dbnet
+      - tasca-net
+
+  # Microserviço de Entregas
+  deliveryapp:
+    image: tascaeats-delivery:latest
+    build:
+      context: .
+      dockerfile: tascaeats-delivery/Dockerfile
+    container_name: java_delivery
+    restart: unless-stopped
+    depends_on:
+      - pgdelivery
+      - kafka
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://pgdelivery:5432/delivery_db
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    networks:
+      - tasca-net
+
+  # Reverse Proxy (Entry Point)
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_proxy
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
     ports:
-      - 8080:8080
-      - 9090:9090
+      - "80:80"      # REST
+      - "9090:9090"  # gRPC
+    depends_on:
+      - springbootapp
+      - deliveryapp
+    networks:
+      - tasca-net
 
 volumes:
-  postgres-data:
-
+  postgres-monolith-data:
+  postgres-delivery-data:
 
 networks:
-  dbnet:
+  tasca-net:
     driver: bridge

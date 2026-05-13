@@ -1,6 +1,6 @@
-# TascaEats -Delivery de Comida 🍽️
+# TascaEats - Delivery de Comida 🍽️
 
-**Construção de Sistemas de Software -Fase 1 & Fase 2**
+**Construção de Sistemas de Software - Fase 3 **
 Faculdade de Ciências da Universidade de Lisboa · Engenharia Informática · 2025/2026
 
 ---
@@ -21,6 +21,7 @@ Faculdade de Ciências da Universidade de Lisboa · Engenharia Informática · 2
 |---------------------------------------------------|----------------|
 | Demonstração completa dos Casos de Uso da Fase 1  | [ver vídeo](https://youtu.be/qX6VBcA2L3c) |
 | Demonstração completa dos Casos de Uso da Fase 2  | [ver vídeo](https://youtu.be/iMTtWbE4Zqc) |
+| Migração e Arquitetura de Microserviços (Fase 3)  | [link em breve] |
 
 ---
 
@@ -35,44 +36,38 @@ Na **Fase 2**, o foco é a **revisão do backend** e o **desenvolvimento de duas
 - **Interface Web (Thymeleaf)** -Renderização server-side para consultas e operações de cliente.
 - **Interface Nativa (JavaFX + gRPC)** -Aplicação desktop para inserção e gestão de dados administrativos.
 
-### Novidades da Fase 2
+### Novidades da Fase 3: Migração para Microserviços
 
-- Avaliações de restaurantes por clientes após compra.
-- Um pedido pode conter produtos de **diferentes restaurantes**.
-- Clientes com **múltiplas moradas** (escolha no momento do pedido).
-- **Atribuição automática** de entregadores a pedidos.
-- Distinção dos tipos de pagamento (Multibanco → bandeira do cartão; MBWay → telemóvel; Numerário → troco).
-- **Menus partilhados** entre restaurantes (ex.: cadeia de restaurantes).
-- **Filtros avançados** para utilizadores, restaurantes, produtos e menus.
+Com o crescimento do sistema, foi realizada a migração de um Monólito para uma **Arquitetura de Microserviços**, focando na extração do domínio de **Gestão de Entregas**.
+
+- **Separação de Domínios**: O domínio de Entregas foi movido para o microserviço `tascaeats-delivery`.
+- **Comunicação Assíncrona**: Uso de **Apache Kafka** para comunicação baseada em eventos (Event-Driven Architecture).
+- **Isolamento de Dados**: Cada serviço possui a sua própria base de dados PostgreSQL.
+- **Reverse Proxy**: Configuração do **Nginx** para roteamento centralizado de pedidos REST e gRPC.
+- **Consistência Eventual**: Sincronização de estados entre serviços via mensagens.
 
 ---
 
-## Arquitetura do Projeto (Multi-Módulo Maven)
-
-O projeto está organizado em 3 módulos Maven:
+O projeto está organizado em 4 módulos Maven:
 
 ```
 tascaeats/
 ├── pom.xml                  # POM pai (multi-módulo)
+├── nginx.conf               # Configuração do Reverse Proxy
 ├── tascaeats-api/           # Contratos gRPC (.proto) e classes geradas
-│   └── src/main/proto/
-│       └── tascaeats.proto
-├── tascaeats-server/        # Backend Spring Boot (REST + gRPC)
-│   └── src/main/java/pt/ul/fc/css/tascaeats/
-│       ├── config/          # Configurações (DataLoader, OpenAPI/Swagger)
-│       ├── domain/          # Entidades JPA
-│       ├── repository/      # Repositórios Spring Data JPA + Specifications
-│       ├── service/         # Camada de serviço com lógica de negócio
-│       ├── services/        # Exceções: BusinessException, NotFoundException
-│       ├── grpc/impl/       # Implementações dos serviços gRPC
-│       ├── web/             # Controllers REST + Thymeleaf UI
-│       └── web_dto/         # DTOs de request e response
+├── tascaeats-server/        # Monólito (Catálogo, Pedidos, Utilizadores)
+├── tascaeats-delivery/      # NOVO: Microserviço de Entregas (Kafka + DB Isolada)
 └── tascaeats-client/        # Cliente JavaFX (interface nativa)
-    └── src/main/java/pt/ul/fc/css/tascaeats/client/
-        ├── MainApp.java
-        └── controller/      # Controllers JavaFX
-    └── src/main/resources/fxml/  # Vistas FXML
 ```
+
+### Tecnologias de Infraestrutura (Fase 3)
+
+| Componente | Tecnologia | Descrição |
+|------------|------------|-----------|
+| **Reverse Proxy** | Nginx | Ponto de entrada único (Porta 80) |
+| **Messaging** | Apache Kafka | Comunicação assíncrona entre serviços |
+| **Orquestração** | Docker Compose | Gestão de containers e rede interna |
+| **Bases de Dados** | PostgreSQL | Duas instâncias isoladas (Monolith e Delivery) |
 
 ### Comunicação
 
@@ -227,13 +222,23 @@ O diagrama de classes do domínio está disponível na pasta [`docs/`](docs/):
 docker-compose up -d --build
 ```
 
-Isto arranca dois containers:
+Isto arranca toda a infraestrutura necessária:
 
-| Container   | Porta  | Descrição                             |
-|-------------|--------|---------------------------------------|
-| `pgserver`  | `5432` | Base de dados PostgreSQL              |
-| `java_app`  | `8080` | Aplicação Spring Boot (REST + gRPC)   |
-|             | `9090` | Servidor gRPC (para o cliente JavaFX) |
+| Serviço         | Porta (Ext) | Descrição                                  |
+|-----------------|-------------|--------------------------------------------|
+| `nginx`         | `80`        | Entry point para REST (Thymeleaf/Swagger)  |
+| `nginx`         | `9090`      | Entry point para gRPC (JavaFX)             |
+| `pgserver`      | `5432`      | DB do Monólito                             |
+| `pgdelivery`    | `5433`      | DB do Microserviço de Entregas             |
+| `kafka`         | `9092`      | Broker de mensagens                        |
+| `springbootapp` | `8080`      | Monólito (Interno)                         |
+| `deliveryapp`   | `8081`      | Microserviço de Entregas (Interno)         |
+
+### 2. Aceder às Interfaces
+
+- **Web (via Proxy)**: [http://localhost/](http://localhost/)
+- **Swagger (via Proxy)**: [http://localhost/swagger-ui.html](http://localhost/swagger-ui.html)
+- **Cliente JavaFX**: Continua a apontar para `localhost:9090` (agora gerido pelo Nginx).
 
 ### 2. Aceder à Interface Web (Thymeleaf)
 
@@ -302,13 +307,3 @@ docker-compose up -d --build
 ```
 
 ---
-
-## Questões de Negócio (Validação do Modelo de Dados)
-
-O modelo de base de dados gerado permite responder às seguintes questões:
-
-1. **Média do troco** em pagamentos com numerário.
-2. **Item mais pedido** de um restaurante.
-3. **Entregador com mais entregas** para um restaurante específico.
-4. **Restaurante mais popular** de uma franquia específica.
-5. **Cliente com mais pedidos** num intervalo de tempo específico.

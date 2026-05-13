@@ -13,6 +13,7 @@
         <module>tascaeats-api</module>
         <module>tascaeats-server</module>
         <module>tascaeats-client</module>
+        <module>tascaeats-delivery</module>
     </modules>
 
     <properties>
