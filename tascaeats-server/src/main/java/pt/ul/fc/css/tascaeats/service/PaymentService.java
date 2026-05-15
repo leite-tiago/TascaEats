@@ -13,6 +13,9 @@ import pt.ul.fc.css.tascaeats.services.BusinessException;
 import pt.ul.fc.css.tascaeats.services.NotFoundException;
 import pt.ul.fc.css.tascaeats.web_dto.CreatePaymentRequest;
 import pt.ul.fc.css.tascaeats.web_dto.PaymentResponse;
+import pt.ul.fc.css.tascaeats.kafka.OrderPaidEvent;
+import org.springframework.kafka.core.KafkaTemplate;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Serviço para gestão de pagamentos.
@@ -28,10 +31,15 @@ public class PaymentService {
 
   private final PaymentRepository paymentRepository;
   private final OrderService orderService;
+  private final KafkaTemplate<String, String> kafkaTemplate;
+  private final ObjectMapper objectMapper;
 
-  public PaymentService(PaymentRepository paymentRepository, OrderService orderService) {
+  public PaymentService(PaymentRepository paymentRepository, OrderService orderService, 
+                        KafkaTemplate<String, String> kafkaTemplate, ObjectMapper objectMapper) {
     this.paymentRepository = paymentRepository;
     this.orderService = orderService;
+    this.kafkaTemplate = kafkaTemplate;
+    this.objectMapper = objectMapper;
   }
 
   /**
@@ -78,6 +86,13 @@ public class PaymentService {
 
     order.setStatus(OrderStatus.PAID);
     order.setPayment(payment);
+
+    try {
+      OrderPaidEvent event = new OrderPaidEvent(order.getId(), order.getDeliveryAddress().getAddress(), order.getCustomer().getName());
+      kafkaTemplate.send("order-paid", String.valueOf(order.getId()), objectMapper.writeValueAsString(event));
+    } catch (Exception e) {
+      throw new BusinessException("Erro ao notificar microserviço de entregas: " + e.getMessage());
+    }
 
     // A atribuição do entregador pode ser feita quando o estado passa para READY ou PAID.
     // O OrderService cuida disso em updateStatus se for explícito.

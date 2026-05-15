@@ -10,6 +10,7 @@ COPY pom.xml .
 COPY tascaeats-api ./tascaeats-api
 COPY tascaeats-server ./tascaeats-server
 COPY tascaeats-client ./tascaeats-client
+COPY tascaeats-delivery ./tascaeats-delivery
 
 # Build only the API and Server modules
 # -pl: project list

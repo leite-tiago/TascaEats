@@ -244,15 +244,15 @@ Isto arranca toda a infraestrutura necessária:
 
 Abrir no browser:
 
-- **Página inicial**: [http://localhost:8080/](http://localhost:8080/)
-- **Login**: [http://localhost:8080/login](http://localhost:8080/login)
-- **Pesquisa de restaurantes**: [http://localhost:8080/search](http://localhost:8080/search)
+- **Página inicial**: [http://localhost/](http://localhost/)
+- **Login**: [http://localhost/login](http://localhost/login)
+- **Pesquisa de restaurantes**: [http://localhost/search](http://localhost/search)
 
 > A interface web permite: registo de clientes, pesquisa de restaurantes e produtos (com filtros), criação de pedidos e cancelamento.
 
 ### 3. Aceder à API REST (Swagger)
 
-- **Swagger UI**: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+- **Swagger UI**: [http://localhost/swagger-ui.html](http://localhost/swagger-ui.html)
 
 ### 4. Executar o Cliente JavaFX (Interface Nativa)
 

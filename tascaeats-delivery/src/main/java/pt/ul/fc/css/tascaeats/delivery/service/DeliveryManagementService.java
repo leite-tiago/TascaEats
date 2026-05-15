@@ -10,6 +10,9 @@ import pt.ul.fc.css.tascaeats.delivery.domain.DeliveryStatus;
 import pt.ul.fc.css.tascaeats.delivery.dto.DeliveryResponse;
 import pt.ul.fc.css.tascaeats.delivery.exception.BusinessException;
 import pt.ul.fc.css.tascaeats.delivery.exception.NotFoundException;
+import pt.ul.fc.css.tascaeats.delivery.dto.DeliveryStatusEvent;
+import org.springframework.kafka.core.KafkaTemplate;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import pt.ul.fc.css.tascaeats.delivery.repository.CourierRepository;
 import pt.ul.fc.css.tascaeats.delivery.repository.DeliveryRepository;
 
@@ -38,11 +41,16 @@ public class DeliveryManagementService {
 
   private final DeliveryRepository deliveryRepository;
   private final CourierRepository courierRepository;
+  private final KafkaTemplate<String, String> kafkaTemplate;
+  private final ObjectMapper objectMapper;
 
   public DeliveryManagementService(
-      DeliveryRepository deliveryRepository, CourierRepository courierRepository) {
+      DeliveryRepository deliveryRepository, CourierRepository courierRepository,
+      KafkaTemplate<String, String> kafkaTemplate, ObjectMapper objectMapper) {
     this.deliveryRepository = deliveryRepository;
     this.courierRepository = courierRepository;
+    this.kafkaTemplate = kafkaTemplate;
+    this.objectMapper = objectMapper;
   }
 
   /**
@@ -68,6 +76,8 @@ public class DeliveryManagementService {
 
     courier.setAvailable(false);
     courierRepository.save(courier);
+
+    emitDeliveryStatusEvent(delivery);
 
     return toResponse(delivery);
   }
@@ -96,6 +106,8 @@ public class DeliveryManagementService {
 
         courier.setAvailable(false);
         courierRepository.save(courier);
+
+        emitDeliveryStatusEvent(delivery);
 
         return toResponse(delivery);
       }
@@ -133,6 +145,7 @@ public class DeliveryManagementService {
     delivery.setStatus(DeliveryStatus.PICKED_UP);
 
     delivery = deliveryRepository.save(delivery);
+    emitDeliveryStatusEvent(delivery);
     return toResponse(delivery);
   }
 
@@ -157,6 +170,7 @@ public class DeliveryManagementService {
     courierRepository.save(courier);
 
     delivery = deliveryRepository.save(delivery);
+    emitDeliveryStatusEvent(delivery);
     return toResponse(delivery);
   }
 
@@ -181,6 +195,7 @@ public class DeliveryManagementService {
     }
 
     delivery = deliveryRepository.save(delivery);
+    emitDeliveryStatusEvent(delivery);
     return toResponse(delivery);
   }
 
@@ -223,5 +238,21 @@ public class DeliveryManagementService {
         d.getStatus(),
         d.getPickupTime(),
         d.getDeliveryTime());
+  }
+
+  private void emitDeliveryStatusEvent(Delivery delivery) {
+    try {
+      DeliveryStatusEvent event = new DeliveryStatusEvent(
+          delivery.getOrderId(),
+          delivery.getId(),
+          delivery.getCourier().getId(),
+          delivery.getStatus().name(),
+          delivery.getPickupTime(),
+          delivery.getDeliveryTime());
+      kafkaTemplate.send("delivery-status-changed", String.valueOf(delivery.getOrderId()), objectMapper.writeValueAsString(event));
+    } catch (Exception e) {
+      // Log or handle exception properly, using System.err as fallback since there is no logger available here yet
+      System.err.println("Erro ao notificar monólito de mudança de status: " + e.getMessage());
+    }
   }
 }
