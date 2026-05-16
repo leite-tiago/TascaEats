@@ -85,9 +85,9 @@ public class CourierService {
    * @return lista de entregadores que satisfazem os critérios
    */
   @Transactional(readOnly = true)
-  public List<CourierResponse> search(String name, Boolean available) {
+  public List<CourierResponse> search(String name, String city, Boolean available) {
     Specification<Courier> spec =
-        Specification.where(nameContains(name)).and(isAvailable(available));
+        Specification.where(nameContains(name)).and(cityContains(city)).and(isAvailable(available));
 
     return courierRepository.findAll(spec).stream().map(this::toResponse).toList();
   }
@@ -142,6 +142,15 @@ public class CourierService {
         return cb.conjunction();
       }
       return cb.like(cb.lower(root.get("name")), "%" + name.toLowerCase() + "%");
+    };
+  }
+
+  private static Specification<Courier> cityContains(String city) {
+    return (root, query, cb) -> {
+      if (city == null || city.isBlank()) {
+        return cb.conjunction();
+      }
+      return cb.like(cb.lower(root.get("city")), "%" + city.toLowerCase() + "%");
     };
   }
 

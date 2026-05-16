@@ -45,7 +45,7 @@ public class DeliveryController {
   public DeliveryResponse assignCourier(
       @PathVariable Long orderId, @RequestBody AssignCourierRequest request) {
     return deliveryManagementService.assignCourier(
-        orderId, request.courierId(), "Morada a definir via evento");
+        orderId, request.courierId(), request.deliveryAddress());
   }
 
   @GetMapping("/order/{orderId}")

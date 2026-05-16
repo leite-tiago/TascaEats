@@ -56,8 +56,9 @@ public class CourierController {
   @GetMapping("/search")
   public List<CourierResponse> search(
       @RequestParam(required = false) String name,
+      @RequestParam(required = false) String city,
       @RequestParam(required = false) Boolean available) {
-    return courierService.search(name, available);
+    return courierService.search(name, city, available);
   }
 
   @GetMapping("/{id}")
