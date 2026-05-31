@@ -11,24 +11,29 @@ import pt.ul.fc.css.tascaeats.grpc.Order;
 import pt.ul.fc.css.tascaeats.grpc.OrderServiceGrpc;
 import pt.ul.fc.css.tascaeats.grpc.PayOrderRequest;
 import pt.ul.fc.css.tascaeats.grpc.UpdateOrderStatusRequest;
-import pt.ul.fc.css.tascaeats.service.DeliveryService;
 import pt.ul.fc.css.tascaeats.service.OrderService;
 import pt.ul.fc.css.tascaeats.service.PaymentService;
 import pt.ul.fc.css.tascaeats.web_dto.CreatePaymentRequest;
 import pt.ul.fc.css.tascaeats.web_dto.OrderItemRequest;
+import org.springframework.kafka.core.KafkaTemplate;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import pt.ul.fc.css.tascaeats.kafka.ManualAssignmentEvent;
 
 @GrpcService
 public class GrpcOrderService extends OrderServiceGrpc.OrderServiceImplBase {
 
   private final OrderService orderService;
   private final PaymentService paymentService;
-  private final DeliveryService deliveryService;
+  private final KafkaTemplate<String, String> kafkaTemplate;
+  private final ObjectMapper objectMapper;
 
   public GrpcOrderService(
-      OrderService orderService, PaymentService paymentService, DeliveryService deliveryService) {
+      OrderService orderService, PaymentService paymentService,
+      KafkaTemplate<String, String> kafkaTemplate, ObjectMapper objectMapper) {
     this.orderService = orderService;
     this.paymentService = paymentService;
-    this.deliveryService = deliveryService;
+    this.kafkaTemplate = kafkaTemplate;
+    this.objectMapper = objectMapper;
   }
 
   @Override
@@ -120,7 +125,13 @@ public class GrpcOrderService extends OrderServiceGrpc.OrderServiceImplBase {
   public void assignCourier(
       AssignCourierRequest request, StreamObserver<com.google.protobuf.Empty> responseObserver) {
     try {
-      deliveryService.assignCourier(request.getOrderId(), request.getCourierId());
+      var order = orderService.getOrderById(request.getOrderId());
+      ManualAssignmentEvent event = new ManualAssignmentEvent(
+          request.getOrderId(),
+          request.getCourierId(),
+          order.deliveryAddress().address()
+      );
+      kafkaTemplate.send("manual-courier-assignment-requested", String.valueOf(request.getOrderId()), objectMapper.writeValueAsString(event));
       responseObserver.onNext(com.google.protobuf.Empty.newBuilder().build());
       responseObserver.onCompleted();
     } catch (Exception e) {
