@@ -8,6 +8,7 @@ import pt.ul.fc.css.tascaeats.delivery.domain.Courier;
 import pt.ul.fc.css.tascaeats.delivery.dto.CourierResponse;
 import pt.ul.fc.css.tascaeats.delivery.dto.CreateCourierRequest;
 import pt.ul.fc.css.tascaeats.delivery.dto.UpdateCourierRequest;
+import pt.ul.fc.css.tascaeats.delivery.dto.CourierEvent;
 import pt.ul.fc.css.tascaeats.delivery.exception.BusinessException;
 import pt.ul.fc.css.tascaeats.delivery.exception.NotFoundException;
 import pt.ul.fc.css.tascaeats.delivery.repository.CourierRepository;
@@ -113,6 +114,30 @@ public class CourierService {
     courier.setActive(false);
     courier.setAvailable(false);
     courierRepository.save(courier);
+  }
+
+  /** Sincroniza os dados do entregador a partir de eventos do monólito. */
+  public void syncCourier(CourierEvent event) {
+    Courier courier = courierRepository.findByExternalId(event.externalId()).orElse(null);
+    if ("DELETE".equalsIgnoreCase(event.action())) {
+      if (courier != null) {
+        courier.setActive(false);
+        courier.setAvailable(false);
+        courierRepository.save(courier);
+      }
+    } else {
+      if (courier == null) {
+        courier = new Courier(event.externalId(), event.name(), event.email(), event.address(), event.city());
+      } else {
+        courier.setName(event.name());
+        courier.setEmail(event.email());
+        courier.setAddress(event.address());
+        courier.setCity(event.city());
+      }
+      courier.setAvailable(event.available());
+      courier.setActive(event.active());
+      courierRepository.save(courier);
+    }
   }
 
   /** Carrega um entregador pelo ID ou lança NotFoundException. */

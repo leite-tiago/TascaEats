@@ -4,6 +4,9 @@ import java.util.List;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.kafka.core.KafkaTemplate;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import pt.ul.fc.css.tascaeats.kafka.CourierEvent;
 import pt.ul.fc.css.tascaeats.domain.Address;
 import pt.ul.fc.css.tascaeats.domain.AppUser;
 import pt.ul.fc.css.tascaeats.domain.UserRole;
@@ -28,10 +31,18 @@ public class UserService {
 
   private final AppUserRepository appUserRepository;
   private final AddressRepository addressRepository;
+  private final KafkaTemplate<String, String> kafkaTemplate;
+  private final ObjectMapper objectMapper;
 
-  public UserService(AppUserRepository appUserRepository, AddressRepository addressRepository) {
+  public UserService(
+      AppUserRepository appUserRepository,
+      AddressRepository addressRepository,
+      KafkaTemplate<String, String> kafkaTemplate,
+      ObjectMapper objectMapper) {
     this.appUserRepository = appUserRepository;
     this.addressRepository = addressRepository;
+    this.kafkaTemplate = kafkaTemplate;
+    this.objectMapper = objectMapper;
   }
 
   /**
@@ -52,6 +63,8 @@ public class UserService {
     // Create the initial address entry so it appears in the cart
     Address initialAddr = new Address(req.address(), req.city(), user);
     addressRepository.save(initialAddr);
+
+    publishCourierEvent("CREATE", user);
 
     return toResponse(user);
   }
@@ -100,6 +113,7 @@ public class UserService {
     user.setCourierAvailable(req.courierAvailable());
 
     user = appUserRepository.save(user);
+    publishCourierEvent("UPDATE", user);
     return toResponse(user);
   }
 
@@ -107,7 +121,28 @@ public class UserService {
   public void delete(Long id) {
     AppUser user = loadUser(id);
     user.setActive(false);
-    appUserRepository.save(user);
+    user = appUserRepository.save(user);
+    publishCourierEvent("DELETE", user);
+  }
+
+  private void publishCourierEvent(String action, AppUser user) {
+    if (user.getRole() == UserRole.COURIER) {
+      try {
+        CourierEvent event = new CourierEvent(
+            action,
+            user.getId(),
+            user.getName(),
+            user.getEmail(),
+            user.getAddress(),
+            user.getCity(),
+            user.isCourierAvailable(),
+            user.isActive()
+        );
+        kafkaTemplate.send("courier-events", String.valueOf(user.getId()), objectMapper.writeValueAsString(event));
+      } catch (Exception e) {
+        throw new BusinessException("Erro ao sincronizar entregador no Kafka: " + e.getMessage());
+      }
+    }
   }
 
   /** Carrega um utilizador pelo ID ou lança NotFoundException. */
