@@ -41,7 +41,6 @@ public class OrderService {
   private final ProductService productService;
   private final AddressRepository addressRepository;
   private final AppUserRepository appUserRepository;
-  private final DeliveryService deliveryService;
   private final pt.ul.fc.css.tascaeats.repository.ReviewRepository reviewRepository;
 
   public OrderService(
@@ -50,14 +49,12 @@ public class OrderService {
       ProductService productService,
       AddressRepository addressRepository,
       AppUserRepository appUserRepository,
-      DeliveryService deliveryService,
       pt.ul.fc.css.tascaeats.repository.ReviewRepository reviewRepository) {
     this.orderRepository = orderRepository;
     this.userService = userService;
     this.productService = productService;
     this.addressRepository = addressRepository;
     this.appUserRepository = appUserRepository;
-    this.deliveryService = deliveryService;
     this.reviewRepository = reviewRepository;
   }
 
@@ -149,9 +146,6 @@ public class OrderService {
     order.setStatus(status);
     order = orderRepository.save(order);
 
-    if (status == OrderStatus.READY) {
-      assignCourierToOrder(order);
-    }
 
     return toResponse(order);
   }
@@ -166,19 +160,6 @@ public class OrderService {
     return toResponse(order);
   }
 
-  public void assignCourierToOrder(Order order) {
-    List<AppUser> couriers = appUserRepository.findByRole(UserRole.COURIER);
-    for (AppUser courier : couriers) {
-      if (courier.isActive() && courier.isCourierAvailable()) {
-        try {
-          deliveryService.assignCourier(order.getId(), courier.getId());
-          return;
-        } catch (Exception e) {
-          // Ignora e tenta o próximo
-        }
-      }
-    }
-  }
 
   protected Order loadOrder(Long id) {
     return orderRepository

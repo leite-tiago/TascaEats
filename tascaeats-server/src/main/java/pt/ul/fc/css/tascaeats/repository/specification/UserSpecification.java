@@ -4,7 +4,6 @@ import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
 import pt.ul.fc.css.tascaeats.domain.AppUser;
-import pt.ul.fc.css.tascaeats.domain.Delivery;
 import pt.ul.fc.css.tascaeats.domain.Order;
 import pt.ul.fc.css.tascaeats.domain.UserRole;
 
@@ -50,19 +49,8 @@ public class UserSpecification {
 
   // Filtrar entregadores pelo número mínimo de entregas realizadas
   // (só faz sentido para utilizadores com role COURIER)
+  // Nota: A lógica de entregas foi migrada para o microserviço, por isso este filtro passa a ser ignorado.
   public static Specification<AppUser> hasMinDeliveries(Integer minDeliveries) {
-    return (root, query, criteriaBuilder) -> {
-      if (minDeliveries == null) {
-        return criteriaBuilder.conjunction();
-      }
-      // SubQuery: conta quantas Deliveries têm este utilizador como courier
-      Subquery<Long> subquery = query.subquery(Long.class);
-      Root<Delivery> deliveryRoot = subquery.from(Delivery.class);
-      subquery
-          .select(criteriaBuilder.count(deliveryRoot))
-          .where(criteriaBuilder.equal(deliveryRoot.get("courier"), root));
-
-      return criteriaBuilder.greaterThanOrEqualTo(subquery, (long) minDeliveries);
-    };
+    return (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
   }
 }
