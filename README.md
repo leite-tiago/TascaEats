@@ -21,7 +21,7 @@ Faculdade de Ciências da Universidade de Lisboa · Engenharia Informática · 2
 |---------------------------------------------------|----------------|
 | Demonstração completa dos Casos de Uso da Fase 1  | [ver vídeo](https://youtu.be/qX6VBcA2L3c) |
 | Demonstração completa dos Casos de Uso da Fase 2  | [ver vídeo](https://youtu.be/iMTtWbE4Zqc) |
-| Migração e Arquitetura de Microserviços (Fase 3)  | [link em breve] |
+| Migração e Arquitetura de Microserviços (Fase 3)  | [ver vídeo](https://youtu.be/0F5fZr_SWEQ) |
 
 ---
 
