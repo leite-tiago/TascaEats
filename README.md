@@ -1,184 +1,295 @@
-# TascaEats - Delivery de Comida 🍽️
+# TascaEats - Food Delivery 🍽️
 
-**Construção de Sistemas de Software - Fase 3 **
-Faculdade de Ciências da Universidade de Lisboa · Engenharia Informática · 2025/2026
-
----
-
-## Equipa
-
-| Nome             | Nº Aluno |
-|------------------|----------|
-| Tiago Leite      | 61863    |
-| Rodrigo Frutuoso | 61865    |
-| Simão Alexandre  | 61874    |
+**Software Systems Construction - Phase 3**
+Faculty of Sciences, University of Lisbon · Computer Engineering · 2025/2026
 
 ---
 
-## Vídeos Demonstrativos
+## Team
 
-| Vídeo                                             | Link           |
-|---------------------------------------------------|----------------|
-| Demonstração completa dos Casos de Uso da Fase 1  | [ver vídeo](https://youtu.be/qX6VBcA2L3c) |
-| Demonstração completa dos Casos de Uso da Fase 2  | [ver vídeo](https://youtu.be/iMTtWbE4Zqc) |
-| Migração e Arquitetura de Microserviços (Fase 3)  | [ver vídeo](https://youtu.be/0F5fZr_SWEQ) |
-
----
-
-## Contextualização
-
-A consultoria espanhola **Compadres Sempre Saciados (CSS)** identificou uma oportunidade no mercado de entregas ao domicílio em Portugal e decidiu criar o **TascaEats**, um sistema de delivery de comida.
-
-Na **Fase 1**, o foco foi o desenvolvimento do backend como um sistema monolítico, expondo a lógica de negócio exclusivamente através de uma **API REST**.
-
-Na **Fase 2**, o foco é a **revisão do backend** e o **desenvolvimento de duas interfaces gráficas**:
-
-- **Interface Web (Thymeleaf)** -Renderização server-side para consultas e operações de cliente.
-- **Interface Nativa (JavaFX + gRPC)** -Aplicação desktop para inserção e gestão de dados administrativos.
-
-### Novidades da Fase 3: Migração para Microserviços
-
-Com o crescimento do sistema, foi realizada a migração de um Monólito para uma **Arquitetura de Microserviços**, focando na extração do domínio de **Gestão de Entregas**.
-
-- **Separação de Domínios**: O domínio de Entregas foi movido para o microserviço `tascaeats-delivery`.
-- **Comunicação Assíncrona**: Uso de **Apache Kafka** para comunicação baseada em eventos (Event-Driven Architecture).
-- **Isolamento de Dados**: Cada serviço possui a sua própria base de dados PostgreSQL.
-- **Reverse Proxy**: Configuração do **Nginx** para roteamento centralizado de pedidos REST e gRPC.
-- **Consistência Eventual**: Sincronização de estados entre serviços via mensagens.
+| Name              | Student ID |
+|-------------------|------------|
+| Tiago Leite       | 61863      |
+| Rodrigo Frutuoso  | 61865      |
+| Simão Alexandre   | 61874      |
 
 ---
 
-O projeto está organizado em 4 módulos Maven:
+## Demonstration Videos
+
+| Video                                               | Link           |
+|-----------------------------------------------------|----------------|
+| Full demo of Phase 1 use cases                      | [watch video](https://youtu.be/qX6VBcA2L3c) |
+| Full demo of Phase 2 use cases                      | [watch video](https://youtu.be/iMTtWbE4Zqc) |
+| Migration and Microservices Architecture (Phase 3)  | [watch video](https://youtu.be/0F5fZr_SWEQ) |
+
+---
+
+## Project Context
+
+The Spanish consultancy **Compadres Sempre Saciados (CSS)** identified an opportunity in the Portuguese home delivery market and decided to create **TascaEats**, a food delivery system.
+
+In **Phase 1**, the focus was on developing the backend as a monolithic system, exposing business logic exclusively through a **REST API**.
+
+In **Phase 2**, the focus was on **backend refactoring** and developing two graphical interfaces:
+
+- **Web Interface (Thymeleaf)** — Server-side rendering for customer-facing views and operations.
+- **Native Interface (JavaFX + gRPC)** — Desktop application for administrative data entry and management.
+
+### What's New in Phase 3: Migration to Microservices
+
+As the system grew, we migrated the monolith to a **Microservices Architecture**, focusing on extracting the **Delivery** domain.
+
+- **Domain Separation**: The Delivery domain was moved to the `tascaeats-delivery` microservice.
+- **Asynchronous Communication**: We use **Apache Kafka** for event-driven communication between services.
+- **Data Isolation**: Each service has its own PostgreSQL database.
+- **Reverse Proxy**: **Nginx** is configured to route REST and gRPC requests centrally.
+- **Eventual Consistency**: Services synchronize state via messages.
+
+---
+
+The project is organized into 4 Maven modules:
 
 ```
 tascaeats/
-├── pom.xml                  # POM pai (multi-módulo)
-├── nginx.conf               # Configuração do Reverse Proxy
-├── tascaeats-api/           # Contratos gRPC (.proto) e classes geradas
-├── tascaeats-server/        # Monólito (Catálogo, Pedidos, Utilizadores)
-├── tascaeats-delivery/      # NOVO: Microserviço de Entregas (Kafka + DB Isolada)
-└── tascaeats-client/        # Cliente JavaFX (interface nativa)
+├── pom.xml                  # Parent POM (multi-module)
+├── nginx.conf               # Reverse proxy configuration
+├── tascaeats-api/           # gRPC contracts (.proto) and generated classes
+├── tascaeats-server/        # Monolith (Catalog, Orders, Users)
+├── tascaeats-delivery/      # NEW: Delivery microservice (Kafka + isolated DB)
+└── tascaeats-client/        # JavaFX client (native interface)
 ```
 
-### Tecnologias de Infraestrutura (Fase 3)
+### Infrastructure Technologies (Phase 3)
 
-| Componente | Tecnologia | Descrição |
-|------------|------------|-----------|
-| **Reverse Proxy** | Nginx | Ponto de entrada único (Porta 80) |
-| **Messaging** | Apache Kafka | Comunicação assíncrona entre serviços |
-| **Orquestração** | Docker Compose | Gestão de containers e rede interna |
-| **Bases de Dados** | PostgreSQL | Duas instâncias isoladas (Monolith e Delivery) |
+| Component      | Technology     | Description |
+|----------------|----------------|-------------|
+| Reverse Proxy  | Nginx          | Single entry point (port 80) |
+| Messaging      | Apache Kafka   | Asynchronous communication between services |
+| Orchestration  | Docker Compose | Manages containers and internal network |
+| Databases      | PostgreSQL     | Two isolated instances (Monolith and Delivery) |
 
-### Comunicação
+### Communication
 
-| Interface     | Tecnologia | Comunicação com o Backend |
-|---------------|------------|---------------------------|
-| Web           | Thymeleaf  | Endpoints REST (server-side rendering) |
-| Nativa        | JavaFX     | gRPC (porta `9090`)       |
-| API REST      | Swagger    | HTTP (porta `8080`)       |
+| Interface | Technology | Backend communication |
+|-----------|-----------:|----------------------|
+| Web       | Thymeleaf  | REST endpoints (server-side rendering) |
+| Native    | JavaFX     | gRPC (port `9090`) |
+| REST API  | Swagger    | HTTP (port `8080`) |
 
 ---
 
-## Casos de Uso -Distribuição por Interface
+## Use Cases — Interface Distribution
 
-### Interface Web (Thymeleaf)
+### Web Interface (Thymeleaf)
 
-| #     | Caso de Uso                                  |
-|-------|----------------------------------------------|
-| **B** | Registo de Clientes                          |
-| **I** | Buscar produtos de um restaurante (filtros)  |
-| **J** | Criação de um pedido                         |
-
-### Ambas as Interfaces
-
-| #     | Caso de Uso                                  |
-|-------|----------------------------------------------|
-| **A** | Login com autenticação (mock)                |
-| **E** | Buscar por restaurantes (filtros)            |
-| **N** | Cancelamento de um pedido                    |
-
-### Interface Nativa (JavaFX + gRPC)
-
-| #     | Caso de Uso                                      |
+| #     | Use Case                                         |
 |-------|--------------------------------------------------|
-| **C** | Registo de Administradores e Entregadores        |
-| **D** | Verificar, remover e atualizar utilizadores      |
-| **F** | Gerir Restaurantes                               |
-| **G** | Gerir Menus                                      |
-| **H** | Gerir Produtos                                   |
-| **K** | Registo e processamento de pagamento             |
-| **L** | Atualização do estado do pedido                  |
-| **M** | Atribuição de um entregador a um pedido          |
+| **B** | Customer registration                             |
+| **I** | Search restaurant products (with filters)         |
+| **J** | Create an order                                  |
+
+### Both Interfaces
+
+| #     | Use Case                                         |
+|-------|--------------------------------------------------|
+| **A** | Login with mock authentication                   |
+| **E** | Search restaurants (with filters)                |
+| **N** | Cancel an order                                  |
+
+### Native Interface (JavaFX + gRPC)
+
+| #     | Use Case                                         |
+|-------|--------------------------------------------------|
+| **C** | Register administrators and couriers             |
+| **D** | Inspect, remove and update users                 |
+| **F** | Manage restaurants                               |
+| **G** | Manage menus                                     |
+| **H** | Manage products                                  |
+| **K** | Register and process payments                    |
+| **L** | Update order state                               |
+| **M** | Assign a courier to an order                     |
+# TascaEats - Food Delivery 🍽️
+
+**Software Systems Development - Phase 3**
+Faculty of Sciences, University of Lisbon · Computer Engineering · 2025/2026
+
+---
+
+## Team
+
+| Name              | Student ID |
+|-------------------|------------|
+| Tiago Leite       | 61863      |
+| Rodrigo Frutuoso  | 61865      |
+| Simão Alexandre   | 61874      |
+
+---
+
+## Demo Videos
+
+| Video                                           | Link                                            |
+|-------------------------------------------------|-------------------------------------------------|
+| Full demonstration of Phase 1 use cases         | [watch video](https://youtu.be/qX6VBcA2L3c)     |
+| Full demonstration of Phase 2 use cases         | [watch video](https://youtu.be/iMTtWbE4Zqc)     |
+| Migration and Microservices Architecture (Phase 3) | [watch video](https://youtu.be/0F5fZr_SWEQ) |
+
+---
+
+## Overview
+
+The Spanish consultancy **Compadres Sempre Saciados (CSS)** identified an opportunity in the home delivery market in Portugal and decided to create **TascaEats**, a food delivery system.
+
+In **Phase 1** the focus was the backend implemented as a monolith exposing business logic via a **REST API**.
+
+In **Phase 2** the focus was on **backend refactoring** and developing two graphical interfaces:
+
+- **Web Interface (Thymeleaf)** — Server-side rendered views for customer interactions.
+- **Native Interface (JavaFX + gRPC)** — Desktop application for administrative data management.
+
+### Phase 3 Highlights: Migration to Microservices
+
+As the system grew, we migrated the monolith to a **microservices architecture**, extracting the **Delivery** domain.
+
+- **Domain Separation**: Delivery domain moved to the `tascaeats-delivery` microservice.
+- **Asynchronous Communication**: Using **Apache Kafka** for event-driven messaging.
+- **Data Isolation**: Each service has its own PostgreSQL database.
+- **Reverse Proxy**: Nginx routes REST and gRPC requests centrally.
+- **Eventual Consistency**: Services synchronize state via messages.
+
+---
+
+The project is organized as a Maven multi-module repository:
+
+```
+tascaeats/
+├── pom.xml                  # Parent POM (multi-module)
+├── nginx.conf               # Reverse proxy configuration
+├── tascaeats-api/           # gRPC contracts (.proto) and generated classes
+├── tascaeats-server/        # Monolith (Catalog, Orders, Users)
+├── tascaeats-delivery/      # NEW: Delivery microservice (Kafka + isolated DB)
+└── tascaeats-client/        # JavaFX client (native interface)
+```
+
+### Infrastructure Technologies (Phase 3)
+
+| Component        | Technology     | Description                                 |
+|------------------|----------------|---------------------------------------------|
+| Reverse Proxy     | Nginx          | Single entry point (port 80)                |
+| Messaging         | Apache Kafka   | Asynchronous communication between services |
+| Orchestration     | Docker Compose | Container and network management            |
+| Databases         | PostgreSQL     | Separate DB instances (Monolith & Delivery) |
+
+### Communication
+
+| Interface  | Technology | Backend communication            |
+|------------|------------|----------------------------------|
+| Web        | Thymeleaf  | REST endpoints (server-side)     |
+| Native     | JavaFX     | gRPC (port `9090`)               |
+| API REST   | Swagger    | HTTP (port `8080`)               |
+
+---
+
+## Use Cases — Interface Distribution
+
+### Web Interface (Thymeleaf)
+
+| #   | Use Case                                 |
+|-----|------------------------------------------|
+| B   | Customer registration                     |
+| I   | Search products of a restaurant (filters) |
+| J   | Create an order                           |
+
+### Both Interfaces
+
+| #   | Use Case                                 |
+|-----|------------------------------------------|
+| A   | Login with mock authentication            |
+| E   | Search restaurants (filters)              |
+| N   | Cancel an order                           |
+
+### Native Interface (JavaFX + gRPC)
+
+| #   | Use Case                                         |
+|-----|--------------------------------------------------|
+| C   | Register admins and couriers                      |
+| D   | Inspect, remove, and update users                 |
+| F   | Manage restaurants                                |
+| G   | Manage menus                                      |
+| H   | Manage products                                   |
+| K   | Register and process payments                     |
+| L   | Update order status                                |
+| M   | Assign a courier to an order                       |
 
 ### API REST (Swagger)
 
-Todos os casos de uso da Fase 1 continuam disponíveis via API REST:
+All Phase 1 use cases remain available via the REST API:
 
-| Recurso      | Base URL           |
-|--------------|--------------------|
-| Autenticação | `/api/auth`        |
-| Utilizadores | `/api/users`       |
-| Restaurantes | `/api/restaurants` |
-| Produtos     | `/api/products`    |
-| Menus        | `/api/menus`       |
-| Pedidos      | `/api/orders`      |
-| Pagamentos   | `/api/payments`    |
-| Entregas     | `/api/deliveries`  |
-| Moradas      | `/api/addresses`   |
-| Avaliações   | `/api/reviews`     |
-
----
-
-## Filtros Implementados
-
-### Filtros de Utilizador
-- Por nome, tipo de utilizador, nº de pedidos (clientes), nº de entregas (entregadores)
-
-### Filtros de Restaurante
-- Por nome, morada, tipo de cozinha, horário (aberto/fechado), nº de pedidos, nº de avaliações, preço médio
-
-### Filtros de Produtos
-- Por nome, preço (min/max), categoria, disponibilidade, popularidade (nº de pedidos num intervalo de tempo)
-
-### Filtros de Menu
-- Por nome, nº de produtos associados, preço médio dos produtos
+| Resource      | Base URL           |
+|---------------|--------------------|
+| Authentication| `/api/auth`        |
+| Users         | `/api/users`       |
+| Restaurants   | `/api/restaurants` |
+| Products      | `/api/products`    |
+| Menus         | `/api/menus`       |
+| Orders        | `/api/orders`      |
+| Payments      | `/api/payments`    |
+| Deliveries    | `/api/deliveries`  |
+| Addresses     | `/api/addresses`   |
+| Reviews       | `/api/reviews`     |
 
 ---
 
-## Regras de Negócio
+## Implemented Filters
 
-1. **Cancelamento restritivo** -Só é possível cancelar pedidos no estado `CREATED` ou `PAID`.
-2. **Soft-delete de produtos** -Produtos com histórico de pedidos são desativados (não eliminados).
-3. **Restaurante fechado** → Não aceita pedidos.
-4. **Produto indisponível** → Não pode ser adicionado a pedidos.
-5. **Pagamento antes de preparação** -O pedido não avança para `PREPARING` sem pagamento.
-6. **Pagamento único** -Um pedido só pode ter um pagamento.
-7. **Valor correto** -O valor pago deve corresponder ao total do pedido.
-8. **E-mail único** -Não pode existir mais do que um utilizador com o mesmo e-mail.
-9. **Permissões por role** -`CUSTOMER` cria pedidos, `RESTAURANT_ADMIN` gere restaurantes, `COURIER` entrega.
-10. **Utilizadores inativos** → Não fazem login nem criam pedidos.
-11. **Atribuição automática de entregador** -O sistema seleciona um entregador disponível.
-12. **Menus partilhados** -Alterações num menu refletem-se em todos os restaurantes que o partilham.
-13. **Múltiplas moradas** -O cliente pode ter várias moradas e escolher uma para cada pedido.
-14. **Pedidos multi-restaurante** -Um pedido pode conter produtos de diferentes restaurantes.
+### User Filters
+- By name, user type, number of orders (customers), number of deliveries (couriers)
+
+### Restaurant Filters
+- By name, address, cuisine type, opening hours (open/closed), number of orders, number of reviews, average price
+
+### Product Filters
+- By name, price (min/max), category, availability, popularity (number of orders in a time window)
+
+### Menu Filters
+- By name, number of associated products, average product price
 
 ---
 
-## Testes
+## Business Rules
 
-Testes de integração (`@SpringBootTest`) com base H2 em memória:
+1. Restrictive cancellation — Orders can be cancelled only when in state `CREATED` or `PAID`.
+2. Product soft-delete — Products with order history are deactivated (not removed).
+3. Closed restaurant → Does not accept orders.
+4. Unavailable product → Cannot be added to orders.
+5. Payment before preparation — Order does not progress to `PREPARING` without payment.
+6. Single payment — An order can have only one payment.
+7. Correct amount — The paid amount must match the order total.
+8. Unique email — No two users may share the same email.
+9. Role-based permissions — `CUSTOMER` creates orders, `RESTAURANT_ADMIN` manages restaurants, `COURIER` delivers.
+10. Inactive users → Cannot log in or create orders.
+11. Automatic courier assignment — The system selects an available courier.
+12. Shared menus — Changes in a menu are reflected in all restaurants that share it.
+13. Multiple addresses — A customer can have multiple addresses and choose one per order.
+14. Multi-restaurant orders — An order may contain products from different restaurants.
 
-| Classe de Teste            | Serviço Testado      | Casos de Uso Cobertos                                    |
-|----------------------------|----------------------|----------------------------------------------------------|
-| `AuthServiceTest`          | `AuthService`        | A -Login mock                                           |
-| `UserServiceTest`          | `UserService`        | B, C, D -Registo e gestão de utilizadores               |
-| `RestaurantServiceTest`    | `RestaurantService`  | E, F -Busca e gestão de restaurantes                    |
-| `ProductServiceTest`       | `ProductService`     | H, I -Gestão de cardápio e busca de produtos            |
-| `OrderServiceTest`         | `OrderService`       | J, L, N -Criação, atualização e cancelamento de pedidos |
-| `PaymentServiceTest`       | `PaymentService`     | K -Processamento de pagamentos                          |
-| `DeliveryServiceTest`      | `DeliveryService`    | M -Atribuição de entregador                             |
+---
 
-Para correr os testes:
+## Tests
+
+Integration tests (`@SpringBootTest`) run against an in-memory H2 database:
+
+| Test Class                 | Service Tested       | Covered Use Cases                                   |
+|---------------------------|----------------------|-----------------------------------------------------|
+| `AuthServiceTest`         | `AuthService`        | A — Login (mock)                                    |
+| `UserServiceTest`         | `UserService`        | B, C, D — User registration and management          |
+| `RestaurantServiceTest`   | `RestaurantService`  | E, F — Restaurant search and management             |
+| `ProductServiceTest`      | `ProductService`     | H, I — Menu management and product search           |
+| `OrderServiceTest`        | `OrderService`       | J, L, N — Create, update and cancel orders          |
+| `PaymentServiceTest`      | `PaymentService`     | K — Payment processing                              |
+| `DeliveryServiceTest`     | `DeliveryService`    | M — Courier assignment                              |
+
+To run tests:
 
 ```bash
 mvn test -pl tascaeats-server
@@ -186,121 +297,120 @@ mvn test -pl tascaeats-server
 
 ---
 
-## Entidades de Domínio
+## Domain Entities
 
-| Entidade            | Descrição                                                    |
-|---------------------|--------------------------------------------------------------|
-| `AppUser`           | Utilizador (Cliente, Admin, Entregador) com múltiplas moradas |
-| `Address`           | Morada associada a um utilizador                             |
-| `Restaurant`        | Restaurante com tipo de cozinha, horários e avaliações        |
-| `Product`           | Produto no cardápio (com categoria)                          |
-| `Menu`              | Menu partilhável entre restaurantes                          |
-| `Order`             | Pedido multi-restaurante com endereço de entrega             |
-| `OrderItem`         | Linha de item (produto + quantidade)                         |
-| `Payment` (abstract)| Pagamento base (subtipos: Multibanco, MBWay, Cash)           |
-| `Review`            | Avaliação de um restaurante por um cliente                   |
-| `Delivery`          | Entrega associada a pedido e entregador                      |
+| Entity         | Description                                                      |
+|----------------|------------------------------------------------------------------|
+| `AppUser`      | User (Customer, Admin, Courier) with multiple addresses           |
+| `Address`      | Address associated with a user                                   |
+| `Restaurant`   | Restaurant with cuisine type, opening hours and reviews          |
+| `Product`      | Product in the menu (with category)                              |
+| `Menu`         | Shareable menu between restaurants                               |
+| `Order`        | Multi-restaurant order with delivery address                     |
+| `OrderItem`    | Line item (product + quantity)                                   |
+| `Payment` (abstract) | Base payment (subtypes: Multibanco, MBWay, Cash)         |
+| `Review`       | Restaurant review by a customer                                   |
+| `Delivery`     | Delivery associated to an order and a courier                     |
 
-### Diagrama de Classes
+### Class Diagram
 
-O diagrama de classes do domínio está disponível na pasta [`docs/`](docs/):
-- [`diagrama_classes.png`](docs/diagrama_classes.png) -Diagrama visual
-- [`diagrama_classes.mmd`](docs/diagrama_classes.mmd) -Fonte Mermaid
+The domain class diagram is available in the [`docs/`](docs/) folder:
+
+- [`diagrama_classes.png`](docs/diagrama_classes.png) — Visual diagram
+- [`diagrama_classes.mmd`](docs/diagrama_classes.mmd) — Mermaid source
 
 ---
 
-## Como Correr o Projeto
+## How to Run the Project
 
-### Pré-requisitos
+### Prerequisites
 
-- [Docker](https://www.docker.com/) e Docker Compose instalados
-- Java 17+ e Maven 3.9+ (para o cliente JavaFX)
+- Docker and Docker Compose installed
+- Java 17+ and Maven 3.9+ (for the JavaFX client)
 
-### 1. Arrancar o Servidor (Docker)
+### 1. Start the services (Docker)
 
 ```bash
 docker-compose up -d --build
 ```
 
-Isto arranca toda a infraestrutura necessária:
+This brings up all required infrastructure:
 
-| Serviço         | Porta (Ext) | Descrição                                  |
-|-----------------|-------------|--------------------------------------------|
-| `nginx`         | `80`        | Entry point para REST (Thymeleaf/Swagger)  |
-| `nginx`         | `9090`      | Entry point para gRPC (JavaFX)             |
-| `pgserver`      | `5432`      | DB do Monólito                             |
-| `pgdelivery`    | `5433`      | DB do Microserviço de Entregas             |
-| `kafka`         | `9092`      | Broker de mensagens                        |
-| `springbootapp` | `8080`      | Monólito (Interno)                         |
-| `deliveryapp`   | `8081`      | Microserviço de Entregas (Interno)         |
+| Service         | External Port | Description                                  |
+|-----------------|---------------|----------------------------------------------|
+| `nginx`         | `80`          | Entry point for REST (Thymeleaf/Swagger)     |
+| `nginx`         | `9090`        | Entry point for gRPC (JavaFX)                |
+| `pgserver`      | `5432`        | Monolith database                            |
+| `pgdelivery`    | `5433`        | Delivery microservice database               |
+| `kafka`         | `9092`        | Kafka broker                                 |
+| `springbootapp` | `8080`        | Monolith (internal)                          |
+| `deliveryapp`   | `8081`        | Delivery microservice (internal)             |
 
-### 2. Aceder às Interfaces
+### 2. Access the interfaces
 
-- **Web (via Proxy)**: [http://localhost/](http://localhost/)
-- **Swagger (via Proxy)**: [http://localhost/swagger-ui.html](http://localhost/swagger-ui.html)
-- **Cliente JavaFX**: Continua a apontar para `localhost:9090` (agora gerido pelo Nginx).
+- Web (via proxy): http://localhost/
+- Swagger (via proxy): http://localhost/swagger-ui.html
+- JavaFX client: continues to target `localhost:9090` (now routed by Nginx)
 
-### 2. Aceder à Interface Web (Thymeleaf)
+### 3. Web Interface (Thymeleaf)
 
-Abrir no browser:
+Open in your browser:
 
-- **Página inicial**: [http://localhost/](http://localhost/)
-- **Login**: [http://localhost/login](http://localhost/login)
-- **Pesquisa de restaurantes**: [http://localhost/search](http://localhost/search)
+- Home: http://localhost/
+- Login: http://localhost/login
+- Restaurant search: http://localhost/search
 
-> A interface web permite: registo de clientes, pesquisa de restaurantes e produtos (com filtros), criação de pedidos e cancelamento.
+The web interface allows: customer registration, searching restaurants and products (with filters), creating orders and cancelling orders.
 
-### 3. Aceder à API REST (Swagger)
+### 4. API (Swagger)
 
-- **Swagger UI**: [http://localhost/swagger-ui.html](http://localhost/swagger-ui.html)
+- Swagger UI: http://localhost/swagger-ui.html
 
-### 4. Executar o Cliente JavaFX (Interface Nativa)
+### 5. Run the JavaFX client (Native Interface)
 
-> **Nota:** O servidor Docker deve estar a correr antes de lançar o cliente.
-> **Importante:** Antes de executar o cliente pela primeira vez (ou após modificar o código da API/Protobuf), certifique-se de que o projeto principal está compilado na sua cache local do Maven executando `mvn clean install -DskipTests` na raiz do projeto.
+Note: The Docker services should be running before launching the client.
+Important: Before running the client for the first time (or after changing API/Protobuf code), ensure the project is installed to your local Maven repository:
 
 ```bash
 mvn clean install -DskipTests
 mvn javafx:run -pl tascaeats-client
 ```
 
-Isto abre a aplicação JavaFX com o **Painel de Gestão**, onde é possível:
+This opens the JavaFX Management Panel, where you can:
 
-| Ecrã                              | Funcionalidade                                  |
-|-----------------------------------|--------------------------------------------------|
-| C -Registar Admins / Entregadores | Criar utilizadores com role Admin ou Courier     |
-| D -Gerir Utilizadores            | Procurar, atualizar e desativar utilizadores      |
-| F -Gerir Restaurantes            | Criar restaurantes e alterar estado (abrir/fechar)|
-| G -Gerir Menus                   | Criar menus, adicionar produtos, associar a restaurantes |
-| H -Gerir Produtos                | Criar e gerir produtos por restaurante           |
-| K -Pagamentos                    | Registar pagamento de pedidos                    |
-| L -Estado do Pedido              | Atualizar estado (PREPARING → READY → ...)       |
-| M -Atribuir Entregador           | Associar entregador a um pedido                  |
+| Screen                          | Functionality                                    |
+|---------------------------------|--------------------------------------------------|
+| C — Register Admins / Couriers | Create users with role Admin or Courier           |
+| D — Manage Users               | Search, update and deactivate users               |
+| F — Manage Restaurants         | Create restaurants and change open/closed status  |
+| G — Manage Menus               | Create menus, add products, associate to restaurants |
+| H — Manage Products            | Create and manage products per restaurant        |
+| K — Payments                   | Register payments for orders                     |
+| L — Order Status               | Update status (PREPARING → READY → ...)          |
+| M — Assign Courier             | Assign a courier to an order                      |
 
-### 5. Aceder à Base de Dados
+### Access the database
 
 ```bash
 docker exec -it pgserver psql -U user -d postgres
 ```
 
-#### Comandos úteis dentro do `psql`
+Useful `psql` commands:
 
-| Comando                    | Descrição                                           |
-|----------------------------|-----------------------------------------------------|
-| `\dt`                      | Lista todas as tabelas                              |
-| `\d nome_tabela`           | Mostra estrutura de uma tabela (ex: `\d app_users`) |
-| `SELECT * FROM app_users;` | Consulta todos os registos de uma tabela            |
-| `\q`                       | Sair do psql                                        |
+- `\dt`                      — list tables
+- `\d table_name`            — show table schema (e.g. `\d app_users`)
+- `SELECT * FROM app_users;`  — query all rows of a table
+- `\q`                       — quit `psql`
 
-### Parar a aplicação
+### Stop the application
 
 ```bash
 docker-compose down
 ```
 
-> **Nota:** `docker-compose down` remove os containers e os dados. Para manter os dados entre reinícios, usar `docker-compose stop`.
+Note: `docker-compose down` removes containers and data. Use `docker-compose stop` to preserve data between restarts.
 
-### Reconstruir após alterações no código
+### Rebuild after code changes
 
 ```bash
 docker-compose up -d --build
