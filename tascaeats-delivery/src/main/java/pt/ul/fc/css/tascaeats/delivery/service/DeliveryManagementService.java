@@ -1,18 +1,18 @@
 package pt.ul.fc.css.tascaeats.delivery.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pt.ul.fc.css.tascaeats.delivery.domain.Courier;
 import pt.ul.fc.css.tascaeats.delivery.domain.Delivery;
 import pt.ul.fc.css.tascaeats.delivery.domain.DeliveryStatus;
 import pt.ul.fc.css.tascaeats.delivery.dto.DeliveryResponse;
+import pt.ul.fc.css.tascaeats.delivery.dto.DeliveryStatusEvent;
 import pt.ul.fc.css.tascaeats.delivery.exception.BusinessException;
 import pt.ul.fc.css.tascaeats.delivery.exception.NotFoundException;
-import pt.ul.fc.css.tascaeats.delivery.dto.DeliveryStatusEvent;
-import org.springframework.kafka.core.KafkaTemplate;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import pt.ul.fc.css.tascaeats.delivery.repository.CourierRepository;
 import pt.ul.fc.css.tascaeats.delivery.repository.DeliveryRepository;
 
@@ -45,8 +45,10 @@ public class DeliveryManagementService {
   private final ObjectMapper objectMapper;
 
   public DeliveryManagementService(
-      DeliveryRepository deliveryRepository, CourierRepository courierRepository,
-      KafkaTemplate<String, String> kafkaTemplate, ObjectMapper objectMapper) {
+      DeliveryRepository deliveryRepository,
+      CourierRepository courierRepository,
+      KafkaTemplate<String, String> kafkaTemplate,
+      ObjectMapper objectMapper) {
     this.deliveryRepository = deliveryRepository;
     this.courierRepository = courierRepository;
     this.kafkaTemplate = kafkaTemplate;
@@ -64,8 +66,9 @@ public class DeliveryManagementService {
   public DeliveryResponse assignCourier(Long orderId, Long courierId, String deliveryAddress) {
     Courier courier = loadCourier(courierId);
 
-    if (deliveryRepository.findByOrderId(orderId).isPresent()) {
-      throw new BusinessException("O pedido #" + orderId + " já tem uma entrega associada.");
+    Delivery existingDelivery = deliveryRepository.findByOrderId(orderId).orElse(null);
+    if (existingDelivery != null) {
+      return reassignCourier(existingDelivery, courier, deliveryAddress);
     }
 
     validateCourierAvailable(courier);
@@ -79,6 +82,54 @@ public class DeliveryManagementService {
 
     emitDeliveryStatusEvent(delivery);
 
+    return toResponse(delivery);
+  }
+
+  /**
+   * Reatribui manualmente um courier a uma entrega já existente quando o pedido já tinha sido
+   * processado pelo fluxo automático de pagamento.
+   *
+   * <p>Esta via é usada pelo caso de uso de atribuição manual para permitir correção antes de o
+   * pedido iniciar o transporte. Se a entrega já tiver pickup ou delivery registados, a
+   * reatribuição é bloqueada.
+   *
+   * @param delivery entrega existente associada ao pedido
+   * @param newCourier courier selecionado para a nova atribuição
+   * @param deliveryAddress morada de entrega associada ao pedido
+   * @return dados atualizados da entrega
+   */
+  private DeliveryResponse reassignCourier(
+      Delivery delivery, Courier newCourier, String deliveryAddress) {
+    Courier currentCourier = delivery.getCourier();
+
+    if (currentCourier.getId().equals(newCourier.getId())) {
+      delivery.setDeliveryAddress(deliveryAddress);
+      delivery = deliveryRepository.save(delivery);
+      emitDeliveryStatusEvent(delivery);
+      return toResponse(delivery);
+    }
+
+    if (delivery.getPickupTime() != null || delivery.getDeliveryTime() != null) {
+      throw new BusinessException(
+          "Não é possível reatribuir uma entrega já iniciada para o pedido #"
+              + delivery.getOrderId()
+              + ".");
+    }
+
+    validateCourierAvailable(newCourier);
+    validateCourierHasNoActiveDelivery(newCourier.getId());
+
+    currentCourier.setAvailable(true);
+    courierRepository.save(currentCourier);
+
+    delivery.setCourier(newCourier);
+    delivery.setDeliveryAddress(deliveryAddress);
+    delivery = deliveryRepository.save(delivery);
+
+    newCourier.setAvailable(false);
+    courierRepository.save(newCourier);
+
+    emitDeliveryStatusEvent(delivery);
     return toResponse(delivery);
   }
 
@@ -242,16 +293,21 @@ public class DeliveryManagementService {
 
   private void emitDeliveryStatusEvent(Delivery delivery) {
     try {
-      DeliveryStatusEvent event = new DeliveryStatusEvent(
-          delivery.getOrderId(),
-          delivery.getId(),
-          delivery.getCourier().getId(),
-          delivery.getStatus().name(),
-          delivery.getPickupTime(),
-          delivery.getDeliveryTime());
-      kafkaTemplate.send("delivery-status-changed", String.valueOf(delivery.getOrderId()), objectMapper.writeValueAsString(event));
+      DeliveryStatusEvent event =
+          new DeliveryStatusEvent(
+              delivery.getOrderId(),
+              delivery.getId(),
+              delivery.getCourier().getId(),
+              delivery.getStatus().name(),
+              delivery.getPickupTime(),
+              delivery.getDeliveryTime());
+      kafkaTemplate.send(
+          "delivery-status-changed",
+          String.valueOf(delivery.getOrderId()),
+          objectMapper.writeValueAsString(event));
     } catch (Exception e) {
-      // Log or handle exception properly, using System.err as fallback since there is no logger available here yet
+      // Log or handle exception properly, using System.err as fallback since there is no logger
+      // available here yet
       System.err.println("Erro ao notificar monólito de mudança de status: " + e.getMessage());
     }
   }
