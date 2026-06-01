@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="TOP_CENTER" spacing="15.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ul.fc.css.tascaeats.client.controller.AssignCourierController"
+      style="-fx-background-color: #121212; -fx-padding: 20;">
+
+    <!-- Header -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button text="← Voltar" onAction="#handleBack"
+                style="-fx-background-color: transparent; -fx-text-fill: #a0a0a0; -fx-cursor: hand;"/>
+        <Region HBox.hgrow="ALWAYS" />
+        <Label text="Atribuir Entregadores" textFill="#ff5722">
+            <font><Font name="System Bold" size="24.0" /></font>
+        </Label>
+        <Region HBox.hgrow="ALWAYS" />
+    </HBox>
+
+    <Separator />
+
+    <!-- Main Content -->
+    <HBox spacing="15" VBox.vgrow="ALWAYS">
+        <!-- Order List -->
+        <VBox spacing="10" prefWidth="250">
+            <Label text="Lista de Pedidos" textFill="#a0a0a0" style="-fx-font-size: 14; -fx-font-weight: bold;"/>
+            <HBox spacing="10">
+                <TextField fx:id="orderIdField" promptText="ID" prefWidth="80"
+                           style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #333;"/>
+                <Button text="Carregar" onAction="#handleLoadOrder"
+                        style="-fx-background-color: #333; -fx-text-fill: white; -fx-cursor: hand;"/>
+            </HBox>
+            <ListView fx:id="orderListView" VBox.vgrow="ALWAYS"
+                      style="-fx-control-inner-background: #1e1e1e; -fx-border-color: #333; -fx-text-fill: white;"/>
+        </VBox>
+
+        <Separator orientation="VERTICAL" style="-fx-background-color: #333;"/>
+
+        <!-- Details and Courier Selection -->
+        <VBox spacing="20" HBox.hgrow="ALWAYS">
+            <ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent; -fx-border-color: transparent;">
+                <VBox spacing="20">
+                    <!-- Order Details -->
+                    <VBox fx:id="orderDetailsPane" visible="false" managed="${orderDetailsPane.visible}" spacing="10" style="-fx-border-color: #333; -fx-border-radius: 4; -fx-padding: 15;">
+                        <Label text="Detalhes do Pedido:" textFill="#ff5722" style="-fx-font-size: 13; -fx-font-weight: bold;"/>
+                        <GridPane vgap="8" hgap="10">
+                            <Label text="ID:" textFill="#a0a0a0" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                            <TextField fx:id="detailOrderIdField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="0"
+                                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #444;"/>
+                            <Label text="Cliente:" textFill="#a0a0a0" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                            <TextField fx:id="detailCustomerField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #444;"/>
+                            <Label text="Total (€):" textFill="#a0a0a0" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                            <TextField fx:id="detailTotalField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="2"
+                                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #444;"/>
+                            <Label text="Morada:" textFill="#a0a0a0" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                            <TextField fx:id="detailAddressField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="3"
+                                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #444;"/>
+                            <Label text="Estado:" textFill="#a0a0a0" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                            <TextField fx:id="detailStatusField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="4"
+                                       style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #444;"/>
+                        </GridPane>
+                    </VBox>
+
+
+    <!-- Courier Selection Section -->
+    <VBox fx:id="courierSelectionPane" visible="false" managed="${courierSelectionPane.visible}" spacing="10" style="-fx-border-color: #333; -fx-border-radius: 4; -fx-padding: 15;">
+        <Label text="Selecionar Entregador Disponível:" textFill="#ff5722" style="-fx-font-size: 13; -fx-font-weight: bold;"/>
+        
+        <!-- Courier List -->
+        <HBox spacing="10">
+            <VBox spacing="8" prefWidth="250">
+                <Label text="Entregadores Disponíveis:" textFill="#a0a0a0" style="-fx-font-size: 11;"/>
+                <ListView fx:id="courierListView" prefHeight="200"
+                          style="-fx-control-inner-background: #1e1e1e; -fx-border-color: #ff5722; -fx-text-fill: white;"/>
+            </VBox>
+            <VBox spacing="8" prefWidth="250">
+                <Label text="Detalhes do Entregador:" textFill="#a0a0a0" style="-fx-font-size: 11;"/>
+                <VBox spacing="8" style="-fx-border-color: #444; -fx-padding: 10; -fx-border-radius: 3; -fx-background-color: #1e1e1e;">
+                    <Label text="Nome:" textFill="#a0a0a0" style="-fx-font-size: 10;"/>
+                    <TextField fx:id="courierNameField" editable="false"
+                               style="-fx-background-color: #0d0d0d; -fx-text-fill: white; -fx-border-color: #444; -fx-padding: 5;"/>
+                    <Label text="Email:" textFill="#a0a0a0" style="-fx-font-size: 10;"/>
+                    <TextField fx:id="courierEmailField" editable="false"
+                               style="-fx-background-color: #0d0d0d; -fx-text-fill: white; -fx-border-color: #444; -fx-padding: 5;"/>
+                    <Label text="Morada:" textFill="#a0a0a0" style="-fx-font-size: 10;"/>
+                    <TextField fx:id="courierAddressField" editable="false"
+                               style="-fx-background-color: #0d0d0d; -fx-text-fill: white; -fx-border-color: #444; -fx-padding: 5;"/>
+                    <Label text="ID do Entregador:" textFill="#a0a0a0" style="-fx-font-size: 10; -fx-font-weight: bold;"/>
+                    <TextField fx:id="courierIdField" editable="false"
+                               style="-fx-background-color: #0d0d0d; -fx-text-fill: #ff5722; -fx-border-color: #ff5722; -fx-padding: 5;"/>
+                </VBox>
+            </VBox>
+        </HBox>
+    </VBox>
+
+    <!-- Assign Button -->
+    <HBox fx:id="assignButtonPane" visible="false" managed="${assignButtonPane.visible}" spacing="10" alignment="CENTER">
+        <Button text="Atribuir Entregador" onAction="#handleAssignCourier"
+                style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-padding: 10 30; -fx-cursor: hand; -fx-font-size: 12;"/>
+    </HBox>
+
+                </VBox>
+            </ScrollPane>
+        </VBox>
+    </HBox>
+
+    <!-- Status Label -->
+    <Label fx:id="statusLabel" textFill="#4CAF50" style="-fx-font-size: 12; -fx-font-weight: bold;"/>
+
+</VBox>

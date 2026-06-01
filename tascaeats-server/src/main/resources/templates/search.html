@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TascaEats - Pesquisa</title>
+  <meta name="description" content="Pesquise restaurantes e produtos com filtros avançados." />
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+
+  <!-- ── Navbar ──────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-brand">Tasca<span>Eats</span></a>
+      <ul class="navbar-links">
+        <li><a href="/">Início</a></li>
+        <li><a href="/search" class="active">Pesquisa</a></li>
+        <li class="cart-badge">
+          <a href="/cart">🛒 Carrinho</a>
+          <span class="cart-count" id="cart-count" style="display:none;">0</span>
+        </li>
+        <li><a href="/profile">👤 Perfil</a></li>
+        <li><button class="btn-logout" id="logoutBtn">Sair</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding-top:32px; padding-bottom:60px;">
+
+    <!-- ── Tabs ────────────────────────────────────── -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="restaurants">🍽️ Restaurantes</button>
+      <button class="tab-btn" data-tab="products">📦 Produtos</button>
+      <button class="tab-btn" data-tab="menus">📋 Menus Partilhados</button>
+    </div>
+
+    <!-- ═══ TAB: Restaurantes ═══════════════════════ -->
+    <div id="tab-restaurants">
+      <div class="filter-panel glass-card fade-in">
+        <form id="restaurantFilterForm" onsubmit="return false;">
+          <div class="filter-row">
+            <div class="form-group">
+              <label class="form-label">Nome</label>
+              <input class="form-input" id="rName" placeholder="Ex: Tasca do Zé" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Morada</label>
+              <input class="form-input" id="rAddress" placeholder="Ex: Lisboa" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tipo de Cozinha</label>
+              <input class="form-input" id="rCuisine" placeholder="Ex: italiana" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Estado</label>
+              <select class="form-select" id="rOpen">
+                <option value="">Todos</option>
+                <option value="true">Aberto</option>
+                <option value="false">Fechado</option>
+              </select>
+            </div>
+          </div>
+          <div class="filter-row" style="margin-top:12px;">
+            <div class="form-group">
+              <label class="form-label">Mín. Avaliações</label>
+              <input class="form-input" type="number" id="rMinReviews" min="0" placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mín. Pedidos</label>
+              <input class="form-input" type="number" id="rMinOrders" min="0" placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preço Médio Máx. (€)</label>
+              <input class="form-input" type="number" step="0.01" id="rMaxAvgPrice" placeholder="Ex: 15.00" />
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+              <button class="btn btn-primary btn-sm" onclick="searchRestaurants()">Pesquisar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div id="rLoading" class="loading-area" style="display:none;"><span class="spinner"></span></div>
+      <div id="rGrid" class="card-grid"></div>
+      <div id="rEmpty" class="empty-state" style="display:none;">
+        <div class="icon">🔍</div>
+        <h3>Sem resultados</h3>
+        <p>Ajuste os filtros e tente novamente.</p>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: Produtos ═══════════════════════════ -->
+    <div id="tab-products" style="display:none;">
+      <div class="filter-panel glass-card fade-in">
+        <form id="productFilterForm" onsubmit="return false;">
+          <div class="filter-row">
+            <div class="form-group">
+              <label class="form-label">Nome</label>
+              <input class="form-input" id="pName" placeholder="Ex: Francesinha" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preço Mínimo (€)</label>
+              <input class="form-input" type="number" step="0.01" id="pMinPrice" placeholder="0.00" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preço Máximo (€)</label>
+              <input class="form-input" type="number" step="0.01" id="pMaxPrice" placeholder="50.00" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Categoria</label>
+              <select class="form-select" id="pCategory">
+                <option value="">Todas</option>
+                <option value="STARTER">Entrada</option>
+                <option value="MAIN_COURSE">Prato Principal</option>
+                <option value="DESSERT">Sobremesa</option>
+                <option value="DRINK">Bebida</option>
+                <option value="SNACK">Snack</option>
+                <option value="OTHER">Outro</option>
+              </select>
+            </div>
+          </div>
+          <div class="filter-row" style="margin-top:12px;">
+            <div class="form-group" id="availableFilterGroup">
+              <label class="form-label">Disponibilidade</label>
+              <select class="form-select" id="pAvailable">
+                <option value="">Todos</option>
+                <option value="true">Disponível</option>
+                <option value="false">Esgotado</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mín. Pedidos (popularidade)</label>
+              <input class="form-input" type="number" id="pMinOrders" min="0" placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Restaurante</label>
+              <select class="form-select" id="pRestaurant">
+                <option value="">Todos</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+              <button class="btn btn-primary btn-sm" onclick="searchProducts()">Pesquisar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+
+
+      <div id="pLoading" class="loading-area" style="display:none;"><span class="spinner"></span></div>
+      <div id="pGrid" class="card-grid"></div>
+      <div id="pEmpty" class="empty-state" style="display:none;">
+        <div class="icon">🔍</div>
+        <h3>Sem resultados</h3>
+        <p>Ajuste os filtros e tente novamente.</p>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: Menus ══════════════════════════════ -->
+    <div id="tab-menus" style="display:none;">
+      <div class="filter-panel glass-card fade-in">
+        <form id="menuFilterForm" onsubmit="return false;">
+          <div class="filter-row">
+            <div class="form-group">
+              <label class="form-label">Nome do Menu</label>
+              <input class="form-input" id="mName" placeholder="Ex: Fast Food" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mín. Produtos</label>
+              <input class="form-input" type="number" id="mMinProducts" min="0" placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preço Médio Máx. (€)</label>
+              <input class="form-input" type="number" step="0.01" id="mMaxAvgPrice" placeholder="Ex: 10.00" />
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+              <button class="btn btn-primary btn-sm" onclick="searchMenus()">Pesquisar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div id="mLoading" class="loading-area" style="display:none;"><span class="spinner"></span></div>
+      <div id="mGrid" class="card-grid"></div>
+      <div id="mEmpty" class="empty-state" style="display:none;">
+        <div class="icon">🔍</div>
+        <h3>Nenhum menu encontrado</h3>
+        <p>Tente outros critérios de pesquisa.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Reviews Modal ─────────────────────────── -->
+  <div id="reviewsModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card fade-in" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 id="reviewsTitle">Avaliações</h3>
+      </div>
+      <div class="modal-body" id="reviewsBody" style="max-height:400px; overflow-y:auto; display:flex; flex-direction:column; gap:16px;">
+        <!-- Reviews list here -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeReviewsModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script th:src="@{/js/app.js(v=2)}"></script>
+  <script>
+    /* ── Session check ───────────────────────────── */
+    const session = getSession();
+    if (!session) { window.location.href = '/login'; }
+
+
+ 
+    /* ── Init ─────────────────────────────────────── */
+    (async function () {
+      if (!session) return;
+
+      // Check roles
+      if (session.role !== 'RESTAURANT_ADMIN' && session.role !== 'COURIER') {
+        const g = document.getElementById('availableFilterGroup');
+        if (g) g.style.display = 'none';
+      }
+
+      // Populate restaurant dropdown
+      try {
+        const restaurants = await apiGet('/api/restaurants/search');
+        const select = document.getElementById('pRestaurant');
+        if (select) {
+          restaurants.forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = r.id;
+            opt.textContent = r.name;
+            select.appendChild(opt);
+          });
+          
+          // Add change listener for better UX
+          select.addEventListener('change', () => searchProducts());
+        }
+
+        // Handle URL parameters AFTER dropdown is populated
+        const params = new URLSearchParams(window.location.search);
+        const rid = params.get('restaurantId');
+        if (rid) {
+          switchTab('products');
+          searchProductsByRestaurant(rid);
+        } else {
+          searchRestaurants();
+        }
+      } catch (e) {
+        console.error('Init error', e);
+        searchRestaurants();
+      }
+    })();
+
+    /* ── Tabs ─────────────────────────────────────── */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
+      document.getElementById('tab-restaurants').style.display = tab === 'restaurants' ? 'block' : 'none';
+      document.getElementById('tab-products').style.display = tab === 'products' ? 'block' : 'none';
+      document.getElementById('tab-menus').style.display = tab === 'menus' ? 'block' : 'none';
+
+      // Gatilho automático de pesquisa ao trocar de tab
+      const hasRid = !!(new URLSearchParams(window.location.search).get('restaurantId'));
+      
+      if (tab === 'restaurants' && !document.getElementById('rGrid').innerHTML) {
+        searchRestaurants();
+      } else if (tab === 'products' && !document.getElementById('pGrid').innerHTML && !hasRid) {
+        searchProducts();
+      } else if (tab === 'menus' && !document.getElementById('mGrid').innerHTML) {
+        searchMenus();
+      }
+    }
+
+    /* ── Restaurant Search ───────────────────────── */
+    async function searchRestaurants() {
+      const params = new URLSearchParams();
+      addParam(params, 'name', document.getElementById('rName').value);
+      addParam(params, 'address', document.getElementById('rAddress').value);
+      addParam(params, 'cuisineType', document.getElementById('rCuisine').value);
+      addParam(params, 'open', document.getElementById('rOpen').value);
+      addParam(params, 'minReviews', document.getElementById('rMinReviews').value);
+      addParam(params, 'minOrders', document.getElementById('rMinOrders').value);
+      addParam(params, 'maxAvgPrice', document.getElementById('rMaxAvgPrice').value);
+
+      const grid = document.getElementById('rGrid');
+      const load = document.getElementById('rLoading');
+      const empty = document.getElementById('rEmpty');
+
+      grid.innerHTML = '';
+      empty.style.display = 'none';
+      load.style.display = 'flex';
+
+      try {
+        const data = await apiGet('/api/restaurants/search?' + params.toString());
+        load.style.display = 'none';
+        if (!data || data.length === 0) { empty.style.display = 'block'; return; }
+
+        data.forEach((r, idx) => {
+          const card = document.createElement('div');
+          card.className = 'glass-card restaurant-card slide-up';
+          card.style.animationDelay = `${idx * 0.06}s`;
+          card.innerHTML = `
+          <div class="card-header">
+            <span class="card-name">${esc(r.name)}</span>
+            <span class="card-badge ${r.status === 'OPEN' ? 'badge-open' : 'badge-closed'}">${r.status === 'OPEN' ? 'Aberto' : 'Fechado'}</span>
+          </div>
+          <div class="card-meta">
+            <span>📍 ${esc(r.address)}, ${esc(r.city)}</span>
+            <span style="color:var(--accent); font-weight:600;">🍳 ${esc(r.cuisineType || 'Geral')}</span>
+          </div>
+          <div class="card-meta" style="margin-top:4px; display:flex; align-items:center; gap:6px;">
+            <span style="color:var(--warning); font-weight:700;">${renderStars(r.averageRating)}</span>
+            <span style="font-size:0.8rem; color:var(--text-muted);">(${r.reviewCount})</span>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" onclick="switchTab('products'); searchProductsByRestaurant(${r.id})">Ver Produtos</button>
+            <button class="btn btn-secondary btn-sm" onclick="openReviewsModal(${r.id}, '${esc(r.name)}')">Avaliações</button>
+          </div>
+        `;
+          grid.appendChild(card);
+        });
+      } catch (e) { load.style.display = 'none'; showToast(e.message, 'error'); }
+    }
+
+    /* ── Product Search ──────────────────────────── */
+    async function searchProducts() {
+      const params = new URLSearchParams();
+      addParam(params, 'name', document.getElementById('pName').value);
+      addParam(params, 'minPrice', document.getElementById('pMinPrice').value);
+      addParam(params, 'maxPrice', document.getElementById('pMaxPrice').value);
+      addParam(params, 'category', document.getElementById('pCategory').value);
+      addParam(params, 'minOrders', document.getElementById('pMinOrders').value);
+
+      const rId = document.getElementById('pRestaurant').value;
+      if (rId) params.append('restaurantId', rId);
+
+      const avail = document.getElementById('pAvailable').value;
+      if (avail) params.append('available', avail);
+
+      await doProductSearch(params);
+    }
+
+    async function searchProductsByRestaurant(restaurantId) {
+      document.getElementById('pRestaurant').value = restaurantId;
+      searchProducts();
+    }
+
+
+
+    async function doProductSearch(params) {
+      const grid = document.getElementById('pGrid');
+      const load = document.getElementById('pLoading');
+      const empty = document.getElementById('pEmpty');
+      grid.innerHTML = '';
+      empty.style.display = 'none';
+      load.style.display = 'flex';
+
+      try {
+        const data = await apiGet('/api/products/search?' + params.toString());
+        load.style.display = 'none';
+        renderProducts(data);
+      } catch (e) { load.style.display = 'none'; showToast(e.message, 'error'); }
+    }
+
+    function renderProducts(data) {
+      const grid = document.getElementById('pGrid');
+      const empty = document.getElementById('pEmpty');
+      if (!data || data.length === 0) { empty.style.display = 'block'; return; }
+
+      data.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'glass-card product-card slide-up';
+        card.style.animationDelay = `${idx * 0.06}s`;
+        
+        // Formatar categoria (ex: PRATO_PRINCIPAL -> Prato Principal)
+        const catLabel = p.category ? p.category.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) : 'Geral';
+
+        card.innerHTML = `
+        <div class="card-header">
+          <div>
+            <span class="card-name">${esc(p.name)}</span>
+            <div style="font-size:0.7rem; color:var(--text-muted); font-weight:600; margin-top:2px;">🏷️ ${esc(catLabel)}</div>
+          </div>
+          <span class="card-price">${Number(p.price).toFixed(2)} €</span>
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:8px;">${esc(p.description)}</p>
+        <div class="card-meta">
+          <span>${p.available ? '✅ Disponível' : '❌ Esgotado'}</span>
+          <span>${esc(p.restaurantName)} ${p.restaurantStatus !== 'OPEN' ? '<span style="color:#f44336; font-weight:bold;">(FECHADO)</span>' : ''}</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm"
+                  ${(!p.available || p.restaurantStatus !== 'OPEN') ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}
+                  onclick="handleAddToCart(${p.id}, '${esc(p.name)}', ${p.price}, ${p.restaurantId}, '${esc(p.restaurantName)}')">
+            🛒 Adicionar
+          </button>
+        </div>
+      `;
+        grid.appendChild(card);
+      });
+    }
+
+    /* ── Menu Search ─────────────────────────────── */
+    async function searchMenus() {
+      const params = new URLSearchParams();
+      addParam(params, 'name', document.getElementById('mName').value);
+      addParam(params, 'minProducts', document.getElementById('mMinProducts').value);
+      addParam(params, 'maxAvgPrice', document.getElementById('mMaxAvgPrice').value);
+
+      const grid = document.getElementById('mGrid');
+      const load = document.getElementById('mLoading');
+      const empty = document.getElementById('mEmpty');
+
+      grid.innerHTML = '';
+      empty.style.display = 'none';
+      load.style.display = 'flex';
+
+      try {
+        const data = await apiGet('/api/menus/search?' + params.toString());
+        load.style.display = 'none';
+        if (!data || data.length === 0) { empty.style.display = 'block'; return; }
+
+        data.forEach((m, idx) => {
+          const card = document.createElement('div');
+          card.className = 'glass-card menu-card slide-up';
+          card.style.animationDelay = `${idx * 0.06}s`;
+          
+          const products = m.products || [];
+          const restaurantIds = m.restaurantIds || [];
+          const totalPrice = products.reduce((sum, p) => sum + p.price, 0);
+          const allOpen = products.every(p => p.restaurantStatus === 'OPEN');
+          const hasProducts = products.length > 0;
+
+          // Lista de produtos como tags
+          const prodTags = products.map(p => `<div class="menu-item-tag">${esc(p.name)}</div>`).join('');
+
+          card.innerHTML = `
+          <div class="card-header">
+            <div>
+              <span class="card-name">📋 ${esc(m.name)}</span>
+              <span style="font-size:0.75rem; color:var(--text-muted);">${products.length} itens incluídos</span>
+            </div>
+            <span class="menu-price-tag">${totalPrice.toFixed(2)} €</span>
+          </div>
+          
+          <div class="menu-items-list">
+            ${prodTags}
+          </div>
+
+          <div class="card-meta">
+            <p>Disponível em ${restaurantIds.length} restaurante(s)</p>
+            ${!allOpen ? '<p style="color:#f44336; font-size:0.8rem; font-weight:bold;">⚠️ Alguns restaurantes estão FECHADOS</p>' : ''}
+          </div>
+
+          <div class="card-actions" style="margin-top:20px;">
+            <button class="btn btn-primary btn-block" 
+                    ${(!allOpen || !hasProducts) ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}
+                    onclick="handleAddFullMenu(${m.id})">
+              🛒 Adicionar Menu
+            </button>
+          </div>
+        `;
+          grid.appendChild(card);
+        });
+      } catch (e) { load.style.display = 'none'; showToast(e.message, 'error'); }
+    }
+
+    async function showMenuProducts(menuId, menuName) {
+      switchTab('products');
+      const grid = document.getElementById('pGrid');
+      const load = document.getElementById('pLoading');
+      const empty = document.getElementById('pEmpty');
+      grid.innerHTML = '';
+      empty.style.display = 'none';
+      load.style.display = 'flex';
+      
+      document.getElementById('pName').value = `Menu: ${menuName}`;
+
+      try {
+        const menu = await apiGet(`/api/menus/${menuId}`);
+        load.style.display = 'none';
+        
+        // No frontend, o MenuResponse pode não ter os produtos completos, 
+        // mas o nosso MenuResponse tem productIds. 
+        // O ideal seria o MenuResponse ter os produtos.
+        // Vamos assumir que vamos buscar os produtos individualmente ou que o backend ajuda.
+        
+        // Por agora, vamos simular ou usar uma rota que traga os produtos do menu.
+        // Vou adicionar essa rota ao ProductController.
+        const data = await apiGet(`/api/products/menu/${menuId}`);
+        renderProducts(data);
+      } catch (e) { load.style.display = 'none'; showToast(e.message, 'error'); }
+    }
+
+    async function handleAddFullMenu(menuId) {
+      try {
+        const menu = await apiGet(`/api/menus/${menuId}`);
+        if (!menu.products || menu.products.length === 0) {
+          showToast('Este menu não tem produtos.', 'warning');
+          return;
+        }
+        
+        addMenuToCart(menu);
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    function handleAddToCart(productId, name, price, restaurantId, restaurantName) {
+      addToCart({ productId, name, price, restaurantId, restaurantName });
+    }
+
+    /* ── Helpers ──────────────────────────────────── */
+    function renderStars(rating) {
+      const full = Math.round(rating);
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        if (i <= full) {
+          html += '★';
+        } else {
+          html += '<span class="star-empty">☆</span>';
+        }
+      }
+      return html;
+    }
+
+    async function openReviewsModal(rid, name) {
+      const modal = document.getElementById('reviewsModal');
+      const body = document.getElementById('reviewsBody');
+      const title = document.getElementById('reviewsTitle');
+
+      title.textContent = `Avaliações: ${name}`;
+      body.innerHTML = '<div class="loading-area"><span class="spinner"></span></div>';
+      modal.style.display = 'flex';
+
+      try {
+        const reviews = await apiGet(`/api/reviews/restaurant/${rid}`);
+        body.innerHTML = '';
+
+        if (!reviews || reviews.length === 0) {
+          body.innerHTML = '<p style="text-align:center; padding:20px;">Este restaurante ainda não tem avaliações.</p>';
+          return;
+        }
+
+        reviews.forEach(rev => {
+          const div = document.createElement('div');
+          div.style.paddingBottom = '12px';
+          div.style.borderBottom = '1px solid var(--border-glass)';
+          div.innerHTML = `
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <span style="font-weight:700; color:var(--text-primary);">${esc(rev.customerName)}</span>
+              <span style="color:var(--warning); font-size:0.85rem;">${renderStars(rev.rating)}</span>
+            </div>
+            <p style="font-size:0.85rem; color:var(--text-secondary); font-style:italic;">"${esc(rev.comment)}"</p>
+            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">
+              ${new Date(rev.createdAt).toLocaleDateString()}
+            </div>
+          `;
+          body.appendChild(div);
+        });
+      } catch (e) {
+        body.innerHTML = `<p style="color:var(--danger);">Erro: ${e.message}</p>`;
+      }
+    }
+
+    function closeReviewsModal() {
+      document.getElementById('reviewsModal').style.display = 'none';
+    }
+
+    function addParam(p, key, val) { if (val && val.trim()) p.append(key, val.trim()); }
+    function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+    /* ── Logout ───────────────────────────────────── */
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try { await apiPost('/api/auth/logout', {}); } catch (_) { }
+      clearSession(); clearCart();
+      window.location.href = '/login';
+    });
+  </script>
+</body>
+
+</html>

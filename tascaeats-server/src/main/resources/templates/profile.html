@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TascaEats - As Minhas Encomendas</title>
+  <meta name="description" content="Consulte o seu histórico de encomendas no TascaEats." />
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+
+  <!-- ── Navbar ──────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-brand">Tasca<span>Eats</span></a>
+      <ul class="navbar-links">
+        <li><a href="/">Início</a></li>
+        <li><a href="/search">Pesquisa</a></li>
+        <li class="cart-badge">
+          <a href="/cart">🛒 Carrinho</a>
+          <span class="cart-count" id="cart-count" style="display:none;">0</span>
+        </li>
+        <li><a href="/profile" class="active">👤 Perfil</a></li>
+        <li><button class="btn-logout" id="logoutBtn">Sair</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="padding-top:32px; padding-bottom:60px;">
+
+    <div class="page-header fade-in">
+      <h1>👤 A Minha Conta</h1>
+      <p>Gerencie os seus dados e consulte o histórico de pedidos.</p>
+    </div>
+
+    <!-- ── Tabs ───────────────────────────────────── -->
+    <div class="tabs-container fade-in">
+      <button class="tab-btn active" id="tabOrdersBtn" onclick="showTab('orders')">📦 Encomendas</button>
+      <button class="tab-btn" id="tabProfileBtn" onclick="showTab('profile')">⚙️ Editar Perfil</button>
+    </div>
+
+    <!-- ── Orders Tab ──────────────────────────────── -->
+    <div id="ordersTab" class="glass-card fade-in">
+      <div id="orderLoading" class="loading-area"><span class="spinner"></span></div>
+      <div id="orderList" style="display:none;"></div>
+      <div id="orderEmpty" class="empty-state" style="display:none; padding:30px 0;">
+        <div class="icon" style="font-size:2rem;">📦</div>
+        <p>Ainda não realizaste pedidos.</p>
+      </div>
+    </div>
+
+    <!-- ── Profile Tab ─────────────────────────────── -->
+    <div id="profileTab" class="glass-card fade-in" style="display:none;">
+      <form id="profileForm" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="profileName">Nome completo</label>
+          <input class="form-input" type="text" id="profileName" name="name" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="profileEmail">Email</label>
+          <input class="form-input" type="email" id="profileEmail" name="email" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="profileAddress">Morada principal</label>
+            <input class="form-input" type="text" id="profileAddress" name="address" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profileCity">Cidade</label>
+            <input class="form-input" type="text" id="profileCity" name="city" required />
+          </div>
+        </div>
+
+        <div id="profileError" style="display:none; color:var(--danger); font-size:0.85rem; margin-bottom:12px;"></div>
+        <div id="profileSuccess" style="display:none; color:var(--success); font-size:0.85rem; margin-bottom:12px;">Dados atualizados com sucesso!</div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="saveProfileBtn">
+          Guardar Alterações
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- ── Custom Modal ────────────────────────────── -->
+  <div id="confirmModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card fade-in">
+      <div class="modal-header">
+        <h3>Confirmar Ação</h3>
+      </div>
+      <div class="modal-body">
+        <p id="modalMessage">Tem a certeza que deseja cancelar esta encomenda?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" onclick="closeModal()">Desistir</button>
+        <button class="btn btn-primary btn-sm" id="confirmBtn" style="background:var(--danger);">Sim, Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Review Modal ────────────────────────────── -->
+  <div id="reviewModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card fade-in">
+      <div class="modal-header">
+        <h3>Avaliar Restaurante</h3>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Restaurante</label>
+          <p id="reviewRestaurantName" style="font-weight:700; color:var(--accent);"></p>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="rating">Classificação (1-5)</label>
+          <div style="display:flex; gap:12px; font-size:1.5rem; color:var(--warning); cursor:pointer;" id="starRating">
+            <span onclick="setRating(1)">☆</span><span onclick="setRating(2)">☆</span><span onclick="setRating(3)">☆</span><span onclick="setRating(4)">☆</span><span onclick="setRating(5)">☆</span>
+          </div>
+          <input type="hidden" id="ratingValue" value="5">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reviewComment">Comentário</label>
+          <textarea class="form-input" id="reviewComment" rows="3" placeholder="O que achou da comida?"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" onclick="closeReviewModal()">Cancelar</button>
+        <button class="btn btn-primary btn-sm" id="submitReviewBtn">Enviar Avaliação</button>
+      </div>
+    </div>
+  </div>
+
+  <script th:src="@{/js/app.js}"></script>
+  <script>
+    const session = getSession();
+    if (!session) { window.location.href = '/login'; }
+
+    /* ── Tab Logic ───────────────────────────────── */
+    function showTab(tab) {
+      document.getElementById('ordersTab').style.display = tab === 'orders' ? 'block' : 'none';
+      document.getElementById('profileTab').style.display = tab === 'profile' ? 'block' : 'none';
+      
+      document.getElementById('tabOrdersBtn').classList.toggle('active', tab === 'orders');
+      document.getElementById('tabProfileBtn').classList.toggle('active', tab === 'profile');
+      
+      if (tab === 'profile') { loadProfile(); }
+      else { loadOrders(); }
+    }
+
+    /* ── Load Profile ────────────────────────────── */
+    let currentUserData = null;
+    async function loadProfile() {
+      try {
+        const user = await apiGet(`/api/users/${session.userId}`);
+        currentUserData = user;
+        document.getElementById('profileName').value = user.name;
+        document.getElementById('profileEmail').value = user.email;
+        document.getElementById('profileAddress').value = user.address;
+        document.getElementById('profileCity').value = user.city;
+      } catch (e) { showToast('Erro ao carregar perfil: ' + e.message, 'error'); }
+    }
+
+    /* ── Update Profile ──────────────────────────── */
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('profileError');
+      const successEl = document.getElementById('profileSuccess');
+      errEl.style.display = 'none';
+      successEl.style.display = 'none';
+
+      const btn = document.getElementById('saveProfileBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+
+      try {
+        const reqData = {
+          name: document.getElementById('profileName').value.trim(),
+          email: document.getElementById('profileEmail').value.trim(),
+          address: document.getElementById('profileAddress').value.trim(),
+          city: document.getElementById('profileCity').value.trim(),
+          role: currentUserData.role,
+          active: true,
+          courierAvailable: currentUserData.role === 'COURIER'
+        };
+
+        await apiPut(`/api/users/${session.userId}`, reqData);
+        successEl.style.display = 'block';
+        showToast('Perfil atualizado!', 'success');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar Alterações';
+      }
+    });
+
+    /* ── Load Orders ─────────────────────────────── */
+    async function loadOrders() {
+      const list = document.getElementById('orderList');
+      const load = document.getElementById('orderLoading');
+      const empty = document.getElementById('orderEmpty');
+
+      list.innerHTML = '';
+      load.style.display = 'flex';
+      empty.style.display = 'none';
+
+      try {
+        const orders = await apiGet(`/api/orders/customer/${session.userId}`);
+        load.style.display = 'none';
+
+        if (!orders || orders.length === 0) {
+          empty.style.display = 'block';
+          return;
+        }
+
+        list.style.display = 'block';
+        orders.sort((a, b) => b.id - a.id).forEach(o => {
+          const div = document.createElement('div');
+          div.className = 'cart-item';
+          div.style.padding = '12px 0';
+
+          let statusColor = 'var(--text-secondary)';
+          if (o.status === 'DELIVERED') statusColor = 'var(--success)';
+          if (o.status === 'CANCELLED') statusColor = 'var(--danger)';
+          if (o.status === 'PAID' || o.status === 'READY') statusColor = 'var(--info)';
+
+          const cancellable = (o.status === 'CREATED' || o.status === 'PAID');
+
+          div.innerHTML = `
+          <div class="cart-item-info">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="cart-item-name">Pedido #${o.id}</span>
+              <span style="font-size:0.75rem; font-weight:700; color:${statusColor}; text-transform:uppercase;">${o.status}</span>
+            </div>
+            <span class="cart-item-restaurant">Total: ${o.totalPrice.toFixed(2)}€</span>
+          </div>
+          <div class="cart-item-controls">
+            ${cancellable ? `<button class="btn btn-secondary btn-sm" style="color:var(--danger);" onclick="handleCancel(${o.id})">Cancelar</button>` : ''}
+            <button class="btn btn-secondary btn-sm" onclick="toggleOrderDetails(${o.id})">Ver Detalhes</button>
+          </div>
+          <div style="width:100%; display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+            ${o.status === 'DELIVERED' ? 
+              (() => {
+                const uniqueRestaurants = [];
+                const seen = new Set();
+                o.items.forEach(item => {
+                  if (!seen.has(item.restaurantId)) {
+                    seen.add(item.restaurantId);
+                    uniqueRestaurants.push({ id: item.restaurantId, name: item.restaurantName });
+                  }
+                });
+                return uniqueRestaurants.map(rest => {
+                  const reviewed = o.reviewedRestaurantIds && o.reviewedRestaurantIds.includes(rest.id);
+                  if (reviewed) {
+                    return `<span style="font-size:0.75rem; color:var(--success); background:rgba(76,175,80,0.1); padding:4px 8px; border-radius:4px;">✅ ${esc(rest.name)} avaliado</span>`;
+                  } else {
+                    return `<button class="btn btn-primary btn-sm" onclick="openReviewModal(${o.id}, '${esc(rest.name)}', ${rest.id})">Avaliar ${esc(rest.name)}</button>`;
+                  }
+                }).join('');
+              })() : ''
+            }
+          </div>
+          <div id="details-${o.id}" style="display:none; width:100%; margin-top:12px; padding:16px; background:rgba(0,0,0,0.2); border-radius:var(--radius-md); border:1px solid var(--border-glass); font-size:0.85rem;">
+            <div style="font-weight:700; margin-bottom:10px; color:var(--text-primary); border-bottom:1px solid var(--border-glass); padding-bottom:6px;">Produtos</div>
+            ${o.items.map(item => `
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <span style="color:var(--text-primary);">${esc(item.productName)} × ${item.quantity}</span>
+                <span style="font-weight:600;">${item.subtotal.toFixed(2)}€</span>
+              </div>
+              <div style="font-size:0.75rem; color:var(--accent); margin-bottom:12px; opacity:0.8;">${esc(item.restaurantName)}</div>
+            `).join('')}
+          </div>
+        `;
+          list.appendChild(div);
+        });
+      } catch (e) { load.style.display = 'none'; showToast(e.message, 'error'); }
+    }
+
+    function toggleOrderDetails(orderId) {
+      const el = document.getElementById(`details-${orderId}`);
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    /* ── Review Logic ────────────────────────────── */
+    let currentReviewOrderId = null;
+    let currentReviewRestaurantId = null;
+
+    function openReviewModal(orderId, restaurantName, restaurantId) {
+      currentReviewOrderId = orderId;
+      currentReviewRestaurantId = restaurantId;
+      document.getElementById('reviewRestaurantName').textContent = restaurantName;
+      document.getElementById('reviewModal').style.display = 'flex';
+      setRating(5);
+
+      const submitBtn = document.getElementById('submitReviewBtn');
+      submitBtn.onclick = async () => {
+        const rating = parseInt(document.getElementById('ratingValue').value);
+        const comment = document.getElementById('reviewComment').value.trim();
+        try {
+          await apiPost('/api/reviews', {
+            rating,
+            comment,
+            customerId: session.userId,
+            restaurantId: currentReviewRestaurantId,
+            orderId: currentReviewOrderId
+          });
+          showToast('Avaliação enviada!', 'success');
+          closeReviewModal();
+          loadOrders();
+        } catch (e) { showToast(e.message, 'error'); }
+      };
+    }
+
+    function setRating(val) {
+      document.getElementById('ratingValue').value = val;
+      const stars = document.getElementById('starRating').children;
+      for (let i = 0; i < 5; i++) {
+        if (i < val) {
+          stars[i].textContent = '★';
+          stars[i].classList.remove('star-empty');
+        } else {
+          stars[i].textContent = '☆';
+          stars[i].classList.add('star-empty');
+        }
+      }
+    }
+
+    function closeReviewModal() {
+      document.getElementById('reviewModal').style.display = 'none';
+      document.getElementById('reviewComment').value = '';
+    }
+
+    /* ── Modal Logic ────────────────────────────── */
+    let currentOrderIdToCancel = null;
+
+    function handleCancel(orderId) {
+      currentOrderIdToCancel = orderId;
+      document.getElementById('modalMessage').textContent = `Tem a certeza que deseja cancelar o pedido #${orderId}?`;
+      document.getElementById('confirmModal').style.display = 'flex';
+
+      const confirmBtn = document.getElementById('confirmBtn');
+      confirmBtn.onclick = async () => {
+        try {
+          await apiPatch(`/api/orders/${currentOrderIdToCancel}/cancel`, {});
+          showToast('Pedido cancelado.', 'info');
+          closeModal();
+          loadOrders();
+        } catch (e) { showToast(e.message, 'error'); }
+      };
+    }
+
+    function closeModal() {
+      document.getElementById('confirmModal').style.display = 'none';
+      currentOrderIdToCancel = null;
+    }
+
+    function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+    /* ── Init ─────────────────────────────────────── */
+    loadOrders();
+
+    /* ── Logout ───────────────────────────────────── */
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try { await apiPost('/api/auth/logout', {}); } catch (_) { }
+      clearSession(); clearCart();
+      window.location.href = '/login';
+    });
+  </script>
+</body>
+
+</html>

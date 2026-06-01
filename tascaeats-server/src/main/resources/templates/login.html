@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TascaEats - Login</title>
+  <meta name="description" content="Inicie sessão na plataforma TascaEats para encomendar comida." />
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+
+  <div class="login-wrapper">
+    <div class="login-card glass-card fade-in">
+      <div class="logo-area">
+        <h1>Tasca<span>Eats</span></h1>
+        <p>Delivery de comida - Inicie sessão para continuar</p>
+      </div>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-input" type="email" id="email" name="email" placeholder="exemplo@email.com" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-input" type="password" id="password" name="password" placeholder="Qualquer password"
+            required />
+        </div>
+
+        <div id="loginError" style="display:none; color:var(--danger); font-size:0.85rem; margin-bottom:12px;"></div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+          Entrar
+        </button>
+      </form>
+
+      <p class="register-link">
+        Ainda não tem conta? <a href="/register">Crie uma conta aqui</a>
+      </p>
+    </div>
+  </div>
+
+  <script th:src="@{/js/app.js}"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('loginError');
+      errEl.style.display = 'none';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email) { errEl.textContent = 'Introduza o email.'; errEl.style.display = 'block'; return; }
+
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+
+      try {
+        const data = await apiPost('/api/auth/login', { email, password });
+        setSession(data);
+        showToast('Login efetuado com sucesso!', 'success');
+        setTimeout(() => window.location.href = '/', 600);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Entrar';
+      }
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,1088 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'fontFamily': 'arial', 'lineColor': '#555', 'primaryColor': '#e8f4fd', 'primaryBorderColor': '#3498db', 'primaryTextColor': '#2c3e50'}, 'themeCSS': '.classGroup rect { stroke-width: 5px !important; stroke: black !important; } .cluster rect { stroke-width: 5px !important; stroke: black !important; } .cluster-label foreignObject { overflow: visible !important; } .cluster-label .nodeLabel p { font-size: 80px !important; font-weight: bold !important; color: black !important; transform: translateY(-60px); background-color: white !important; padding: 0 15px !important; border-radius: 10px; border: 3px solid black; display: inline-block; white-space: nowrap; }'}}%%
+classDiagram
+    direction TB
+
+    %% ═══════════════════════════════════════
+    %% PACKAGE: domain
+    %% ═══════════════════════════════════════
+
+    namespace domain {
+        class AppUser {                     
+            <<Entity>>
+            -Long id
+            -Long version
+            -String name
+            -String email
+            -List~Address~ addresses
+            -UserRole role
+            -boolean active
+            -boolean courierAvailable
+            +getId() Long
+            +setId(Long)
+            +getVersion() Long
+            +getName() String
+            +setName(String)
+            +getEmail() String
+            +setEmail(String)
+            +getAddresses() List~Address~
+            +setAddresses(List~Address~)
+            +getRole() UserRole
+            +setRole(UserRole)
+            +isActive() boolean
+            +setActive(boolean)
+            +isCourierAvailable() boolean
+            +setCourierAvailable(boolean)
+        }
+
+        class Address {
+            <<Entity>>
+            -Long id
+            -Long version
+            -String street
+            -String city
+            -String zipCode
+            -AppUser user
+        }
+
+        class Review {
+            <<Entity>>
+            -Long id
+            -Long version
+            -int rating
+            -String comment
+            -LocalDateTime createdAt
+            -AppUser customer
+            -Restaurant restaurant
+            -Order order
+        }
+
+
+        class UserRole {
+            <<enum>>
+            CUSTOMER
+            RESTAURANT_ADMIN
+            COURIER
+        }
+
+        class Restaurant {
+            <<Entity>>
+            -Long id
+            -Long version
+            -String name
+            -String nif
+            -String address
+            -String city
+            -String cuisineType
+            -RestaurantStatus status
+            -AppUser admin
+            -Menu currentMenu
+            +getId() Long
+            +setId(Long)
+            +getVersion() Long
+            +getName() String
+            +setName(String)
+            +getNif() String
+            +setNif(String)
+            +getAddress() String
+            +setAddress(String)
+            +getCity() String
+            +setCity(String)
+            +getCuisineType() String
+            +setCuisineType(String)
+            +getStatus() RestaurantStatus
+            +setStatus(RestaurantStatus)
+            +getAdmin() AppUser
+            +setAdmin(AppUser)
+            +getCurrentMenu() Menu
+            +isOpen() boolean
+        }
+
+        class RestaurantStatus {
+            <<enum>>
+            OPEN
+            CLOSED
+        }
+
+        class Menu {
+            <<Entity>>
+            -Long id
+            -Long version
+            -String name
+            -List~Restaurant~ restaurants
+            -List~Product~ products
+        }
+
+        class Product {
+            <<Entity>>
+            -Long id
+            -Long version
+            -String name
+            -String description
+            -String category
+            -BigDecimal price
+            -boolean available
+            -boolean deleted
+            -Menu menu
+            +getId() Long
+            +setId(Long)
+            +getVersion() Long
+            +getName() String
+            +setName(String)
+            +getDescription() String
+            +setDescription(String)
+            +getCategory() String
+            +setCategory(String)
+            +getPrice() BigDecimal
+            +setPrice(BigDecimal)
+            +isAvailable() boolean
+            +setAvailable(boolean)
+            +isDeleted() boolean
+            +setDeleted(boolean)
+            +getMenu() Menu
+            +setMenu(Menu)
+        }
+
+        class Order {
+            <<Entity>>
+            -Long id
+            -Long version
+            -LocalDateTime createdAt
+            -BigDecimal totalPrice
+            -Address deliveryAddress
+            -OrderStatus status
+            -AppUser customer
+            -List~OrderItem~ items
+            -Payment payment
+            +getId() Long
+            +setId(Long)
+            +getVersion() Long
+            +setVersion(Long)
+            +getCreatedAt() LocalDateTime
+            +setCreatedAt(LocalDateTime)
+            +getTotalPrice() BigDecimal
+            +setTotalPrice(BigDecimal)
+            +getDeliveryAddress() Address
+            +setDeliveryAddress(Address)
+            +getStatus() OrderStatus
+            +setStatus(OrderStatus)
+            +getCustomer() AppUser
+            +setCustomer(AppUser)
+            +getItems() List~OrderItem~
+            +setItems(List~OrderItem~)
+            +getPayment() Payment
+            +setPayment(Payment)
+            +calculateTotal() BigDecimal
+            +isCancellable() boolean
+        }
+
+        class OrderItem {
+            <<Entity>>
+            -Long id
+            -Product product
+            -Restaurant restaurant
+            -int quantity
+            -BigDecimal unitPrice
+            -Order order
+            +getId() Long
+            +setId(Long)
+            +getProduct() Product
+            +setProduct(Product)
+            +getRestaurant() Restaurant
+            +setRestaurant(Restaurant)
+            +getQuantity() int
+            +setQuantity(int)
+            +getUnitPrice() BigDecimal
+            +setUnitPrice(BigDecimal)
+            +getSubtotal() BigDecimal
+            +getOrder() Order
+            +setOrder(Order)
+        }
+
+        class OrderStatus {
+            <<enum>>
+            CREATED
+            PAID
+            PREPARING
+            READY
+            IN_DELIVERY
+            DELIVERED
+            CANCELLED
+        }
+
+        class Payment {
+            <<Entity | Abstract>>
+            -Long id
+            -Long version
+            -BigDecimal amount
+            -LocalDateTime paidAt
+            -Order order
+            +getId() Long
+            +setId(Long)
+            +getVersion() Long
+            +getAmount() BigDecimal
+            +setAmount(BigDecimal)
+            +getPaidAt() LocalDateTime
+            +setPaidAt(LocalDateTime)
+            +getOrder() Order
+            +setOrder(Order)
+        }
+
+        class MbWayPayment {
+            <<Entity>>
+            -String phoneNumber
+        }
+
+        class MultibancoPayment {
+            <<Entity>>
+            -String cardBrand
+        }
+
+        class CashPayment {
+            <<Entity>>
+            -BigDecimal changeAmount
+        }
+
+        class PaymentType {
+            <<enum>>
+            MULTIBANCO
+            MBWAY
+            CASH
+        }
+
+        class Delivery {
+            <<Entity>>
+            -Long id
+            -Long version
+            -AppUser courier
+            -Order order
+            -DeliveryStatus status
+            -LocalDateTime pickupTime
+            -LocalDateTime deliveryTime
+            +getId() Long
+            +setId(Long)
+            +getVersion() Long
+            +getCourier() AppUser
+            +setCourier(AppUser)
+            +getOrder() Order
+            +setOrder(Order)
+            +getStatus() DeliveryStatus
+            +setStatus(DeliveryStatus)
+            +getPickupTime() LocalDateTime
+            +setPickupTime(LocalDateTime)
+            +getDeliveryTime() LocalDateTime
+            +setDeliveryTime(LocalDateTime)
+        }
+
+        class DeliveryStatus {
+            <<enum>>
+            ASSIGNED
+            PICKED_UP
+            DELIVERED
+        }
+    }
+
+    %% Relações domain
+    AppUser --> UserRole : role
+    AppUser "1" --> "*" Address : addresses
+    Review "*" --> "1" AppUser : customer
+    Review "*" --> "1" Restaurant : restaurant
+    Review "*" --> "1" Order : order
+    Restaurant --> RestaurantStatus : status
+    Restaurant "1" --> "1" AppUser : admin
+    Restaurant "*" --> "1" Menu : currentMenu
+    Menu "1" --> "*" Product : products
+    Product "*" --> "1" Menu : menu
+    Order --> OrderStatus : status
+    Order "*" --> "1" AppUser : customer
+    Order "*" --> "1" Address : deliveryAddress
+    Order "1" --> "*" OrderItem : items
+    Order "1" --> "0..1" Payment : payment
+    OrderItem "*" --> "1" Product : product
+    OrderItem "*" --> "1" Restaurant : restaurant
+    OrderItem "*" --> "1" Order : order
+    Payment "1" --> "1" Order : order
+    MbWayPayment --|> Payment
+    MultibancoPayment --|> Payment
+    CashPayment --|> Payment
+    Delivery "*" --> "1" AppUser : courier
+    Delivery "1" --> "1" Order : order
+    Delivery --> DeliveryStatus : status
+
+    %% ═══════════════════════════════════════
+    %% PACKAGE: repository
+    %% ═══════════════════════════════════════
+
+    namespace repository {
+        class AppUserRepository {
+            <<interface>>
+            +emailExists(String) boolean
+            +findByEmail(String) Optional~AppUser~
+            +findByRole(UserRole) List~AppUser~
+            +findTopCustomerByDate(LocalDateTime, LocalDateTime) Optional~AppUser~
+            +searchByFilters(String, UserRole, Integer, Integer) List~AppUser~
+        }
+
+        class RestaurantRepository {
+            <<interface>>
+            +search(String, String) List~Restaurant~
+            +searchByFilters(String, Integer, Integer, String, String, RestaurantStatus, BigDecimal) List~Restaurant~
+            +findMostPopularByFranchise(Long) Optional~Restaurant~
+        }
+
+        class ProductRepository {
+            <<interface>>
+            +findVisibleByRestaurant(Long) List~Product~
+            +findActiveById(Long) Optional~Product~
+            +findAvailableByRestaurant(Long) List~Product~
+            +searchByFilters(String, BigDecimal, String, Boolean, Boolean) List~Product~
+            +findMostPopularByRestaurant(Long) Optional~Product~
+        }
+
+        class MenuRepository {
+            <<interface>>
+            +searchByFilters(String, Integer, BigDecimal) List~Menu~
+        }
+
+        class OrderRepository {
+            <<interface>>
+            +findByCustomerId(Long) List~Order~
+            +findByRestaurantId(Long) List~Order~
+            +findByStatus(OrderStatus) List~Order~
+            +findByRestaurantAndStatus(Long, OrderStatus) List~Order~
+            +findByCustomerAndStatus(Long, OrderStatus) List~Order~
+        }
+
+        class PaymentRepository {
+            <<interface>>
+            +findByOrderId(Long) Optional~Payment~
+            +getAverageCashChange() BigDecimal
+        }
+
+        class DeliveryRepository {
+            <<interface>>
+            +findByCourierId(Long) List~Delivery~
+            +findByOrderId(Long) Optional~Delivery~
+            +findActiveByCourier(Long) List~Delivery~
+            +hasActiveDelivery(Long, DeliveryStatus) boolean
+            +findCourierWithMostDeliveriesForRestaurant(Long) Optional~AppUser~
+        }
+
+        class ReviewRepository {
+            <<interface>>
+            +findByRestaurantId(Long) List~Review~
+            +findByCustomerId(Long) List~Review~
+            +findByOrderIdAndRestaurantId(Long, Long) Optional~Review~
+        }
+
+        class JpaRepository {
+            <<interface>>
+        }
+    }
+
+    %% Herança repository
+    AppUserRepository --|> JpaRepository
+    RestaurantRepository --|> JpaRepository
+    ProductRepository --|> JpaRepository
+    OrderRepository --|> JpaRepository
+    PaymentRepository --|> JpaRepository
+    DeliveryRepository --|> JpaRepository
+    ReviewRepository --|> JpaRepository
+    MenuRepository --|> JpaRepository
+
+    %% ═══════════════════════════════════════
+    %% PACKAGE: service
+    %% ═══════════════════════════════════════
+
+    namespace service {
+        class AuthService {
+            <<Service>>
+            -AppUserRepository appUserRepository
+            +loginMock(String, String) LoginResponse
+        }
+
+        class UserService {
+            <<Service>>
+            -AppUserRepository appUserRepository
+            +create(CreateUserRequest) UserResponse
+            +findAll() List~UserResponse~
+            +findById(Long) UserResponse
+            +update(Long, UpdateUserRequest) UserResponse
+            +delete(Long)
+            #loadUser(Long) AppUser
+        }
+
+        class RestaurantService {
+            <<Service>>
+            -RestaurantRepository restaurantRepository
+            -UserService userService
+            +create(CreateRestaurantRequest) RestaurantResponse
+            +updateStatus(Long, RestaurantStatus) RestaurantResponse
+            +search(String, String) List~RestaurantResponse~
+            #loadRestaurant(Long) Restaurant
+        }
+
+        class ProductService {
+            <<Service>>
+            -ProductRepository productRepository
+            -RestaurantService restaurantService
+            +addToRestaurant(Long, CreateProductRequest) ProductResponse
+            +listByRestaurant(Long) List~ProductResponse~
+            +update(Long, UpdateProductRequest) ProductResponse
+            +softDelete(Long)
+            #loadProduct(Long) Product
+        }
+
+        class OrderService {
+            <<Service>>
+            -OrderRepository orderRepository
+            -ReviewRepository reviewRepository
+            -UserService userService
+            -RestaurantService restaurantService
+            -ProductService productService
+            +createOrder(CreateOrderRequest) OrderResponse
+            +getOrderById(Long) OrderResponse
+            +getOrdersByCustomer(Long) List~OrderResponse~
+            +updateStatus(Long, OrderStatus) OrderResponse
+            +cancelOrder(Long) OrderResponse
+            #loadOrder(Long) Order
+            #validateRestaurantOpen(Restaurant)
+            #validateProductAvailable(Product)
+            #validateCancellable(Order)
+            #validatePaidBeforePreparing(Order)
+        }
+
+        class PaymentService {
+            <<Service>>
+            -PaymentRepository paymentRepository
+            -OrderService orderService
+            +processPayment(Long, CreatePaymentRequest) PaymentResponse
+            +getPaymentByOrderId(Long) PaymentResponse
+        }
+
+        class DeliveryService {
+            <<Service>>
+            -DeliveryRepository deliveryRepository
+            -OrderService orderService
+            -UserService userService
+            +assignCourier(Long, Long) DeliveryResponse
+            +getDeliveryByOrderId(Long) DeliveryResponse
+            +getDeliveriesByCourier(Long) List~DeliveryResponse~
+            +updatePickupTime(Long, LocalDateTime) DeliveryResponse
+            +updateDeliveryTime(Long, LocalDateTime) DeliveryResponse
+            +updateStatus(Long, DeliveryStatus) DeliveryResponse
+            #validateCourierAvailable(AppUser)
+            #validateCourierHasNoActiveDelivery(Long)
+        }
+
+        class ReviewService {
+            <<Service>>
+            -ReviewRepository reviewRepository
+            -UserService userService
+            -RestaurantService restaurantService
+            -OrderService orderService
+            +createReview(ReviewRequest) ReviewResponse
+            +getReviewsByRestaurant(Long) List~ReviewResponse~
+        }
+
+        class MenuService {
+            <<Service>>
+            -MenuRepository menuRepository
+            +createMenu(CreateMenuRequest) MenuResponse
+            +addRestaurantToMenu(Long, Long) MenuResponse
+            +getMenuById(Long) MenuResponse
+            #loadMenu(Long) Menu
+        }
+
+        class BusinessException {
+            <<RuntimeException>>
+            +BusinessException(String)
+        }
+
+        class NotFoundException {
+            <<RuntimeException>>
+            +NotFoundException(String)
+        }
+    }
+
+    %% Dependências service → repository
+    AuthService --> AppUserRepository
+    UserService --> AppUserRepository
+    RestaurantService --> RestaurantRepository
+    ProductService --> ProductRepository
+    OrderService --> OrderRepository
+    PaymentService --> PaymentRepository
+    DeliveryService --> DeliveryRepository
+    ReviewService --> ReviewRepository
+    MenuService --> MenuRepository
+    OrderService --> ReviewRepository
+
+    %% Dependências service → service
+    RestaurantService --> UserService
+    ProductService --> RestaurantService
+    OrderService --> UserService
+    OrderService --> RestaurantService
+    OrderService --> ProductService
+    PaymentService --> OrderService
+    DeliveryService --> OrderService
+    DeliveryService --> UserService
+    ReviewService --> OrderService
+    ReviewService --> RestaurantService
+    ReviewService --> UserService
+
+    %% ═══════════════════════════════════════
+    %% PACKAGE: web
+    %% ═══════════════════════════════════════
+
+    namespace web {
+        class AuthController {
+            <<RestController>>
+            -AuthService authService
+            +login(LoginRequest, HttpSession) LoginResponse
+            +logout(HttpSession)
+            +getCurrentUser(HttpSession) UserResponse
+        }
+
+        class HttpSession {
+            <<interface>>
+            +setAttribute(String, Object)
+            +getAttribute(String) Object
+            +invalidate()
+        }
+
+        class UserController {
+            <<RestController>>
+            -UserService userService
+            +create(CreateUserRequest) UserResponse
+            +findAll() List~UserResponse~
+            +findById(Long) UserResponse
+            +update(Long, UpdateUserRequest) UserResponse
+            +delete(Long)
+        }
+
+        class RestaurantController {
+            <<RestController>>
+            -RestaurantService restaurantService
+            +create(CreateRestaurantRequest) RestaurantResponse
+            +search(String, String) List~RestaurantResponse~
+            +updateStatus(Long, UpdateRestaurantStatusRequest) RestaurantResponse
+        }
+
+        class ProductController {
+            <<RestController>>
+            -ProductService productService
+            +add(Long, CreateProductRequest) ProductResponse
+            +list(Long) List~ProductResponse~
+            +update(Long, UpdateProductRequest) ProductResponse
+            +delete(Long)
+        }
+
+        class OrderController {
+            <<RestController>>
+            -OrderService orderService
+            +createOrder(CreateOrderRequest) OrderResponse
+            +getById(Long) OrderResponse
+            +getByCustomer(Long) List~OrderResponse~
+            +updateStatus(Long, UpdateOrderStatusRequest) OrderResponse
+            +cancel(Long) OrderResponse
+        }
+
+        class PaymentController {
+            <<RestController>>
+            -PaymentService paymentService
+            +processPayment(Long, CreatePaymentRequest) PaymentResponse
+            +getByOrderId(Long) PaymentResponse
+        }
+
+        class DeliveryController {
+            <<RestController>>
+            -DeliveryService deliveryService
+            +assign(Long, AssignCourierRequest) DeliveryResponse
+            +getByOrderId(Long) DeliveryResponse
+            +getByCourier(Long) List~DeliveryResponse~
+            +updateStatus(Long, UpdateDeliveryStatusRequest) DeliveryResponse
+            +updatePickupTime(Long, UpdateDeliveryTimeRequest) DeliveryResponse
+            +updateDeliveryTime(Long, UpdateDeliveryTimeRequest) DeliveryResponse
+        }
+
+        class ReviewController {
+            <<RestController>>
+            -ReviewService reviewService
+            +createReview(ReviewRequest) ReviewResponse
+            +getRestaurantReviews(Long) List~ReviewResponse~
+        }
+
+        class MenuController {
+            <<RestController>>
+            -MenuService menuService
+            +createMenu(MenuRequest) MenuResponse
+            +getMenuById(Long) MenuResponse
+        }
+
+        class RestExceptionHandler {
+            <<ControllerAdvice>>
+            +handleBusinessException(BusinessException) ApiErrorResponse
+            +handleNotFoundException(NotFoundException) ApiErrorResponse
+        }
+
+        class ApiErrorResponse {
+            <<record>>
+            +int status
+            +String message
+        }
+    }
+
+    %% Dependências web → service
+    AuthController --> AuthService
+    AuthController ..> HttpSession : usa
+    UserController --> UserService
+    RestaurantController --> RestaurantService
+    ProductController --> ProductService
+    OrderController --> OrderService
+    PaymentController --> PaymentService
+    DeliveryController --> DeliveryService
+    ReviewController --> ReviewService
+    MenuController --> MenuService
+    RestExceptionHandler --> BusinessException
+    RestExceptionHandler --> NotFoundException
+
+    %% ═══════════════════════════════════════
+    %% PACKAGE: web_mvc (Thymeleaf UI)
+    %% ═══════════════════════════════════════
+
+    namespace web_mvc {
+        class FrontendController {
+            <<Controller>>
+            +homePage(Model) String
+            +loginPage(Model) String
+            +restaurantsPage(Model) String
+            +createOrderPage(Long, Model) String
+        }
+    }
+
+    FrontendController ..> RestaurantService : usa
+    FrontendController ..> ProductService : usa
+
+    %% ═══════════════════════════════════════
+    %% PACKAGE: web.dto
+    %% ═══════════════════════════════════════
+
+    namespace web_dto {
+        class LoginRequest {
+            <<record>>
+            +String email
+            +String password
+        }
+
+        class LoginResponse {
+            <<record>>
+            +Long userId
+            +String name
+            +UserRole role
+            +String message
+        }
+
+        class CreateUserRequest {
+            <<record>>
+            +String name
+            +String email
+            +String address
+            +String city
+            +UserRole role
+            +Boolean courierAvailable
+        }
+
+        class UpdateUserRequest {
+            <<record>>
+            +String name
+            +String email
+            +String address
+            +String city
+            +UserRole role
+            +boolean active
+            +boolean courierAvailable
+        }
+
+        class UserResponse {
+            <<record>>
+            +Long id
+            +String name
+            +String email
+            +String address
+            +String city
+            +UserRole role
+            +boolean active
+            +boolean courierAvailable
+        }
+
+        class CreateRestaurantRequest {
+            <<record>>
+            +String name
+            +String nif
+            +String address
+            +String city
+            +Long adminId
+        }
+
+        class RestaurantResponse {
+            <<record>>
+            +Long id
+            +String name
+            +String nif
+            +String address
+            +String city
+            +RestaurantStatus status
+            +Long adminId
+            +Long currentMenuId
+        }
+
+        class UpdateRestaurantStatusRequest {
+            <<record>>
+            +RestaurantStatus status
+        }
+
+        class CreateProductRequest {
+            <<record>>
+            +String name
+            +String description
+            +BigDecimal price
+            +boolean available
+        }
+
+        class UpdateProductRequest {
+            <<record>>
+            +String name
+            +String description
+            +BigDecimal price
+            +boolean available
+        }
+
+        class ProductResponse {
+            <<record>>
+            +Long id
+            +String name
+            +String description
+            +BigDecimal price
+            +boolean available
+            +Long restaurantId
+        }
+
+        class CreateOrderRequest {
+            <<record>>
+            +Long customerId
+            +Long restaurantId
+            +String deliveryAddress
+            +List~OrderItemRequest~ items
+        }
+
+        class OrderItemRequest {
+            <<record>>
+            +Long productId
+            +int quantity
+        }
+
+        class OrderResponse {
+            <<record>>
+            +Long id
+            +LocalDateTime createdAt
+            +BigDecimal totalPrice
+            +String deliveryAddress
+            +OrderStatus status
+            +Long customerId
+            +Long restaurantId
+            +List~OrderItemResponse~ items
+            +List~Long~ reviewedRestaurantIds
+        }
+
+        class OrderItemResponse {
+            <<record>>
+            +Long productId
+            +String productName
+            +int quantity
+            +BigDecimal unitPrice
+            +BigDecimal subtotal
+        }
+
+        class UpdateOrderStatusRequest {
+            <<record>>
+            +OrderStatus status
+        }
+
+        class CreatePaymentRequest {
+            <<record>>
+            +PaymentType type
+            +BigDecimal amount
+        }
+
+        class PaymentResponse {
+            <<record>>
+            +Long id
+            +BigDecimal amount
+            +PaymentType type
+            +LocalDateTime paidAt
+            +Long orderId
+        }
+
+        class AssignCourierRequest {
+            <<record>>
+            +Long courierId
+        }
+
+        class UpdateDeliveryStatusRequest {
+            <<record>>
+            +DeliveryStatus status
+        }
+
+        class UpdateDeliveryTimeRequest {
+            <<record>>
+            +LocalDateTime time
+        }
+
+        class DeliveryResponse {
+            <<record>>
+            +Long id
+            +Long courierId
+            +Long orderId
+            +DeliveryStatus status
+            +LocalDateTime pickupTime
+            +LocalDateTime deliveryTime
+        }
+
+        class ReviewRequest {
+            <<record>>
+            +Long customerId
+            +Long restaurantId
+            +Long orderId
+            +int rating
+            +String comment
+        }
+        
+        class ReviewResponse {
+            <<record>>
+            +Long id
+            +int rating
+            +String comment
+            +LocalDateTime createdAt
+            +Long customerId
+            +String customerName
+            +Long restaurantId
+            +Long orderId
+        }
+
+        class MenuRequest {
+            <<record>>
+            +String name
+        }
+
+        class MenuResponse {
+            <<record>>
+            +Long id
+            +String name
+            +List~ProductResponse~ products
+        }
+    }
+
+    %% Composição DTOs
+    CreateOrderRequest "1" *-- "*" OrderItemRequest : items
+    OrderResponse "1" *-- "*" OrderItemResponse : items
+
+    %% DTOs → enums
+    LoginResponse --> UserRole
+    CreateUserRequest --> UserRole
+    UpdateUserRequest --> UserRole
+    UserResponse --> UserRole
+    RestaurantResponse --> RestaurantStatus
+    UpdateRestaurantStatusRequest --> RestaurantStatus
+    OrderResponse --> OrderStatus
+    UpdateOrderStatusRequest --> OrderStatus
+    CreatePaymentRequest --> PaymentType
+    PaymentResponse --> PaymentType
+    DeliveryResponse --> DeliveryStatus
+    UpdateDeliveryStatusRequest --> DeliveryStatus
+
+    %% Controllers → DTOs (usa)
+    AuthController ..> LoginRequest
+    AuthController ..> LoginResponse
+    UserController ..> CreateUserRequest
+    UserController ..> UpdateUserRequest
+    UserController ..> UserResponse
+    RestaurantController ..> CreateRestaurantRequest
+    RestaurantController ..> RestaurantResponse
+    RestaurantController ..> UpdateRestaurantStatusRequest
+    ProductController ..> CreateProductRequest
+    ProductController ..> UpdateProductRequest
+    ProductController ..> ProductResponse
+    OrderController ..> CreateOrderRequest
+    OrderController ..> OrderResponse
+    OrderController ..> UpdateOrderStatusRequest
+    PaymentController ..> CreatePaymentRequest
+    PaymentController ..> PaymentResponse
+    DeliveryController ..> AssignCourierRequest
+    DeliveryController ..> UpdateDeliveryStatusRequest
+    DeliveryController ..> UpdateDeliveryTimeRequest
+    DeliveryController ..> DeliveryResponse
+
+    %% ═══════════════════════════════════════
+    %% PACKAGE: grpc (JavaFX Endpoints)
+    %% ═══════════════════════════════════════
+
+    namespace grpc {
+        class AuthServiceGrpcImpl {
+            <<GrpcService>>
+            +login(LoginRequest) LoginResponse
+        }
+
+        class UserServiceGrpcImpl {
+            <<GrpcService>>
+            +createClient(CreateUserRequest) UserResponse
+            +createAdmin(CreateUserRequest) UserResponse
+            +updateUser(UpdateUserRequest) UserResponse
+            +deleteUser(Long)
+        }
+
+        class RestaurantServiceGrpcImpl {
+            <<GrpcService>>
+            +create(CreateRestaurantRequest) RestaurantResponse
+            +updateStatus(UpdateRestaurantStatusRequest) RestaurantResponse
+        }
+
+        class MenuServiceGrpcImpl {
+            <<GrpcService>>
+            +create(CreateMenuRequest) MenuResponse
+            +update(UpdateMenuRequest) MenuResponse
+        }
+
+        class ProductServiceGrpcImpl {
+            <<GrpcService>>
+            +create(CreateProductRequest) ProductResponse
+            +update(UpdateProductRequest) ProductResponse
+            +delete(Long)
+        }
+
+        class OrderServiceGrpcImpl {
+            <<GrpcService>>
+            +createOrder(CreateOrderRequest) OrderResponse
+            +updateStatus(UpdateStatusRequest) OrderResponse
+            +cancelOrder(Long)
+        }
+
+        class PaymentServiceGrpcImpl {
+            <<GrpcService>>
+            +processPayment(CreatePaymentRequest) PaymentResponse
+        }
+
+        class DeliveryServiceGrpcImpl {
+            <<GrpcService>>
+            +assignCourier(AssignCourierRequest) DeliveryResponse
+            +updateStatus(UpdateDeliveryStatusRequest) DeliveryResponse
+        }
+    }
+
+    AuthServiceGrpcImpl --> AuthService
+    UserServiceGrpcImpl --> UserService
+    RestaurantServiceGrpcImpl --> RestaurantService
+    MenuServiceGrpcImpl --> MenuService
+    ProductServiceGrpcImpl --> ProductService
+    OrderServiceGrpcImpl --> OrderService
+    PaymentServiceGrpcImpl --> PaymentService
+    DeliveryServiceGrpcImpl --> DeliveryService
+
+    %% ═══════════════════════════════════════
+    %% PACKAGE: config
+    %% ═══════════════════════════════════════
+
+    namespace config {
+        class OpenApiConfig {
+            <<Configuration>>
+            +customOpenApi() OpenAPI
+        }
+    }
+
+    %% ═══════════════════════════════════════
+    %% ESTILOS POR PACKAGE
+    %% ═══════════════════════════════════════
+
+    %% DOMAIN -Azul
+    style AppUser fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style UserRole fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style Restaurant fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style RestaurantStatus fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style Product fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style Order fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style OrderItem fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style OrderStatus fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style Payment fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style PaymentType fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style Delivery fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style DeliveryStatus fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+
+    %% REPOSITORY -Roxo
+    style AppUserRepository fill:#ede9fe,stroke:#8b5cf6,color:#3b1f7a
+    style RestaurantRepository fill:#ede9fe,stroke:#8b5cf6,color:#3b1f7a
+    style ProductRepository fill:#ede9fe,stroke:#8b5cf6,color:#3b1f7a
+    style OrderRepository fill:#ede9fe,stroke:#8b5cf6,color:#3b1f7a
+    style PaymentRepository fill:#ede9fe,stroke:#8b5cf6,color:#3b1f7a
+    style DeliveryRepository fill:#ede9fe,stroke:#8b5cf6,color:#3b1f7a
+    style JpaRepository fill:#ede9fe,stroke:#8b5cf6,color:#3b1f7a
+
+    %% SERVICE -Laranja
+    style AuthService fill:#ffedd5,stroke:#f97316,color:#7c2d12
+    style UserService fill:#ffedd5,stroke:#f97316,color:#7c2d12
+    style RestaurantService fill:#ffedd5,stroke:#f97316,color:#7c2d12
+    style ProductService fill:#ffedd5,stroke:#f97316,color:#7c2d12
+    style OrderService fill:#ffedd5,stroke:#f97316,color:#7c2d12
+    style PaymentService fill:#ffedd5,stroke:#f97316,color:#7c2d12
+    style DeliveryService fill:#ffedd5,stroke:#f97316,color:#7c2d12
+    style BusinessException fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
+    style NotFoundException fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
+
+    %% WEB -Verde-azulado
+    style AuthController fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
+    style UserController fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
+    style RestaurantController fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
+    style ProductController fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
+    style OrderController fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
+    style PaymentController fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
+    style DeliveryController fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
+    style RestExceptionHandler fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
+    style ApiErrorResponse fill:#ccfbf1,stroke:#14b8a6,color:#134e4a
+    style HttpSession fill:#e5e7eb,stroke:#6b7280,color:#1f2937
+
+    %% WEB.DTO -Rosa
+    style LoginRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style LoginResponse fill:#fce7f3,stroke:#ec4899,color:#831843
+    style CreateUserRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style UpdateUserRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style UserResponse fill:#fce7f3,stroke:#ec4899,color:#831843
+    style CreateRestaurantRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style RestaurantResponse fill:#fce7f3,stroke:#ec4899,color:#831843
+    style UpdateRestaurantStatusRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style CreateProductRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style UpdateProductRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style ProductResponse fill:#fce7f3,stroke:#ec4899,color:#831843
+    style CreateOrderRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style OrderItemRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style OrderResponse fill:#fce7f3,stroke:#ec4899,color:#831843
+    style OrderItemResponse fill:#fce7f3,stroke:#ec4899,color:#831843
+    style UpdateOrderStatusRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style CreatePaymentRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style PaymentResponse fill:#fce7f3,stroke:#ec4899,color:#831843
+    style AssignCourierRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style UpdateDeliveryStatusRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style UpdateDeliveryTimeRequest fill:#fce7f3,stroke:#ec4899,color:#831843
+    style DeliveryResponse fill:#fce7f3,stroke:#ec4899,color:#831843
+
+    %% CONFIG -Verde
+    style OpenApiConfig fill:#d4edda,stroke:#28a745,color:#000
+
+    %% GRPC -Amarelo
+    style AuthServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style UserServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style RestaurantServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style MenuServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style ProductServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style OrderServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style PaymentServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+    style DeliveryServiceGrpcImpl fill:#fef3c7,stroke:#d97706,color:#78350f
+
+    %% WEB_MVC -Cor-de-rosa pálido
+    style FrontendController fill:#fdf4ff,stroke:#d946ef,color:#4a044e

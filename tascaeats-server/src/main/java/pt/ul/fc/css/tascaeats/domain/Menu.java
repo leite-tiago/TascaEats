@@ -1,0 +1,101 @@
+package pt.ul.fc.css.tascaeats.domain;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Menu partilhado de produtos.
+ *
+ * <p>"Deve ser permitido a partilha de um mesmo menu entre diversos restaurantes (e.g., uma cadeia
+ * de restaurantes pode ter um menu comum). O sistema deve permitir a gestão de menus e a associação
+ * desses menus a restaurantes."
+ */
+@Entity
+@Table(name = "menus")
+public class Menu {
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @Version private Long version;
+
+  @Column(nullable = false)
+  private String name;
+
+  /** Produtos deste menu. */
+  @ManyToMany
+  @JoinTable(
+      name = "menu_products",
+      joinColumns = @JoinColumn(name = "menu_id"),
+      inverseJoinColumns = @JoinColumn(name = "product_id"))
+  private List<Product> products = new ArrayList<>();
+
+  /** Restaurantes que adotam atualmente este menu. */
+  @OneToMany(mappedBy = "currentMenu")
+  private List<Restaurant> restaurants = new ArrayList<>();
+
+  protected Menu() {
+    // Construtor sem argumentos exigido pelo JPA
+  }
+
+  public Menu(String name) {
+    this.name = name;
+  }
+
+  // ── Métodos de negócio ─────────────────────────────────
+
+  public void addProduct(Product product) {
+    this.products.add(product);
+  }
+
+  public void removeProduct(Product product) {
+    this.products.remove(product);
+  }
+
+  // ── Getters & Setters ──────────────────────────────────
+
+  public Long getId() {
+    return id;
+  }
+
+  public Long getVersion() {
+    return version;
+  }
+
+  public String getName() {
+    return name;
+  }
+
+  public void setName(String name) {
+    this.name = name;
+  }
+
+  public List<Product> getProducts() {
+    return products;
+  }
+
+  public void setProducts(List<Product> products) {
+    this.products = products;
+  }
+
+  public List<Restaurant> getRestaurants() {
+    return restaurants;
+  }
+
+  public void setRestaurants(List<Restaurant> restaurants) {
+    this.restaurants = restaurants;
+  }
+}

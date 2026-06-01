@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="TOP_CENTER" spacing="15.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ul.fc.css.tascaeats.client.controller.RegisterUserController"
+      style="-fx-background-color: #121212; -fx-padding: 20;">
+
+    <!-- Header -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button text="← Voltar" onAction="#handleBack"
+                style="-fx-background-color: transparent; -fx-text-fill: #a0a0a0; -fx-cursor: hand;"/>
+        <Region HBox.hgrow="ALWAYS" />
+        <Label fx:id="titleLabel" text="Registo de Administradores e Entregadores" textFill="#ff5722">
+            <font><Font name="System Bold" size="24.0" /></font>
+        </Label>
+        <Region HBox.hgrow="ALWAYS" />
+    </HBox>
+
+    <GridPane vgap="15" hgap="10" alignment="CENTER">
+        <columnConstraints>
+            <ColumnConstraints minWidth="100" />
+            <ColumnConstraints minWidth="250" />
+        </columnConstraints>
+
+        <Label text="Nome:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+        <TextField fx:id="nameField" promptText="Nome completo" GridPane.columnIndex="1" GridPane.rowIndex="0"
+                   style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #333; -fx-border-radius: 4;"/>
+
+        <Label text="Email:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+        <TextField fx:id="emailField" promptText="exemplo@email.com" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                   style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #333; -fx-border-radius: 4;"/>
+
+        <Label text="Morada:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+        <TextField fx:id="addressField" promptText="Rua Exemplo, 123" GridPane.columnIndex="1" GridPane.rowIndex="2"
+                   style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #333; -fx-border-radius: 4;"/>
+
+        <Label text="Cidade:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+        <TextField fx:id="cityField" promptText="Lisboa" GridPane.columnIndex="1" GridPane.rowIndex="3"
+                   style="-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #333; -fx-border-radius: 4;"/>
+
+        <Label text="Tipo:" textFill="WHITE" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+        <ComboBox fx:id="roleCombo" prefWidth="250" GridPane.columnIndex="1" GridPane.rowIndex="4"
+                  style="-fx-background-color: #1e1e1e; -fx-text-fill: white;"/>
+    </GridPane>
+
+    <Button fx:id="actionButton" text="Registar Utilizador" onAction="#handleRegister" prefWidth="200"
+            style="-fx-background-color: #ff5722; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10; -fx-cursor: hand;"/>
+
+
+
+    <Label fx:id="statusLabel" text="" textFill="WHITE" />
+
+</VBox>
