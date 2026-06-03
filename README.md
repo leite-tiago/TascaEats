@@ -73,9 +73,9 @@ tascaeats/
 
 | Interface | Technology | Backend communication |
 |-----------|-----------:|----------------------|
-| Web       | Thymeleaf  | REST endpoints (server-side rendering) |
-| Native    | JavaFX     | gRPC (port `9090`) |
-| REST API  | Swagger    | HTTP (port `8080`) |
+| Web       | Thymeleaf  | REST endpoints (server-side rendering via port `80`) |
+| Native    | JavaFX     | gRPC (via port `9090`) |
+| REST API  | Swagger    | HTTP REST (via port `80`) |
 
 ---
 
@@ -334,17 +334,26 @@ The domain class diagram is available in the [`docs/`](docs/) folder:
 docker-compose up -d --build
 ```
 
+To inspect the logs of the running services in real-time:
+```bash
+# Monolith logs
+docker logs -f java_monolith
+
+# Delivery microservice logs (with timestamps)
+docker logs -f -t java_delivery
+```
+
 This brings up all required infrastructure:
 
-| Service         | External Port | Description                                  |
-|-----------------|---------------|----------------------------------------------|
-| `nginx`         | `80`          | Entry point for REST (Thymeleaf/Swagger)     |
-| `nginx`         | `9090`        | Entry point for gRPC (JavaFX)                |
-| `pgserver`      | `5432`        | Monolith database                            |
-| `pgdelivery`    | `5433`        | Delivery microservice database               |
-| `kafka`         | `9092`        | Kafka broker                                 |
-| `springbootapp` | `8080`        | Monolith (internal)                          |
-| `deliveryapp`   | `8081`        | Delivery microservice (internal)             |
+| Service         | Host Port (Exposed) | Internal Port (Docker Network) | Description                                  |
+|-----------------|---------------------|--------------------------------|----------------------------------------------|
+| `nginx` (REST)  | `80`                | `80`                           | Entry point for REST (routes to Thymeleaf/Swagger) |
+| `nginx` (gRPC)  | `9090`              | `9090`                         | Entry point for gRPC (routes to JavaFX)      |
+| `pgserver`      | None                | `5432`                         | Monolith database                            |
+| `pgdelivery`    | None                | `5432`                         | Delivery microservice database               |
+| `kafka`         | None                | `9092`                         | Kafka broker                                 |
+| `springbootapp` | None                | `8080` (REST) / `9090` (gRPC)  | Monolith                                     |
+| `deliveryapp`   | None                | `8081`                         | Delivery microservice                        |
 
 ### 2. Access the interfaces
 
